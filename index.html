@@ -292,6 +292,7 @@ button.frow:active{background:#26304A}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#8A8474;transition:left .2s}
 .sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{left:24px;background:#1A1406}
 .legal{font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
+.opt.ovl{border:0;padding-bottom:0}.vol{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid #222A3A}.vol output{width:52px;text-align:right;font-size:13px;color:var(--mute)}.ico{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card2);padding:0;color:var(--gold2);display:grid;place-items:center}.ico[aria-pressed=false]{color:#6b6658}.vol input{flex:1;accent-color:var(--gold);height:32px;margin:0}
 </style>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div id="ovBody"></div></div>
 
@@ -325,7 +326,7 @@ const GEMS='<i class="gem g1"></i><i class="gem g2"></i><i class="gem g3"></i><i
 const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
 const img=id=>id?`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`:'';
-let S={run:null},O={sfx:true,vib:true};
+let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
 if(S.run){let g=0;S.run.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D')g++;l.h=g})}
@@ -340,15 +341,41 @@ const MAXT=5,CAMP=10,ROMAN=['','I','II','III','IV','V'];
 const resv=r=>r.reserve||(r.reserve=[]);
 const campDue=r=>{const g=games(r);return g>0&&g%CAMP===0&&g<SUMMIT&&r.team.length>0&&!(r.camps||[]).includes(g)};
 
-/* sons */
-let AC=null;
-function tone(seq){if(!O.sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
-  seq.forEach(([f,d,at,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(.18,t0+at+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.connect(g).connect(AC.destination);o.start(t0+at);o.stop(t0+at+d+.05)})}catch(e){}}
-const SFX={win:()=>tone([[523,.18,0],[659,.18,.12],[784,.3,.24]]),lose:()=>tone([[330,.25,0,'sawtooth'],[247,.45,.2,'sawtooth']]),cap:()=>tone([[784,.12,0],[988,.12,.09],[1319,.35,.18]]),tap:()=>tone([[660,.06,0]])};
+/* sons : vrais enregistrements CC0 (snd/, voir snd/CREDITS.txt), joués avec Web Audio */
+const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'];
+const JING={win:1,top:1,lose:1,cap:1,start:1,camp:1,palier:1,over:1};
+const SNDA={legend:['top'],summit:['cap','top']};
+let AC=null,AG={},ABUF={},nappe=null,feuN=null,windT=null,campFire=false,jEnd=0,unlocked=false;
+const LG=(n,t)=>{if(window.__nzSnd){window.__nzSnd.push([n,+(t||0).toFixed(3)]);window.__nzAC=AC}};/* journal pour les tests */
+const vcurve=v=>Math.pow(Math.max(0,Math.min(100,v))/100,2);
+function sndVol(){AG.sfx&&AG.sfx.gain.setTargetAtTime(O.sfx?Math.min(1,vcurve(O.vs)*1.2):0,AC.currentTime,.03);AG.amb&&AG.amb.gain.setTargetAtTime(O.amb?Math.min(1,vcurve(O.va)*1.6):0,AC.currentTime,.05)}
+function sndInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null;return}
+  AG.sfx=AC.createGain();AG.amb=AC.createGain();AG.duck=AC.createGain();AG.amb.connect(AG.duck).connect(AC.destination);AG.sfx.connect(AC.destination);AG.sfx.gain.value=0;AG.amb.gain.value=0;sndVol();
+  SNDF.forEach(n=>fetch('snd/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(d=>{ABUF[n]=d;if(n==='amb'||n==='vent'||n==='feu')ambSync()}).catch(()=>{}))}
+function srcOf(n,dest,loop){const s=AC.createBufferSource();s.buffer=ABUF[n];s.loop=!!loop;const g=AC.createGain();s.connect(g).connect(dest);return{s,g}}
+function playOne(n,jing){if(!AC||!ABUF[n]||!O.sfx||!unlocked)return;const now=AC.currentTime,d=ABUF[n].duration;let t=now;
+  if(jing){t=Math.max(now,jEnd+.12);jEnd=t+d;const g=AG.duck.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(.35,t+.02);g.setValueAtTime(.35,jEnd);g.linearRampToValueAtTime(1,jEnd+1.2)}
+  const x=srcOf(n,AG.sfx);x.s.start(t);LG(n,t)}
+function snd(k){(SNDA[k]||[k]).forEach(n=>playOne(n,JING[n]))}
+const SFX=new Proxy({},{get:(_,k)=>()=>snd(k)});
+function gust(){if(!nappe||!ABUF.vent)return;const x=srcOf('vent',AG.amb,true),t=AC.currentTime,f=.25+Math.random()*.35,len=7+Math.random()*6;
+  x.g.gain.setValueAtTime(0,t);x.g.gain.linearRampToValueAtTime(f,t+2.2);x.g.gain.setValueAtTime(f,t+len-2.8);x.g.gain.linearRampToValueAtTime(0,t+len);x.s.start(t,Math.random()*5);x.s.stop(t+len+.1);LG('vent',t)}
+function windLoop(){clearTimeout(windT);windT=setTimeout(()=>{gust();windLoop()},(25+Math.random()*45)*1000)}
+function ambSync(){if(!AC||!unlocked)return;const on=O.amb&&O.va>0,t=AC.currentTime;
+  if(on&&!nappe&&ABUF.amb){nappe=srcOf('amb',AG.amb,true);nappe.g.gain.setValueAtTime(0,t);nappe.g.gain.linearRampToValueAtTime(1,t+3);nappe.s.start();LG('amb',t);windLoop()}
+  if(!on&&nappe){const n=nappe;nappe=null;clearTimeout(windT);n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+.8);n.s.stop(t+.9);LG('-amb',t)}
+  const fon=campFire&&on;
+  if(fon&&!feuN&&ABUF.feu){feuN=srcOf('feu',AG.amb,true);const st=Math.max(t,jEnd-(ABUF.camp?ABUF.camp.duration*.4:0));feuN.g.gain.setValueAtTime(0,t);feuN.g.gain.setValueAtTime(0,st);feuN.g.gain.linearRampToValueAtTime(.7,st+2.5);feuN.s.start();LG('feu',st)}
+  if(!fon&&feuN){const n=feuN;feuN=null;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+1.5);n.s.stop(t+1.6);LG('-feu',t)}}
+const fire=on=>{campFire=on;ambSync()};
+function unlock(){if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});if(!unlocked){unlocked=true;ambSync()}}
+['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(unlocked)AC.resume().catch(()=>{})});
+sndInit();
 const buzz=ms=>{if(O.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 
 /* fenêtres */
-function close(){$('ov').hidden=true}
+function close(){if(!$('ov').hidden&&$('jBody'))SFX.jclose();$('ov').hidden=true}
 $('ov').onclick=e=>{if(e.target===$('ov')&&$('ov').dataset.dismiss==='1')close()};
 function modal(k,id,title,text,btns,dismiss){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
@@ -371,7 +398,7 @@ function chooser(o){
   const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]?' hb':''}" style="background-image:url('art/${esc(c)}.webp')"><b><span class="nt">${esc(nm(c))}</span></b>${pill(o.builds&&o.builds[c])}</span></button>`;
   $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2><div class="cards">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">Annuler</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
-  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.tap()});
+  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.card()});
   $(o.okId).onclick=()=>{if(!sel)return;close();o.onOk(sel)};
   if(o.cancel)$(o.cancelId).onclick=close;
   const re=$('cpRe');if(re&&o.onReroll)re.onclick=o.onReroll;
@@ -381,7 +408,7 @@ function startRun(){
   const three=[];while(three.length<3){const c=pick(IDS);if(!three.includes(c))three.push(c)}
   const builds=Object.fromEntries(three.map(c=>[c,drawBuild(c)]));
   chooser({title:'Choisis ton starter',ids:three,builds,ok:'Valider',okId:'pkOk',dismiss:true,onOk:sel=>{
-    S.run={start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[],build:{[sel]:builds[sel]}};save();render(true);SFX.cap()}});
+    S.run={start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[],build:{[sel]:builds[sel]}};save();render(true);SFX.start()}});
 }
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
@@ -399,23 +426,23 @@ function playMenu(){
 }
 function afterGame(){
   const r=S.run;
-  if(games(r)>=SUMMIT&&r.team.length){SFX.cap();modal('Sommet atteint !',r.active,'Victoire du run','Tu as gravi les '+SUMMIT+' games avec '+r.team.length+' champion(s) debout ('+r.wins+' victoires, '+r.losses+' pertes).',[{t:'Nouveau run',cls:'big',f:()=>{S.run=null;save();render()}}]);return true}
+  if(games(r)>=SUMMIT&&r.team.length){SFX.summit();modal('Sommet atteint !',r.active,'Victoire du run','Tu as gravi les '+SUMMIT+' games avec '+r.team.length+' champion(s) debout ('+r.wins+' victoires, '+r.losses+' pertes).',[{t:'Nouveau run',cls:'big',f:()=>{S.run=null;save();render()}}]);return true}
   if(games(r)%3===0&&capLeft(r)>0){setTimeout(capture,350);return true}
   return postCapture();
 }
 function postCapture(){
   const r=S.run;if(!r)return true;
-  if(!r.team.length){const c=r.dead[0]&&r.dead[0].c;modal('Run terminé',c,'Chute en montagne','Bilan : '+games(r)+' game(s) sur '+SUMMIT+', '+r.wins+' victoire(s), '+r.caps+' capture(s).',[{t:'Nouveau run',cls:'big',f:()=>{S.run=null;save();render()}}]);return true}
+  if(!r.team.length){const c=r.dead[0]&&r.dead[0].c;SFX.over();modal('Run terminé',c,'Chute en montagne','Bilan : '+games(r)+' game(s) sur '+SUMMIT+', '+r.wins+' victoire(s), '+r.caps+' capture(s).',[{t:'Nouveau run',cls:'big',f:()=>{S.run=null;save();render()}}]);return true}
   if(campDue(r)){if(resv(r).length){setTimeout(openCamp,350);return true}(r.camps=r.camps||[]).push(games(r));save();render()}
   return false;
 }
 function win(top){
   const r=S.run;r.wins++;const e={c:r.active,r:'V',t:now(),h:games(r)};if(top){e.top=1;r.top1=(r.top1||0)+1;r.rerolls=(r.rerolls||0)+1}
-  r.log.unshift(e);save();render(true);SFX.win();buzz(30);
+  r.log.unshift(e);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c);if(cw===P3)SFX.legend();else if(cw===P1||cw===P2)SFX.palier();buzz(30);
   if(top)setTimeout(bonus,350);else afterGame();
 }
 function bonus(){
-  SFX.cap();const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='';$('ovBody').className='box bonus';
+  const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='';$('ovBody').className='box bonus';
   $('ovBody').innerHTML=`<div class="bcrown">${CROWN}</div><div class="bval">+1 relance</div><p>bonus à la prochaine capture</p><button class="big" id="bOk" style="width:100%">Super</button>`;
   $('bOk').onclick=()=>{close();afterGame()};ov.hidden=false;$('bOk').focus();
 }
@@ -434,9 +461,8 @@ function capture(){
   const pool=IDS.filter(n=>!taken.has(n));if(!pool.length){r.caps++;save();postCapture();return}
   if(!r.offer||r.offer.some(c=>taken.has(c))){const o=[];while(o.length<Math.min(3,pool.length)){const c=pick(pool);if(!o.includes(c))o.push(c)}r.offer=o;r.offerB=Object.fromEntries(o.map(c=>[c,drawBuild(c)]));save()}
   if(!r.offerB||r.offer.some(c=>!r.offerB[c])){r.offerB=Object.fromEntries(r.offer.map(c=>[c,(r.offerB&&r.offerB[c])||drawBuild(c)]));save()}
-  SFX.tap();
   chooser({title:'Choisis ta recrue',ids:r.offer,builds:r.offerB,ok:'Capturer',okId:'cpOk',rerolls:r.rerolls||0,
-    onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;save();capture()},
+    onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;save();SFX.reroll();capture()},
     onOk:sel=>{r.caps++;(r.build=r.build||{})[sel]=r.offerB&&r.offerB[sel]||drawBuild(sel);const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;delete r.offerB;
       r.log.unshift({c:sel,r:'C',t:now(),h:games(r),camp:toCamp?1:undefined});save();render();SFX.cap();buzz(40);
       modal('Capture réussie',sel,nm(sel),toCamp?'Ta cordée est complète : '+nm(sel)+' t\'attend au camp de base.':nm(sel)+' rejoint ta cordée.',[{t:'Super',cls:'big',f:postCapture}])}});
@@ -473,14 +499,14 @@ function openCamp(){
         const ri=a.z==='r'?a.i:i,ti=a.z==='r'?i:a.i,zt=a.z==='r'?z:a.z,inC=R[ri];
         if(zt==='t'){const out=T[ti];T[ti]=inC;R[ri]=out}else{T.push(inC);R.splice(ri,1)}
         if(!T.includes(r.active))r.active=T[0];
-        swapped=inC;sel=null;save();SFX.cap();buzz(25);return draw();
+        swapped=inC;sel=null;save();SFX.swap();buzz(25);return draw();
       }
       if(z==='e'&&!(a&&a.z==='r')&&!R.length)return;
       sel=bb;SFX.tap();draw();
     });
-    $('campGo').onclick=()=>{(r.camps=r.camps||[]).push(g);save();close();render(true);SFX.tap()};
+    $('campGo').onclick=()=>{(r.camps=r.camps||[]).push(g);save();close();fire(false);render(true);SFX.tap()};
   };
-  draw();ov.hidden=false;SFX.cap();
+  draw();ov.hidden=false;SFX.camp();fire(true);
 }
 function openTeam(){
   const r=S.run;if(!r)return;
@@ -489,8 +515,8 @@ function openTeam(){
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
-  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{SFX.tap();openFiche(b.dataset.c)});
-  ov.hidden=false;fitNames(B);SFX.tap();
+  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{SFX.team();openFiche(b.dataset.c)});
+  ov.hidden=false;fitNames(B);SFX.team();
 }
 function openFiche(c){
   const r=S.run;if(!r||!r.team.includes(c))return openTeam();
@@ -506,7 +532,7 @@ function openFiche(c){
   <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
   <button class="frow${canForge(c)?'':' lock'}" data-k="build"><i>${bico(BI[bld(c)]?bld(c):'AD',18)}</i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em><span class="ch" aria-hidden="true">${canForge(c)?'›':''}</span></button></div>`;
   const B=$('ovBody');
-  $('fBack').onclick=()=>{SFX.tap();openTeam()};$('fClose').onclick=close;
+  $('fBack').onclick=()=>openTeam();$('fClose').onclick=close;
   B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
   B.querySelector('.frow[data-k=build]').onclick=()=>{SFX.tap();if(canForge(c))return openBuilds(c);const w=cwins(c);
     let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}
@@ -532,7 +558,7 @@ function openBuilds(c,pre){
   const upd=()=>{B.querySelectorAll('.brw').forEach(t=>{const on=t.dataset.b===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('bOk');ok.disabled=!sel;ok.textContent=sel?'Prendre '+sel:'Build actuel'};
   B.querySelectorAll('.brw').forEach(t=>t.onclick=()=>{if(t.dataset.b===cur)return;sel=t.dataset.b;SFX.tap();upd()});
   $('bBack').onclick=()=>{SFX.tap();openFiche(c)};$('bClose').onclick=close;
-  const apply=()=>{r.build=r.build||{};r.build[c]=sel;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();SFX.cap();buzz(25);openFiche(c)};
+  const apply=()=>{r.build=r.build||{};r.build[c]=sel;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();SFX.forge();buzz(25);openFiche(c)};
   $('bOk').onclick=()=>{if(!sel)return;if(free)return apply();const s2=sel;
     modal('Changement unique',c,'Passer en '+s2+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}])};
   upd();ov.hidden=false;
@@ -551,7 +577,7 @@ function openSkins(c){
     wire();
     const upd=()=>{B.querySelectorAll('.st').forEach(t=>{const on=+t.dataset.n===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('sOk');ok.disabled=sel===worn;ok.textContent=sel===worn?'Skin porté':'Porter ce skin'};
     B.querySelectorAll('.st').forEach(t=>t.onclick=()=>{sel=+t.dataset.n;SFX.tap();upd()});
-    $('sOk').onclick=()=>{r.skin=r.skin||{};if(sel)r.skin[c]=sel;else delete r.skin[c];save();SFX.cap();buzz(20);openFiche(c)};
+    $('sOk').onclick=()=>{r.skin=r.skin||{};if(sel)r.skin[c]=sel;else delete r.skin[c];save();SFX.skin();buzz(20);openFiche(c)};
     upd();const w=B.querySelector('.st.on');if(w&&w.dataset.n!=='0')w.scrollIntoView({block:'center'});
   }).catch(()=>{if(!$('sBack'))return;const l=B.querySelector('.sload');if(l)l.textContent='Pas de connexion : les skins ne peuvent pas être chargés pour l’instant.'});
 }
@@ -560,7 +586,7 @@ function editNick(c){
   const w=document.createElement('div');w.className='nkov';
   w.innerHTML=`<div class="nkbox" role="dialog" aria-label="Surnom"><span class="lbl">Surnom</span><h2>${esc(nm(c))}</h2><input id="nkIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${esc(nm(c))}" value="${esc(n)}" aria-label="Surnom de ${esc(nm(c))}"><div class="row2"><button class="ghost" id="nkNo">Annuler</button><button class="big" id="nkOk">Valider</button></div>${n?'<button class="nkdel" id="nkDel">Retirer le surnom</button>':''}</div>`;
   B.appendChild(w);const inp=w.querySelector('#nkIn');
-  const done=v=>{v=(v||'').replace(/\s+/g,' ').trim().slice(0,16);r.nick=r.nick||{};if(!v||v===nm(c))delete r.nick[c];else r.nick[c]=v;save();SFX.cap();buzz(20);openFiche(c)};
+  const done=v=>{v=(v||'').replace(/\s+/g,' ').trim().slice(0,16);r.nick=r.nick||{};if(!v||v===nm(c))delete r.nick[c];else r.nick[c]=v;save();SFX.nick();buzz(20);openFiche(c)};
   w.querySelector('#nkOk').onclick=()=>done(inp.value);
   w.querySelector('#nkNo').onclick=()=>{SFX.tap();w.remove()};
   const d=w.querySelector('#nkDel');if(d)d.onclick=()=>done('');
@@ -575,16 +601,24 @@ function openJournal(tab){
   const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:L[l.r];return `<li><span class="med">${img(l.c)}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
   const graveH=nd?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c)}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
   sheet('Journal',`<div class="tabs" role="tablist"><button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet de cordée</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button></div><div id="jBody">${tab==='log'?logH:graveH}</div>`,
-  el=>el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.tap();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=b.dataset.t==='log'?logH:graveH}));
+  el=>el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.jtab();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=b.dataset.t==='log'?logH:graveH}));
+  SFX.jopen();
 }
 function openOpts(){
-  sheet('Options',`<div class="opt"><span>Effets sonores</span><button class="sw" role="switch" data-k="sfx" aria-checked="${O.sfx}" aria-label="Effets sonores"></button></div>
+  const SPK='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    MUT='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const row=(k,v,l)=>`<div class="opt ovl"><span>${l}</span></div><div class="vol"><button class="ico" data-m="${k}" aria-pressed="${O[k]}" aria-label="${l} : ${O[k]?'couper':'remettre'}">${O[k]?SPK:MUT}</button><input type="range" min="0" max="100" step="5" value="${O[v]}" data-v="${v}" data-k="${k}" aria-label="Volume : ${l}"><output>${O[k]?O[v]+' %':'coupé'}</output></div>`;
+  sheet('Options',`${row('sfx','vs','Effets sonores')}${row('amb','va','Ambiance')}
   <div class="opt"><span>Vibrations</span><button class="sw" role="switch" data-k="vib" aria-checked="${O.vib}" aria-label="Vibrations"></button></div>
-  <div class="opt"><span class="lbl">Musique d'ambiance</span><span class="lbl">bientôt</span></div>
   <div style="margin-top:16px"><button class="ghost" id="quit" style="width:100%">Abandonner le run</button></div>
-  <p class="legal">Nuzlocke Arena n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou déposées de Riot Games, Inc.</p>`,
-  el=>{el.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{O[b.dataset.k]=!O[b.dataset.k];b.setAttribute('aria-checked',O[b.dataset.k]);saveO();SFX.tap()});
+  <p class="legal">Nuzlocke Arena n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou déposées de Riot Games, Inc.</p>
+  <p class="legal">Sons et ambiance libres de droits (CC0) : Kenney, Joth, PagDev et OpenGameArt.</p>`,
+  el=>{const out=k=>{const b=el.querySelector(`[data-m=${k}]`),r=el.querySelector(`input[data-k=${k}]`);b.setAttribute('aria-pressed',O[k]);b.innerHTML=O[k]?SPK:MUT;b.setAttribute('aria-label',(k==='sfx'?'Effets sonores':'Ambiance')+' : '+(O[k]?'couper':'remettre'));r.nextElementSibling.textContent=O[k]?O[r.dataset.v]+' %':'coupé'};
+    el.querySelector('.sw').onclick=e=>{const b=e.currentTarget;O.vib=!O.vib;b.setAttribute('aria-checked',O.vib);saveO();SFX.tap();buzz(30)};
+    el.querySelectorAll('.ico').forEach(b=>b.onclick=()=>{const k=b.dataset.m;O[k]=!O[k];if(O[k]&&!O[k==='sfx'?'vs':'va'])O[k==='sfx'?'vs':'va']=50;el.querySelector(`input[data-k=${k}]`).value=O[k==='sfx'?'vs':'va'];saveO();sndVol();ambSync();out(k);SFX.tap()});
+    el.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{const k=r.dataset.k;O[r.dataset.v]=+r.value;O[k]=+r.value>0;sndVol();ambSync();out(k)};r.onchange=()=>{saveO();SFX.tap()}});
     const q=el.querySelector('#quit');q.hidden=!S.run;q.onclick=()=>modal('Abandonner',null,'Abandonner le run ?','Toute la progression de ce run sera effacée.',[{t:'Annuler',cls:'ghost'},{t:'Abandonner',cls:'lose',f:()=>{S.run=null;save();render()}}])});
+  SFX.tap();
 }
 document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>({team:openTeam,journal:()=>openJournal(),opts:openOpts})[b.dataset.p]());
 

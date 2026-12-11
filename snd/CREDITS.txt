@@ -1,0 +1,14 @@
+Sons de Nuzlocke Arena — tous sous licence CC0 (domaine public), téléchargés sur OpenGameArt.org.
+
+Jingles (pizzicato) : Kenney, « 85 Short music jingles » — https://opengameart.org/content/85-short-music-jingles
+  win = PIZZA10, top = PIZZA15 (top 1 et cadre légendaire), lose = PIZZA05, cap = PIZZA02, start = PIZZA13,
+  camp = PIZZA01, palier = PIZZA08, over = PIZZA07 ; sommet = cap puis top.
+Bruitages : Kenney, « 50 RPG sound effects » — https://opengameart.org/content/50-rpg-sound-effects
+  card = cloth2, team = cloth3, skin = cloth1, jopen = bookOpen, jtab = bookFlip1, jclose = bookClose,
+  nick = bookPlace1, swap = footstep00 + footstep01
+Clic : Kenney, « Interface Sounds » — https://opengameart.org/content/interface-sounds (tap = click_002)
+Enclume : « Hammer on Anvil » — https://opengameart.org/content/hammer-on-anvil (forge, coupé à 1,8 s)
+Cartes : « Playing Card Sounds » — https://opengameart.org/content/playing-card-sounds (reroll = shuffleandbridge)
+Ambiance : Joth, « Contemplation » — https://opengameart.org/content/contemplation-0 (amb)
+Vent : « wind whoosh loop » — https://opengameart.org/content/wind-whoosh-loop (vent)
+Feu : PagDev, « Fireplace Sound loop » — https://opengameart.org/content/fireplace-sound-loop (feu)

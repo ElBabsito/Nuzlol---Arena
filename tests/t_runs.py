@@ -1,3 +1,4 @@
+import os
 import random,sys,json
 from playwright.sync_api import sync_playwright
 from srv import serve,routes,SHOTS,ROOT
@@ -97,15 +98,22 @@ def run_one(pg,seed,vp):
         if pg.locator('.pk').count():pg.locator('.pk').nth(rnd.randrange(pg.locator('.pk').count())).click()
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
     fails.append('run trop long seed %d'%seed)
+SND=os.environ.get('NZSND')=='1'
 with sync_playwright() as p:
-    b=p.chromium.launch()
+    b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     for vp in [(390,844),(360,640)]:
         ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx)
-        ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
+        if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
+        else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.set_default_timeout(3000);pg.goto(URL)
         for s in range(5 if vp[0]==390 else 3):
             run_one(pg,s*7+vp[0],vp);stats['runs']+=1
+        if SND:
+            L=pg.evaluate("window.__nzSnd.map(x=>x[0])");
+            for k in set(L):stats['son '+k]=stats.get('son '+k,0)+L.count(k)
+            if L.count('feu')-L.count('-feu') not in (0,1):fails.append('feu allumé/éteint : %d/%d'%(L.count('feu'),L.count('-feu')))
+            if 'amb' not in L:fails.append('ambiance jamais lancée')
         if errs:fails.append('erreurs JS '+str(errs[:3]))
         ctx.close()
     b.close()

@@ -1,8 +1,8 @@
 /* Nuzlocke Arena : fonctionnement hors connexion.
    Page : réseau d'abord (pour recevoir les mises à jour), cache sinon.
-   Fichiers de l'appli, polices : cache d'abord.
+   Fichiers de l'appli, polices, sons (snd/, mis en cache dès l'installation) : cache d'abord.
    Illustrations de skins (serveurs de Riot) : cache d'abord, 400 images gardées au maximum. */
-const V='nz-v2',SK='nz-skins',MAX=400,SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png'];
+const V='nz-v3',SK='nz-skins',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png',...SND];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SK).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(SK),k=await c.keys();for(let i=0;i<k.length-MAX;i++)await c.delete(k[i])}
