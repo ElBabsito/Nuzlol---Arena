@@ -218,6 +218,21 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .nkbox input:focus{border-bottom-color:var(--gold2);box-shadow:0 6px 14px -8px var(--gold)}
 .nkbox .row2 .big{padding:0;font-size:16px}
 .nkdel{background:transparent;border:0;color:var(--red2);font-size:13px;min-height:36px}
+.ov:has(.sscr){background:#070B13;align-items:stretch;padding:0}
+.sscr{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));animation:up .25s ease-out}
+.shd{font:700 22px Cinzel,serif;color:var(--ink)}.shd small{font:600 12px Inter,sans-serif;color:var(--gold);margin-left:8px}
+.sgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:max-content;gap:14px 10px;align-content:start;padding:12px 2px 16px;overscroll-behavior:contain}
+.st{position:relative;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;height:auto;background:none;border:0;padding:0;color:var(--ink);min-height:0;border-radius:12px}
+.sfr{--cut:14px;display:block;flex:none;padding:2px;background:linear-gradient(135deg,#6B5A2C,#C8A85A 50%,#6B5A2C);clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));transition:filter .2s,transform .2s}
+.sim{position:relative;display:block;aspect-ratio:308/560;background:#141B2A center/cover no-repeat;clip-path:inherit;overflow:hidden}
+.sim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st b{font:700 12px/1.25 Cinzel,serif;text-align:center;color:var(--ink);overflow-wrap:anywhere}
+.st:not(.on) .sfr{filter:brightness(.6) saturate(.8)}
+.st.on .sfr{padding:3px;background:linear-gradient(135deg,#C8A85A,#F3E2AE 50%,#C8A85A);filter:drop-shadow(0 0 12px rgba(230,203,134,.6));transform:scale(1.02)}
+.st.on b{color:var(--gold2)}
+.worn{position:absolute;top:9px;left:50%;transform:translateX(-50%);z-index:1;background:rgba(14,20,32,.88);border:1px solid var(--gold);color:var(--gold2);font:600 10px Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:10px;white-space:nowrap;pointer-events:none}
+.sbar{flex:none;padding-top:10px}.sbar .big{width:100%}
+.sload{flex:1;display:flex;align-items:center;justify-content:center;color:var(--mute)}
 .tabs{display:flex;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
 .tabs button{flex:1;min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:13px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--gold);color:#1A1406}
@@ -255,6 +270,11 @@ const CROWN='<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14L1 3l6 5 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=id=>NAME[id]||id;
+const DD='https://ddragon.leagueoflegends.com/cdn/img/champion/',ddk=id=>id==='Fiddlesticks'?'FiddleSticks':id;
+let SK=null;const loadSkins=()=>SK?Promise.resolve(SK):fetch('skins.json').then(r=>r.json()).then(j=>SK=j);setTimeout(()=>loadSkins().catch(()=>{}),1500);
+const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
+const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
+const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('${DD}centered/${ddk(id)}_${n}.jpg'),${a}`:a};
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const img=id=>id?`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`:'';
 let S={run:null},O={sfx:true,vib:true};
@@ -415,7 +435,7 @@ function openCamp(){
 function openTeam(){
   const r=S.run;if(!r)return;
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
-  const card=c=>`<button class="cw" data-c="${esc(c)}" aria-label="${esc(dn(c))} : ouvrir sa fiche"><span class="cd${nick(c)?' nk':''}" style="background-image:url('art/${esc(c)}.webp')"><b>${esc(dn(c))}</b>${nick(c)?`<i>${esc(nm(c))}</i>`:''}</span></button>`;
+  const card=c=>`<button class="cw" data-c="${esc(c)}" aria-label="${esc(dn(c))} : ouvrir sa fiche"><span class="cd${nick(c)?' nk':''}" style="background-image:${artBg(c)}"><b>${esc(dn(c))}</b>${nick(c)?`<i>${esc(nm(c))}</i>`:''}</span></button>`;
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
@@ -430,16 +450,36 @@ function openFiche(c){
   const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   const n=nick(c);
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
-  <div class="fcard"><div class="fin"><div class="fpic" style="background-image:url('art/${esc(c)}.webp')"></div>
+  <div class="fcard"><div class="fin"><div class="fpic" style="background-image:${artBg(c)}"></div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b>${n?`<span class="sub">${esc(nm(c))} ${pen}</span>`:`<span class="add">${pen} Ajouter un surnom</span>`}</button>
   <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div></div></div>
-  <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em>Classique</em><span class="ch" aria-hidden="true">›</span></button>
+  <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
   <button class="frow" data-k="build"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L17 7M14 4h6v6M5 15l4 4M3 21l3-3"/></svg></i><b>Build</b><em>Bientôt</em><span class="ch" aria-hidden="true">›</span></button></div>`;
   const B=$('ovBody');
   $('fBack').onclick=()=>{SFX.tap();openTeam()};$('fClose').onclick=close;
-  let tt=null;B.querySelectorAll('.frow').forEach(b=>b.onclick=()=>{SFX.tap();let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}t.textContent=(b.dataset.k==='skin'?'Choix du skin':'Build')+' : bientôt';clearTimeout(tt);tt=setTimeout(()=>t.remove(),1600)});
+  let tt=null;B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
+  if(!SK&&skinOf(c))loadSkins().then(()=>{const e=$('fSkin');if(e)e.textContent=skinName(c)}).catch(()=>{});
+  B.querySelectorAll('.frow[data-k=build]').forEach(b=>b.onclick=()=>{SFX.tap();let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}t.textContent=(b.dataset.k==='skin'?'Choix du skin':'Build')+' : bientôt';clearTimeout(tt);tt=setTimeout(()=>t.remove(),1600)});
   $('fName').onclick=()=>{SFX.tap();editNick(c)};
   ov.hidden=false;
+}
+function openSkins(c){
+  const r=S.run;if(!r||!r.team.includes(c))return openTeam();
+  const ov=$('ov'),B=$('ovBody');ov.dataset.dismiss='';B.className='sscr';
+  const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+  const head=n=>`<div class="fhead"><button id="sBack" aria-label="Retour à la fiche"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="shd">Skin${n?`<small>${n}</small>`:''}</h2><button id="sClose" aria-label="Fermer">${X}</button></div>`;
+  const wire=()=>{$('sBack').onclick=()=>{SFX.tap();openFiche(c)};$('sClose').onclick=close};
+  B.innerHTML=head(0)+'<div class="sload">Chargement des skins…</div>';wire();ov.hidden=false;
+  loadSkins().then(all=>{
+    if(B.className!=='sscr'||!$('sBack'))return;
+    const list=all[c]||[[0,'Classique']],worn=skinOf(c);let sel=list.some(x=>x[0]===worn)?worn:0;
+    B.innerHTML=head(list.length)+`<div class="sgrid" role="radiogroup" aria-label="Skins de ${esc(nm(c))}">${list.map(([n,name])=>`<button class="st" data-n="${n}" role="radio" aria-label="${esc(name)}"><span class="sfr"><span class="sim" style="background-image:url('art/${esc(c)}.webp')"><img src="${DD}loading/${ddk(c)}_${n}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span></span>${n===worn?'<em class="worn">Porté</em>':''}<b>${esc(name)}</b></button>`).join('')}</div><div class="sbar"><button class="big" id="sOk"></button></div>`;
+    wire();
+    const upd=()=>{B.querySelectorAll('.st').forEach(t=>{const on=+t.dataset.n===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('sOk');ok.disabled=sel===worn;ok.textContent=sel===worn?'Skin porté':'Porter ce skin'};
+    B.querySelectorAll('.st').forEach(t=>t.onclick=()=>{sel=+t.dataset.n;SFX.tap();upd()});
+    $('sOk').onclick=()=>{r.skin=r.skin||{};if(sel)r.skin[c]=sel;else delete r.skin[c];save();SFX.cap();buzz(20);openFiche(c)};
+    upd();const w=B.querySelector('.st.on');if(w&&w.dataset.n!=='0')w.scrollIntoView({block:'center'});
+  }).catch(()=>{if(!$('sBack'))return;const l=B.querySelector('.sload');if(l)l.textContent='Pas de connexion : les skins ne peuvent pas être chargés pour l’instant.'});
 }
 function editNick(c){
   const r=S.run,B=$('ovBody'),n=nick(c);
