@@ -1,0 +1,91 @@
+import random,sys,json
+from playwright.sync_api import sync_playwright
+from srv import serve,routes,SHOTS,ROOT
+serve()
+URL='http://127.0.0.1:8765/index.html'
+fails=[];stats={'runs':0,'games':0,'camps':0,'fiches':0,'nicks':0,'journal':0,'summit':0,'reload':0,'swaps':0}
+def st(pg):return pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')||'{}').run")
+def run_one(pg,seed,vp):
+    rnd=random.Random(seed);steps=0
+    if fails: print(fails); raise SystemExit(1)
+    pg.click('#start');pg.wait_for_timeout(120)
+    while steps<400:
+        steps+=1
+        ov=not pg.is_hidden('#ov')
+        if ov:
+            if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(3)).click();pg.click('#pkOk');pg.wait_for_timeout(100);continue
+            if pg.locator('#cpOk').count():
+                if pg.locator('#cpRe').count() and rnd.random()<.3:pg.click('#cpRe');continue
+                pg.locator('.cw').nth(0).click();pg.click('#cpOk');continue
+            if pg.locator('.camp').count():
+                stats['camps']+=1
+                r=st(pg)
+                for _ in range(rnd.randrange(3)):
+                    R=pg.locator('.cm[data-z=r]');T=pg.locator('.cm[data-z=t], .cm[data-z=e]')
+                    if R.count() and T.count():
+                        R.nth(rnd.randrange(R.count())).click();T.nth(rnd.randrange(T.count())).click();stats['swaps']+=1
+                tm=st(pg)['team'];
+                if len(tm)>5 or len(set(tm))!=len(tm):fails.append(f'équipe invalide au camp {tm}')
+                if rnd.random()<.2:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
+                pg.click('#campGo');pg.wait_for_timeout(100);continue
+            t=pg.inner_text('#ovBody')
+            if 'Nouveau run' in t:
+                if 'Sommet' in t:stats['summit']+=1
+                stats['games']+=st(pg)['wins']+st(pg)['losses'];pg.click('text=Nouveau run');return
+            for lbl in ['Oui, défaite','Super']:
+                if pg.locator(f'button:has-text("{lbl}")').count():pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);break
+            else:
+                if pg.locator('#gW').count():pass
+                else:fails.append('écran inconnu: '+t[:80]);pg.evaluate("document.getElementById('ov').hidden=true")
+            continue
+        pg.wait_for_timeout(380)
+        if not pg.is_hidden('#ov'):continue
+        r=st(pg)
+        if len(r['team'])>5:fails.append('plus de 5')
+        # visites Équipe / fiche / Journal
+        x=rnd.random()
+        if x<.15 and r['team']:
+            pg.click('.fb[data-p=team]');n=pg.locator('.tlist .cw').count()
+            if n!=len(r['team']):fails.append(f'cadres {n} vs {len(r["team"])}')
+            k=rnd.randrange(n);c=r['team'][k];pg.locator('.tlist .cw').nth(k).click();stats['fiches']+=1
+            w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
+            if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
+            if rnd.random()<.35:
+                pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');k2=pg.locator('.st').count();pg.locator('.st').nth(rnd.randrange(k2)).click()
+                if not pg.is_disabled('#sOk'):pg.click('#sOk');stats['skins']=stats.get('skins',0)+1
+                else:pg.click('#sBack')
+                sk=(st(pg).get('skin') or {}).get(c,0)
+                if sk and f'_{sk}.jpg' not in pg.get_attribute('.fpic','style'):fails.append('skin non appliqué '+c)
+            if rnd.random()<.4:
+                pg.click('#fName');pg.fill('#nkIn',rnd.choice(['Bob','Le Boss','Ma puce','  ','Zz']));pg.press('#nkIn','Enter');stats['nicks']+=1
+            pg.click(rnd.choice(['#fBack','#fClose']))
+            if not pg.is_hidden('#ov'):pg.click('.thead .close')
+            continue
+        if x<.22:
+            pg.click('.fb[data-p=journal]');stats['journal']+=1
+            nl=pg.locator('.log li').count()
+            if nl!=min(80,len(r['log'])):fails.append(f'journal {nl} vs {len(r["log"])}')
+            pg.click('[data-t=grave]');ng=pg.locator('.tomb').count()
+            if ng!=len(r['dead']):fails.append('cimetière')
+            pg.click('.sheet .close');continue
+        if x<.24:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
+        if pg.locator('#cur').count()==0:
+            fails.append('pas de #cur: g=%d team=%d camps=%s resv=%d home=%s'%(r['wins']+r['losses'],len(r['team']),r.get('camps'),len(r.get('reserve',[])),pg.is_visible('#home')));pg.screenshot(path=SHOTS+'/dbg.png');return
+        pg.click('#cur')
+        if pg.locator('#gW').count()==0:continue
+        if pg.locator('.pk').count():pg.locator('.pk').nth(rnd.randrange(pg.locator('.pk').count())).click()
+        y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
+    fails.append('run trop long seed %d'%seed)
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for vp in [(390,844),(360,640)]:
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx)
+        ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
+        pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.set_default_timeout(3000);pg.goto(URL)
+        for s in range(5 if vp[0]==390 else 3):
+            run_one(pg,s*7+vp[0],vp);stats['runs']+=1
+        if errs:fails.append('erreurs JS '+str(errs[:3]))
+        ctx.close()
+    b.close()
+print(stats);print('ÉCHECS',fails[:10]) if fails else print('AUCUN ÉCHEC');sys.exit(1 if fails else 0)
