@@ -31,6 +31,10 @@ def run_one(pg,seed,vp):
             t=pg.inner_text('#ovBody')
             if 'Nouveau run' in t:
                 if 'Sommet' in t:stats['summit']+=1
+                rr=st(pg);bm=rr.get('build') or {};allc=[l['c'] for l in rr['log'] if l['r']=='C']+[rr['log'][-1]['c']]
+                miss=[c for c in allc if c not in bm]
+                if miss:fails.append(f'champions sans build {miss}')
+                stats['enclume']=stats.get('enclume',0)+sum(1 for v in bm.values() if v=='Enclume');stats['bt']=stats.get('bt',0)+len(bm)
                 stats['games']+=st(pg)['wins']+st(pg)['losses'];pg.click('text=Nouveau run');return
             for lbl in ['Oui, défaite','Super']:
                 if pg.locator(f'button:has-text("{lbl}")').count():pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);break
@@ -50,6 +54,8 @@ def run_one(pg,seed,vp):
             k=rnd.randrange(n);c=r['team'][k];pg.locator('.tlist .cw').nth(k).click();stats['fiches']+=1
             w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
             if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
+            bd=(st(pg).get('build') or {}).get(c,'');stats['builds']=stats.get('builds',0)+1
+            if not bd or pg.inner_text('#fBuild').upper()!=bd.upper():fails.append(f'build fiche {c} {bd}')
             if rnd.random()<.35:
                 pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');k2=pg.locator('.st').count();pg.locator('.st').nth(rnd.randrange(k2)).click()
                 if not pg.is_disabled('#sOk'):pg.click('#sOk');stats['skins']=stats.get('skins',0)+1

@@ -36,10 +36,10 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('.frows').scrollIntoView()");pg.wait_for_timeout(200)
             check(pg.evaluate("document.querySelector('.frows').getBoundingClientRect().bottom<=innerHeight+1"),'lignes atteignables en défilant 360x640')
             pg.screenshot(path=SHOTS+'/6_fiche_360.png');pg.evaluate("document.querySelector('.fscr').scrollTop=0")
-        # toast skin/build
+        # ligne Build (6d) : pastille du build
         pg.click('.frow[data-k=build]');pg.wait_for_timeout(150);pg.click('.frow[data-k=build]');pg.wait_for_timeout(150)
-        check(pg.locator('.ftoast').count()==1 and 'Build' in pg.inner_text('.ftoast'),'toast build unique')
-        pg.wait_for_timeout(1800);check(pg.locator('.ftoast').count()==0,'toast disparaît')
+        check(pg.locator('.ftoast').count()==0 and pg.inner_text('#fBuild').strip()!='','ligne Build : pastille, pas de toast')
+        check('bientôt' not in pg.inner_text('#ovBody').lower(),'plus de « bientôt » sur la fiche')
         # surnom : annuler
         pg.click('#fName');pg.wait_for_timeout(300)
         check(pg.locator('.nkov').count()==1,'éditeur ouvert')

@@ -57,7 +57,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pk{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;color:var(--ink);padding:4px 0;min-height:0}
 .pk .med{width:100%;aspect-ratio:1;border-width:2px;border-color:var(--line)}
 .pk[aria-pressed=true] .med{border-color:var(--gold2);box-shadow:0 0 12px var(--gold)}
-.pk span:last-child{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk .pn{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick.team4{display:flex;flex-wrap:wrap;justify-content:center}.pick.team4 .pk{width:72px}
 .peak{position:absolute;transform:translate(-50%,0);font-family:Cinzel,serif;font-size:14px;color:var(--ink);text-shadow:0 1px 4px #000}
 </style>
@@ -208,7 +208,16 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .frow{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;background:var(--card2);border:1px solid rgba(200,168,90,.35);border-radius:12px;color:var(--ink);text-align:left}
 .frow>i{width:32px;height:32px;border-radius:8px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);flex:none}
 .frow b{flex:1;font:700 16px Cinzel,serif;color:var(--gold2)}.frow em{font-style:normal;font-size:13px;color:var(--mute)}.frow .ch{color:var(--gold);font-size:22px;line-height:1}
-.frow:active{background:#26304A}
+button.frow:active{background:#26304A}
+.bp{display:inline-block;font:700 11px/1 Cinzel,serif;font-style:normal;letter-spacing:.08em;color:var(--gold2);background:#0E1420;border:1px solid var(--gold);border-radius:999px;padding:5px 10px 4px;white-space:nowrap;box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cd .bp{position:absolute;right:12px;bottom:12px;z-index:2}
+.cd.hb b{display:flex;justify-content:center;align-items:center;white-space:nowrap;padding:0 82px}
+.cd.hb b::before,.cd.hb b::after{flex:0 1 30px;width:auto;min-width:0;margin:0 8px}
+.cd.hb b.nf::before,.cd.hb b.nf::after{display:none}
+.cd.hb .nt{flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pick .pk .bp,.cm .bp{font-size:9px;padding:3px 7px 2px;letter-spacing:.06em}
+.cname+.bp{margin:-2px auto 6px;font-size:12px}
+.frow .bp{font-size:12px;color:var(--gold2)}
 .ftoast{position:absolute;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--gold2);font-size:14px;padding:8px 16px;border-radius:20px;animation:up .2s ease-out;pointer-events:none;white-space:nowrap}
 .nkov{position:absolute;inset:0;z-index:3;background:rgba(5,8,14,.78);display:flex;align-items:center;justify-content:center;padding:20px}
 .nkbox{width:100%;max-width:340px;background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop .35s ease-out}
@@ -240,7 +249,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .sheet:has(.tabs){height:82vh}
 .defeat{background:#2B3C5E;border:1px solid #4A5F8A;color:var(--ink);font-family:Cinzel,serif;font-weight:700;font-size:17px;min-height:54px}
 .pick.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 6px}
-.pick.three .pk span:last-child{font-size:14px}
+.pick.three .pk .pn{font-size:14px}
 .pick.three[style*=flex] .pk{width:30%}
 .team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tm{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);color:var(--ink);padding:6px 10px;text-align:left}
@@ -265,6 +274,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 <script>
 {
 const LIST=[["Aatrox","Aatrox"],["Ahri","Ahri"],["Akali","Akali"],["Akshan","Akshan"],["Alistar","Alistar"],["Ambessa","Ambessa"],["Amumu","Amumu"],["Anivia","Anivia"],["Annie","Annie"],["Aphelios","Aphelios"],["Ashe","Ashe"],["AurelionSol","Aurelion Sol"],["Aurora","Aurora"],["Azir","Azir"],["Bard","Bard"],["Belveth","Bel'Veth"],["Blitzcrank","Blitzcrank"],["Brand","Brand"],["Braum","Braum"],["Briar","Briar"],["Caitlyn","Caitlyn"],["Camille","Camille"],["Cassiopeia","Cassiopeia"],["Chogath","Cho'Gath"],["Corki","Corki"],["Darius","Darius"],["Diana","Diana"],["DrMundo","Dr. Mundo"],["Draven","Draven"],["Ekko","Ekko"],["Elise","Elise"],["Evelynn","Evelynn"],["Ezreal","Ezreal"],["Fiddlesticks","Fiddlesticks"],["Fiora","Fiora"],["Fizz","Fizz"],["Galio","Galio"],["Gangplank","Gangplank"],["Garen","Garen"],["Gnar","Gnar"],["Gragas","Gragas"],["Graves","Graves"],["Gwen","Gwen"],["Hecarim","Hecarim"],["Heimerdinger","Heimerdinger"],["Hwei","Hwei"],["Illaoi","Illaoi"],["Irelia","Irelia"],["Ivern","Ivern"],["Janna","Janna"],["JarvanIV","Jarvan IV"],["Jax","Jax"],["Jayce","Jayce"],["Jhin","Jhin"],["Jinx","Jinx"],["KSante","K'Santé"],["Kaisa","Kai'Sa"],["Kalista","Kalista"],["Karma","Karma"],["Karthus","Karthus"],["Kassadin","Kassadin"],["Katarina","Katarina"],["Kayle","Kayle"],["Kayn","Kayn"],["Kennen","Kennen"],["Khazix","Kha'Zix"],["Kindred","Kindred"],["Kled","Kled"],["KogMaw","Kog'Maw"],["Leblanc","LeBlanc"],["LeeSin","Lee Sin"],["Leona","Leona"],["Lillia","Lillia"],["Lissandra","Lissandra"],["Locke","Locke"],["Lucian","Lucian"],["Lulu","Lulu"],["Lux","Lux"],["Malphite","Malphite"],["Malzahar","Malzahar"],["Maokai","Maokai"],["MasterYi","Maître Yi"],["Mel","Mel"],["Milio","Milio"],["MissFortune","Miss Fortune"],["Mordekaiser","Mordekaiser"],["Morgana","Morgana"],["Naafiri","Naafiri"],["Nami","Nami"],["Nasus","Nasus"],["Nautilus","Nautilus"],["Neeko","Neeko"],["Nidalee","Nidalee"],["Nilah","Nilah"],["Nocturne","Nocturne"],["Nunu","Nunu et Willump"],["Olaf","Olaf"],["Orianna","Orianna"],["Ornn","Ornn"],["Pantheon","Pantheon"],["Poppy","Poppy"],["Pyke","Pyke"],["Qiyana","Qiyana"],["Quinn","Quinn"],["Rakan","Rakan"],["Rammus","Rammus"],["RekSai","Rek'Sai"],["Rell","Rell"],["Renata","Renata Glasc"],["Renekton","Renekton"],["Rengar","Rengar"],["Riven","Riven"],["Rumble","Rumble"],["Ryze","Ryze"],["Samira","Samira"],["Sejuani","Sejuani"],["Senna","Senna"],["Sett","Sett"],["Shaco","Shaco"],["Shen","Shen"],["Shyvana","Shyvana"],["Singed","Singed"],["Sion","Sion"],["Sivir","Sivir"],["Skarner","Skarner"],["Smolder","Smolder"],["Sona","Sona"],["Soraka","Soraka"],["Swain","Swain"],["Sylas","Sylas"],["Syndra","Syndra"],["Seraphine","Séraphine"],["TahmKench","Tahm Kench"],["Taliyah","Taliyah"],["Talon","Talon"],["Taric","Taric"],["Teemo","Teemo"],["Thresh","Thresh"],["Tristana","Tristana"],["Trundle","Trundle"],["Tryndamere","Tryndamere"],["TwistedFate","Twisted Fate"],["Twitch","Twitch"],["Udyr","Udyr"],["Urgot","Urgot"],["Varus","Varus"],["Vayne","Vayne"],["Veigar","Veigar"],["Velkoz","Vel'Koz"],["Vex","Vex"],["Vi","Vi"],["Viego","Viego"],["Viktor","Viktor"],["Vladimir","Vladimir"],["Volibear","Volibear"],["Warwick","Warwick"],["MonkeyKing","Wukong"],["Xayah","Xayah"],["Xerath","Xerath"],["XinZhao","Xin Zhao"],["Yasuo","Yasuo"],["Yone","Yone"],["Yorick","Yorick"],["Yunara","Yunara"],["Yuumi","Yuumi"],["Zaahen","Zaahen"],["Zac","Zac"],["Zed","Zed"],["Zeri","Zeri"],["Ziggs","Ziggs"],["Zilean","Zilean"],["Zoe","Zoé"],["Zyra","Zyra"]];
+const BUILDS={"Aatrox":"Bruiser","Ahri":"AP","Akali":"AP","Akshan":"Tireur|Létalité","Alistar":"Tank","Ambessa":"Bruiser","Amumu":"Tank|AP","Anivia":"AP","Annie":"AP","Aphelios":"Tireur","Ashe":"Tireur","AurelionSol":"AP","Aurora":"AP","Azir":"AP","Bard":"AP|Tank|Support","Belveth":"Bruiser|On-hit","Blitzcrank":"Tank","Brand":"AP","Braum":"Tank","Briar":"Bruiser","Caitlyn":"Tireur","Camille":"Bruiser","Cassiopeia":"AP","Chogath":"Tank|AP","Corki":"Tireur|AP","Darius":"Bruiser","Diana":"AP","DrMundo":"Tank","Draven":"Tireur","Ekko":"AP","Elise":"AP","Evelynn":"AP","Ezreal":"AD|AP","Fiddlesticks":"AP","Fiora":"Bruiser","Fizz":"AP","Galio":"Tank|AP","Gangplank":"Létalité|Tireur","Garen":"Bruiser","Gnar":"On-hit|Bruiser|Tank","Gragas":"AP|Tank","Graves":"Tireur|Létalité|AD","Gwen":"AP","Hecarim":"Bruiser","Heimerdinger":"AP","Hwei":"AP","Illaoi":"Bruiser","Irelia":"On-hit|Bruiser","Ivern":"Support","Janna":"Support","JarvanIV":"Bruiser","Jax":"Bruiser","Jayce":"Létalité","Jhin":"Tireur","Jinx":"Tireur","KSante":"Tank","Kaisa":"Tireur|AP|On-hit","Kalista":"On-hit|Tireur","Karma":"Support|AP","Karthus":"AP","Kassadin":"AP","Katarina":"AP","Kayle":"AP|On-hit","Kayn":"Létalité|Bruiser","Kennen":"AP","Khazix":"Létalité","Kindred":"Tireur","Kled":"Bruiser","KogMaw":"AP|On-hit","Leblanc":"AP","LeeSin":"Bruiser","Leona":"Tank","Lillia":"AP","Lissandra":"AP","Locke":"AP","Lucian":"Tireur|Létalité","Lulu":"Support","Lux":"AP","Malphite":"AP|Tank","Malzahar":"AP","Maokai":"Tank","MasterYi":"Tireur|Létalité|On-hit|Bruiser","Mel":"AP","Milio":"Support","MissFortune":"AD|AP|Létalité|Tireur","MonkeyKing":"Bruiser","Mordekaiser":"AP","Morgana":"AP","Naafiri":"Létalité","Nami":"Support","Nasus":"Bruiser|Tank|Tireur|Létalité","Nautilus":"Tank","Neeko":"AP","Nidalee":"AP","Nilah":"Tireur","Nocturne":"Bruiser|Létalité|On-hit","Nunu":"Tank|AP","Olaf":"Bruiser","Orianna":"AP","Ornn":"Tank","Pantheon":"Létalité|Bruiser","Poppy":"Tank","Pyke":"Létalité","Qiyana":"Létalité","Quinn":"Tireur|Létalité","Rakan":"Support|AP|Tank","Rammus":"Tank","RekSai":"Bruiser","Rell":"Tank","Renata":"Support","Renekton":"Bruiser","Rengar":"Létalité","Riven":"Bruiser","Rumble":"AP","Ryze":"AP","Samira":"Tireur","Sejuani":"Tank","Senna":"Tireur|Létalité","Seraphine":"AP|Support","Sett":"Bruiser","Shaco":"Létalité|AP|Tireur","Shen":"Tank","Shyvana":"Bruiser|AP","Singed":"AP|Tank","Sion":"Tank","Sivir":"Tireur","Skarner":"Tank","Smolder":"Tireur","Sona":"Support|AP","Soraka":"Support","Swain":"AP","Sylas":"AP","Syndra":"AP","TahmKench":"Tank","Taliyah":"AP","Talon":"Létalité","Taric":"Tank|Bruiser|Support","Teemo":"AP","Thresh":"Tank","Tristana":"Tireur|AP","Trundle":"Bruiser","Tryndamere":"Tireur","TwistedFate":"AP|On-hit","Twitch":"Tireur|On-hit","Udyr":"Bruiser|Tireur|Létalité|AP","Urgot":"Bruiser","Varus":"On-hit|Létalité","Vayne":"Tireur|On-hit","Veigar":"AP","Velkoz":"AP","Vex":"AP","Vi":"Bruiser","Viego":"Bruiser","Viktor":"AP","Vladimir":"AP","Volibear":"Bruiser|Tank|AP","Warwick":"Bruiser","Xayah":"Tireur","Xerath":"AP","XinZhao":"Bruiser","Yasuo":"Tireur","Yone":"Tireur","Yorick":"Bruiser","Yunara":"Tireur|On-hit","Yuumi":"Support","Zaahen":"Bruiser","Zac":"Tank","Zed":"Létalité","Zeri":"Tireur","Ziggs":"AP","Zilean":"AP|Support","Zoe":"AP","Zyra":"AP"};
 const NAME=Object.fromEntries(LIST);const IDS=LIST.map(x=>x[0]);
 const CROWN='<svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14L1 3l6 5 5-7 5 7 6-5-1 11z" fill="#E6CB86" stroke="#8A6D2B" stroke-width="1"/></svg>';const SUMMIT=50,STEP=66,KEY='nuzlocke-arena-v2',OKEY='nuzlocke-arena-opts';
 const $=id=>document.getElementById(id);
@@ -276,6 +286,10 @@ const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
 const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('${DD}centered/${ddk(id)}_${n}.jpg'),${a}`:a};
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
+const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
+const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
+const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
+const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
 const img=id=>id?`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`:'';
 let S={run:null},O={sfx:true,vib:true};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
@@ -320,19 +334,20 @@ function sheet(title,html,bind){
 function chooser(o){
   let sel=null;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=o.dismiss?'1':'';$('ovBody').className='sel';
-  const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}"><span class="cd" style="background-image:url('art/${esc(c)}.webp')"><b>${esc(nm(c))}</b></span></button>`;
+  const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]?' hb':''}" style="background-image:url('art/${esc(c)}.webp')"><b><span class="nt">${esc(nm(c))}</span></b>${pill(o.builds&&o.builds[c])}</span></button>`;
   $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2><div class="cards">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">Annuler</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.tap()});
   $(o.okId).onclick=()=>{if(!sel)return;close();o.onOk(sel)};
   if(o.cancel)$(o.cancelId).onclick=close;
   const re=$('cpRe');if(re&&o.onReroll)re.onclick=o.onReroll;
-  ov.hidden=false;
+  ov.hidden=false;fitNames(B);
 }
 function startRun(){
   const three=[];while(three.length<3){const c=pick(IDS);if(!three.includes(c))three.push(c)}
-  chooser({title:'Choisis ton starter',ids:three,ok:'Valider',okId:'pkOk',dismiss:true,onOk:sel=>{
-    S.run={start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[]};save();render(true);SFX.cap()}});
+  const builds=Object.fromEntries(three.map(c=>[c,drawBuild(c)]));
+  chooser({title:'Choisis ton starter',ids:three,builds,ok:'Valider',okId:'pkOk',dismiss:true,onOk:sel=>{
+    S.run={start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[],build:{[sel]:builds[sel]}};save();render(true);SFX.cap()}});
 }
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
@@ -341,8 +356,8 @@ function playMenu(){
   if(!r.team.includes(r.active))r.active=r.team[0];
   const solo=games(r)===0||r.team.length===1;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
-  const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active)}</span><h2 class="cname">${esc(dn(r.active))}</h2>`
-    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>`<button class="pk" data-c="${esc(c)}" aria-pressed="${c===r.active}"><span class="med">${img(c)}</span><span>${esc(dn(c))}</span></button>`).join('')}</div>`;
+  const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active)}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pill(bld(r.active))}`
+    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>`<button class="pk" data-c="${esc(c)}" aria-pressed="${c===r.active}"><span class="med">${img(c)}</span><span class="pn">${esc(dn(c))}</span>${pill(bld(c))}</button>`).join('')}</div>`;
   $('ovBody').innerHTML=`${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1re place</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
   $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
   $('gW').onclick=()=>{close();win()};$('gT').onclick=()=>{close();win(true)};$('gL').onclick=()=>{close();lose()};
@@ -383,11 +398,12 @@ function capture(){
   const r=S.run;if(capLeft(r)<=0)return;
   const taken=new Set([...r.team,...resv(r),...r.dead.map(d=>d.c)]);
   const pool=IDS.filter(n=>!taken.has(n));if(!pool.length){r.caps++;save();postCapture();return}
-  if(!r.offer||r.offer.some(c=>taken.has(c))){const o=[];while(o.length<Math.min(3,pool.length)){const c=pick(pool);if(!o.includes(c))o.push(c)}r.offer=o;save()}
+  if(!r.offer||r.offer.some(c=>taken.has(c))){const o=[];while(o.length<Math.min(3,pool.length)){const c=pick(pool);if(!o.includes(c))o.push(c)}r.offer=o;r.offerB=Object.fromEntries(o.map(c=>[c,drawBuild(c)]));save()}
+  if(!r.offerB||r.offer.some(c=>!r.offerB[c])){r.offerB=Object.fromEntries(r.offer.map(c=>[c,(r.offerB&&r.offerB[c])||drawBuild(c)]));save()}
   SFX.tap();
-  chooser({title:'Choisis ta recrue',ids:r.offer,ok:'Capturer',okId:'cpOk',rerolls:r.rerolls||0,
-    onReroll:()=>{r.rerolls--;delete r.offer;save();capture()},
-    onOk:sel=>{r.caps++;const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;
+  chooser({title:'Choisis ta recrue',ids:r.offer,builds:r.offerB,ok:'Capturer',okId:'cpOk',rerolls:r.rerolls||0,
+    onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;save();capture()},
+    onOk:sel=>{r.caps++;(r.build=r.build||{})[sel]=r.offerB&&r.offerB[sel]||drawBuild(sel);const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;delete r.offerB;
       r.log.unshift({c:sel,r:'C',t:now(),h:games(r),camp:toCamp?1:undefined});save();render();SFX.cap();buzz(40);
       modal('Capture réussie',sel,nm(sel),toCamp?'Ta cordée est complète : '+nm(sel)+' t\'attend au camp de base.':nm(sel)+' rejoint ta cordée.',[{t:'Super',cls:'big',f:postCapture}])}});
 }
@@ -410,9 +426,9 @@ function openCamp(){
   const draw=()=>{
     const T=r.team,R=resv(r);
     const fireH=POS.map((p,i)=>{const c=T[i];const pr=sel&&((sel.z==='t'&&sel.i===i)||(sel.z==='e'&&sel.i===i));const tg=sel&&sel.z==='r';
-      return c?`<button class="cm ${tg?'tgt':''} ${swapped===c?'swp':''}" data-z="t" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="${esc(dn(c))}, dans la cordée"><i>${img(c)}</i><span>${esc(dn(c))}</span></button>`
+      return c?`<button class="cm ${tg?'tgt':''} ${swapped===c?'swp':''}" data-z="t" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="${esc(dn(c))}, dans la cordée"><i>${img(c)}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`
         :`<button class="cm e ${tg?'tgt':''}" data-z="e" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="Place libre"><i>+</i><span>Place libre</span></button>`;}).join('');
-    const tentH=R.length?R.map((c,i)=>`<button class="cm ${swapped===c?'swp':''}" data-z="r" data-i="${i}" aria-pressed="${!!(sel&&sel.z==='r'&&sel.i===i)}" aria-label="${esc(dn(c))}, en réserve"><i>${img(c)}</i><span>${esc(dn(c))}</span></button>`).join(''):'<p class="lbl" style="margin:0">Personne sous la tente.</p>';
+    const tentH=R.length?R.map((c,i)=>`<button class="cm ${swapped===c?'swp':''}" data-z="r" data-i="${i}" aria-pressed="${!!(sel&&sel.z==='r'&&sel.i===i)}" aria-label="${esc(dn(c))}, en réserve"><i>${img(c)}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`).join(''):'<p class="lbl" style="margin:0">Personne sous la tente.</p>';
     $('ovBody').innerHTML=`${hero}<div class="cbody"><div class="fire">${fireSvg}${fireH}</div><div class="csec">Sous la tente<small>réserve · ${R.length}</small></div><div class="tent">${tentH}</div><div style="flex:1;min-height:8px"></div><button class="big" id="campGo">Reprendre l'ascension</button></div>`;
     swapped=null;
     $('ovBody').querySelectorAll('.cm').forEach(b=>b.onclick=()=>{
@@ -435,12 +451,12 @@ function openCamp(){
 function openTeam(){
   const r=S.run;if(!r)return;
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
-  const card=c=>`<button class="cw" data-c="${esc(c)}" aria-label="${esc(dn(c))} : ouvrir sa fiche"><span class="cd${nick(c)?' nk':''}" style="background-image:${artBg(c)}"><b>${esc(dn(c))}</b>${nick(c)?`<i>${esc(nm(c))}</i>`:''}</span></button>`;
+  const card=c=>`<button class="cw" data-c="${esc(c)}" aria-label="${esc(dn(c))} : ouvrir sa fiche"><span class="cd hb${nick(c)?' nk':''}" style="background-image:${artBg(c)}"><b><span class="nt">${esc(dn(c))}</span></b>${nick(c)?`<i>${esc(nm(c))}</i>`:''}${pill(bld(c))}</span></button>`;
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{SFX.tap();openFiche(b.dataset.c)});
-  ov.hidden=false;SFX.tap();
+  ov.hidden=false;fitNames(B);SFX.tap();
 }
 function openFiche(c){
   const r=S.run;if(!r||!r.team.includes(c))return openTeam();
@@ -454,12 +470,11 @@ function openFiche(c){
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b>${n?`<span class="sub">${esc(nm(c))} ${pen}</span>`:`<span class="add">${pen} Ajouter un surnom</span>`}</button>
   <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div></div></div>
   <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
-  <button class="frow" data-k="build"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L17 7M14 4h6v6M5 15l4 4M3 21l3-3"/></svg></i><b>Build</b><em>Bientôt</em><span class="ch" aria-hidden="true">›</span></button></div>`;
+  <div class="frow" data-k="build"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L17 7M14 4h6v6M5 15l4 4M3 21l3-3"/></svg></i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em></div></div>`;
   const B=$('ovBody');
   $('fBack').onclick=()=>{SFX.tap();openTeam()};$('fClose').onclick=close;
-  let tt=null;B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
+  B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
   if(!SK&&skinOf(c))loadSkins().then(()=>{const e=$('fSkin');if(e)e.textContent=skinName(c)}).catch(()=>{});
-  B.querySelectorAll('.frow[data-k=build]').forEach(b=>b.onclick=()=>{SFX.tap();let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}t.textContent=(b.dataset.k==='skin'?'Choix du skin':'Build')+' : bientôt';clearTimeout(tt);tt=setTimeout(()=>t.remove(),1600)});
   $('fName').onclick=()=>{SFX.tap();editNick(c)};
   ov.hidden=false;
 }
