@@ -209,6 +209,30 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .frow>i{width:32px;height:32px;border-radius:8px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);flex:none}
 .frow b{flex:1;font:700 16px Cinzel,serif;color:var(--gold2)}.frow em{font-style:normal;font-size:13px;color:var(--mute)}.frow .ch{color:var(--gold);font-size:22px;line-height:1}
 button.frow:active{background:#26304A}
+.frow.lock{opacity:.85}.frow.lock>i{border-color:var(--line);color:var(--mute)}
+.pal{padding:18px 30px 24px}.ptr{position:relative;height:4px;border-radius:2px;background:var(--card2)}
+.ptr>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--gold)}
+.pj{position:absolute;top:2px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.pj b{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 11px Cinzel,serif;background:var(--card);border:1.5px solid var(--gold);color:var(--gold2)}
+.pj.on b{background:var(--gold);color:#0E1420}
+.pj em{position:absolute;top:26px;white-space:nowrap;font:500 10px Inter,sans-serif;font-style:normal;color:var(--mute)}.pj.on em{color:var(--gold2)}
+.pj:last-child{transform:translate(-75%,-50%)}.pj:last-child em{right:0}
+.ov:has(.bscr){background:#070B13;align-items:stretch;padding:0}
+.bscr{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;gap:12px;padding:max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));animation:up .25s ease-out}
+.bscr .shd{font-size:19px;text-align:center;line-height:1.2}.bscr .shd small{display:block;margin:3px 0 0}
+.blist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.brw{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 14px;background:var(--card);border:1px solid rgba(200,168,90,.25);border-radius:12px;color:var(--ink);text-align:left;flex:none}
+.brw>i{color:var(--gold);display:flex;width:24px}.brw b{flex:1;font:700 16px Cinzel,serif;color:var(--gold2);letter-spacing:.03em}
+.brw em{font-style:normal;font-size:12px;color:var(--mute)}.brw .ck{display:none;color:var(--gold2)}
+.brw.now{opacity:.6}.brw.on{background:#2A2412;border-color:var(--gold2)}.brw.on .ck{display:flex}
+.lgw{position:relative;display:block;flex:none}.lgf{flex:none}
+.cw.leg,.fcard.leg{padding:4px;background:linear-gradient(135deg,#C8A85A,#F3E2AE 50%,#C8A85A)}
+.cw.leg .cd,.fcard.leg .fin{outline:1px solid #C8A85A;outline-offset:-4px}
+.gem{position:absolute;width:10px;height:10px;background:#E6CB86;border:1px solid #8A6D2B;transform:rotate(45deg);z-index:3;pointer-events:none}
+.g1{left:2px;top:2px}.g2{right:2px;top:2px}.g3{left:2px;bottom:2px}.g4{right:2px;bottom:2px}
+.lgf .g1{left:4px;top:4px}.lgf .g2{right:4px;top:4px}.lgf .g3{left:4px;bottom:4px}.lgf .g4{right:4px;bottom:4px}
+.fin{position:relative}.fin .shn{background:rgba(243,226,174,.13)}.shn{position:absolute;top:0;bottom:0;left:0;width:40px;z-index:1;background:rgba(243,226,174,.22);transform:translateX(-80px) skewX(-20deg);animation:shn 4s linear infinite;pointer-events:none}
+@keyframes shn{0%{transform:translateX(-80px) skewX(-20deg)}60%,100%{transform:translateX(560px) skewX(-20deg)}}
 .bp{display:inline-block;font:700 11px/1 Cinzel,serif;font-style:normal;letter-spacing:.08em;color:var(--gold2);background:#0E1420;border:1px solid var(--gold);border-radius:999px;padding:5px 10px 4px;white-space:nowrap;box-shadow:0 1px 6px rgba(0,0,0,.5)}
 .cd .bp{position:absolute;right:12px;bottom:12px;z-index:2}
 .cd.hb b{display:flex;justify-content:center;align-items:center;white-space:nowrap;padding:0 82px}
@@ -288,6 +312,16 @@ const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
+const BN=['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'];
+const BI={AP:'<path d="M4 20L15 9"/><path d="M18 3l1 2.2 2.2.8-2.2.8L18 9l-.8-2.2L15 6l2.2-.8z"/>',Tank:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',Bruiser:'<path d="M5 21L16 8"/><path d="M12 4c4-1 8 2 8 7-3 0-5-1-6-3l-2-1z"/>',
+'Létalité':'<path d="M20 4l-9.5 9.5-2-2L18 2h2z"/><path d="M6.5 11.5l6 6"/><path d="M8 16l-4 4"/>',Tireur:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+'On-hit':'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',AD:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>',
+Support:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',Enclume:'<path d="M2.5 7.5H16a4.5 4.5 0 0 1-4.5 4.5H11v3.5h2.5V20h-7v-4.5H9V12H7A4.5 4.5 0 0 1 2.5 7.5z"/><path d="M16 7.5h5.5c-1 1.6-2.7 2.5-4.6 2.5"/>'};
+const bico=(b,z)=>`<svg aria-hidden="true" width="${z||20}" height="${z||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BI[b]||''}</svg>`;
+const cwins=c=>{const r=S.run;return r?r.log.filter(l=>l.c===c&&l.r==='V').length:0};
+const P1=3,P2=5,P3=7,legend=c=>cwins(c)>=P3;
+const canForge=c=>{const w=cwins(c),r=S.run;return w>=P2||(w>=P1&&!((r.bchg||{})[c]>0))};
+const GEMS='<i class="gem g1"></i><i class="gem g2"></i><i class="gem g3"></i><i class="gem g4"></i>';
 const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
 const img=id=>id?`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`:'';
@@ -451,7 +485,7 @@ function openCamp(){
 function openTeam(){
   const r=S.run;if(!r)return;
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
-  const card=c=>`<button class="cw" data-c="${esc(c)}" aria-label="${esc(dn(c))} : ouvrir sa fiche"><span class="cd hb${nick(c)?' nk':''}" style="background-image:${artBg(c)}"><b><span class="nt">${esc(dn(c))}</span></b>${nick(c)?`<i>${esc(nm(c))}</i>`:''}${pill(bld(c))}</span></button>`;
+  const card=c=>{const L=legend(c),h=`<button class="cw${L?' leg':''}" data-c="${esc(c)}" aria-label="${esc(dn(c))}${L?', légende':''} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)}">${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
@@ -464,19 +498,44 @@ function openFiche(c){
   const wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length;
   const pen='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  const n=nick(c);
+  const n=nick(c),L=legend(c);
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
-  <div class="fcard"><div class="fin"><div class="fpic" style="background-image:${artBg(c)}"></div>
-  <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b>${n?`<span class="sub">${esc(nm(c))} ${pen}</span>`:`<span class="add">${pen} Ajouter un surnom</span>`}</button>
-  <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div></div></div>
+  ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}"><div class="fin">${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)}"></div>
+  <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>
+  <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}</div></div>${L?GEMS+'</div>':''}
   <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
-  <div class="frow" data-k="build"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19L17 7M14 4h6v6M5 15l4 4M3 21l3-3"/></svg></i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em></div></div>`;
+  <button class="frow${canForge(c)?'':' lock'}" data-k="build"><i>${bico(BI[bld(c)]?bld(c):'AD',18)}</i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em><span class="ch" aria-hidden="true">${canForge(c)?'›':''}</span></button></div>`;
   const B=$('ovBody');
   $('fBack').onclick=()=>{SFX.tap();openTeam()};$('fClose').onclick=close;
   B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
+  B.querySelector('.frow[data-k=build]').onclick=()=>{SFX.tap();if(canForge(c))return openBuilds(c);const w=cwins(c);
+    let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}
+    t.textContent=w<P1?`Encore ${P1-w} victoire${P1-w>1?'s':''} pour changer de build`:`Changement utilisé · à volonté dans ${P2-w} victoire${P2-w>1?'s':''}`;clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),1800)};
   if(!SK&&skinOf(c))loadSkins().then(()=>{const e=$('fSkin');if(e)e.textContent=skinName(c)}).catch(()=>{});
   $('fName').onclick=()=>{SFX.tap();editNick(c)};
   ov.hidden=false;
+}
+function frise(c){
+  const w=cwins(c),used=(S.run.bchg||{})[c]>0,pct=Math.min(w,P3)/P3*100;
+  const j=(v,lab)=>`<span class="pj${w>=v?' on':''}" style="left:${v/P3*100}%"><b>${v}</b><em>${lab}</em></span>`;
+  return `<div class="pal" role="img" aria-label="Paliers : ${Math.min(w,P3)} victoire${w>1?'s':''} sur ${P3}"><div class="ptr"><i style="width:${pct}%"></i>${j(P1,w>=P1&&w<P2&&used?'utilisé':'1 changement')}${j(P2,'à volonté')}${j(P3,'légende')}</div></div>`;
+}
+function openBuilds(c,pre){
+  const r=S.run;if(!r||!r.team.includes(c))return openTeam();
+  if(!canForge(c))return openFiche(c);
+  const ov=$('ov'),B=$('ovBody');ov.className='ov';ov.dataset.dismiss='';B.className='bscr';
+  const cur=bld(c),free=cwins(c)>=P2;let sel=pre&&pre!==cur?pre:null;
+  const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+  B.innerHTML=`<div class="fhead"><button id="bBack" aria-label="Retour à la fiche"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="shd">Build de ${esc(dn(c))}<small>${free?'à volonté':'1 changement'}</small></h2><button id="bClose" aria-label="Fermer">${X}</button></div>
+  <div class="blist" role="radiogroup" aria-label="Builds">${BN.map(b=>`<button class="brw${b===cur?' now':''}" data-b="${esc(b)}" role="radio" aria-checked="false"><i>${bico(b,22)}</i><b>${esc(b)}</b>${b===cur?'<em>actuel</em>':''}<span class="ck" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('')}</div>
+  <button class="big" id="bOk">Build actuel</button>`;
+  const upd=()=>{B.querySelectorAll('.brw').forEach(t=>{const on=t.dataset.b===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('bOk');ok.disabled=!sel;ok.textContent=sel?'Prendre '+sel:'Build actuel'};
+  B.querySelectorAll('.brw').forEach(t=>t.onclick=()=>{if(t.dataset.b===cur)return;sel=t.dataset.b;SFX.tap();upd()});
+  $('bBack').onclick=()=>{SFX.tap();openFiche(c)};$('bClose').onclick=close;
+  const apply=()=>{r.build=r.build||{};r.build[c]=sel;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();SFX.cap();buzz(25);openFiche(c)};
+  $('bOk').onclick=()=>{if(!sel)return;if(free)return apply();const s2=sel;
+    modal('Changement unique',c,'Passer en '+s2+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}])};
+  upd();ov.hidden=false;
 }
 function openSkins(c){
   const r=S.run;if(!r||!r.team.includes(c))return openTeam();

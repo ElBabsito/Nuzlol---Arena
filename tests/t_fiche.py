@@ -25,7 +25,7 @@ with sync_playwright() as p:
         check(pg.inner_text('#fName b')=='Ahri','nom Ahri '+tag)
         check(pg.inner_text('#fW')=='9' and pg.inner_text('#fT')=='2',f"stats Ahri 9/2 got {pg.inner_text('#fW')}/{pg.inner_text('#fT')} "+tag)
         check('victoires' in pg.inner_text('.fstats').lower(),'pluriel victoires')
-        check(pg.locator('.fname .add').count()==1,'invite surnom')
+        check(pg.locator('.fname .add').count()==0 and 'surnom' not in pg.inner_text('#fName').lower(),'pas de mention « Ajouter un surnom »')
         if vp[0]==390: pg.screenshot(path=SHOTS+'/1_fiche_ahri.png')
         # visible sans débordement horizontal
         sw=pg.evaluate("document.querySelector('.fscr').scrollWidth<=document.querySelector('.fscr').clientWidth")
@@ -37,9 +37,11 @@ with sync_playwright() as p:
             check(pg.evaluate("document.querySelector('.frows').getBoundingClientRect().bottom<=innerHeight+1"),'lignes atteignables en défilant 360x640')
             pg.screenshot(path=SHOTS+'/6_fiche_360.png');pg.evaluate("document.querySelector('.fscr').scrollTop=0")
         # ligne Build (6d) : pastille du build
-        pg.click('.frow[data-k=build]');pg.wait_for_timeout(150);pg.click('.frow[data-k=build]');pg.wait_for_timeout(150)
-        check(pg.locator('.ftoast').count()==0 and pg.inner_text('#fBuild').strip()!='','ligne Build : pastille, pas de toast')
-        check('bientôt' not in pg.inner_text('#ovBody').lower(),'plus de « bientôt » sur la fiche')
+        check(pg.inner_text('#fBuild').strip()!='' and 'bientôt' not in pg.inner_text('#ovBody').lower(),'ligne Build : pastille, plus de « bientôt »')
+        check(pg.locator('.fcard.leg').count()==1 and pg.locator('.lgf .gem').count()==4,'Ahri 9 victoires : cadre légendaire')
+        pg.click('.frow[data-k=build]');pg.wait_for_timeout(300)
+        check(pg.locator('.bscr .brw').count()==9 and 'à volonté' in pg.inner_text('.bscr .shd'),'Ahri : choix du build à volonté')
+        pg.click('#bBack');pg.wait_for_timeout(300)
         # surnom : annuler
         pg.click('#fName');pg.wait_for_timeout(300)
         check(pg.locator('.nkov').count()==1,'éditeur ouvert')
@@ -51,12 +53,12 @@ with sync_playwright() as p:
         # surnom : valider avec espaces
         pg.click('#fName');pg.wait_for_timeout(200);pg.fill('#nkIn','   La   Renarde  ');pg.click('#nkOk');pg.wait_for_timeout(500)
         check(pg.inner_text('#fName b')=='La Renarde','surnom nettoyé')
-        check('AHRI' in pg.inner_text('#fName .sub').upper(),'nom du champion sous le surnom')
+        check(pg.locator('#fName .sub').count()==0 and 'AHRI' not in pg.inner_text('#fName').upper(),'le surnom remplace le nom')
         if vp[0]==390: pg.screenshot(path=SHOTS+'/3_fiche_surnom.png')
         # retour équipe montre le surnom
         pg.click('#fBack');pg.wait_for_timeout(400)
         check(pg.locator('.tlist .cw').first.locator('b').inner_text()=='La Renarde','surnom dans l\'équipe')
-        check(pg.locator('.tlist .cw').first.locator('i').inner_text()=='Ahri','nom sous le surnom dans l\'équipe')
+        check(pg.locator('.tlist .cw').first.locator('.cd i').count()==0 and 'AHRI' not in pg.locator('.tlist .cw').first.inner_text().upper(),'le surnom remplace le nom dans l\'équipe')
         if vp[0]==390: pg.screenshot(path=SHOTS+'/4_equipe_surnom.png')
         # Garen : Entrée, puis Échap, puis long/XSS
         pg.locator('.tlist .cw').nth(1).click();pg.wait_for_timeout(400)

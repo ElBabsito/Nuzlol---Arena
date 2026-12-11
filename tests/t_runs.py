@@ -56,6 +56,21 @@ def run_one(pg,seed,vp):
             if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
             bd=(st(pg).get('build') or {}).get(c,'');stats['builds']=stats.get('builds',0)+1
             if not bd or pg.inner_text('#fBuild').upper()!=bd.upper():fails.append(f'build fiche {c} {bd}')
+            leg=pg.locator('.fcard.leg').count()==1
+            if leg!=(w>=7):fails.append(f'légende {c} w={w}')
+            if rnd.random()<.5:
+                pg.click('.frow[data-k=build]');pg.wait_for_timeout(120)
+                used=(st(pg).get('bchg') or {}).get(c,0)
+                can=w>=5 or (w>=3 and not used)
+                if can!=(pg.locator('.bscr').count()==1):fails.append(f'palier {c} w={w} used={used}')
+                if can:
+                    nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'])
+                    if nb!=bd:
+                        pg.locator(f'.brw[data-b="{nb}"]').click();pg.click('#bOk');pg.wait_for_timeout(150)
+                        if pg.locator('button:has-text("Confirmer")').count():pg.click('button:has-text("Confirmer")')
+                        pg.wait_for_selector('#fBuild');stats['forges']=stats.get('forges',0)+1
+                        if (st(pg).get('build') or {}).get(c)!=nb or pg.inner_text('#fBuild')!=nb:fails.append(f'forge {c} {nb}')
+                    else:pg.click('#bBack')
             if rnd.random()<.35:
                 pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');k2=pg.locator('.st').count();pg.locator('.st').nth(rnd.randrange(k2)).click()
                 if not pg.is_disabled('#sOk'):pg.click('#sOk');stats['skins']=stats.get('skins',0)+1
