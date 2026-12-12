@@ -36,6 +36,8 @@ chk('localhost' not in g and 'localhost' not in open(os.path.join(A, 'twa-manife
 chk(re.search(r'versionName "\d+\.\d+\.\d+"', g) is not None, 'versionName')
 chk("hostName: 'elbabsito.github.io'" in g and "launchUrl: '/Nuzlol---Arena/'" in g, 'domaine / adresse gradle')
 chk('minifyEnabled false' in g and 'minifyEnabled true' not in g, 'pas de compactage R8 (plantage R.u en 1.0.0/1.0.1)')
+mf = open(os.path.join(A, 'app/src/main/AndroidManifest.xml')).read()
+chk('trusted.ManageDataLauncherActivity' in mf, 'activité ManageDataLauncherActivity déclarée (plantage 1.0.2)')
 chk('jcenter' not in open(os.path.join(A, 'build.gradle')).read(), 'pas de jcenter')
 ic = open(os.path.join(A, 'app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml')).read()
 chk('@color/nzBg' in ic and 'color/white' not in ic and '8.5dp' not in ic, 'icône adaptative pleine sur bleu nuit')
@@ -89,6 +91,7 @@ if apk:
     chk('com.google.androidbrowserhelper.trusted.LauncherActivity' in cls, 'APK : LauncherActivity de la bibliothèque non renommée')
     comps = a.get_activities() + a.get_services() + a.get_receivers() + a.get_providers()
     miss = [c for c in comps if c not in cls]
+    chk('com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity' in a.get_activities(), 'APK : ManageDataLauncherActivity déclarée')
     chk(not miss, 'APK : composants du manifeste absents du code : ' + ', '.join(miss))
     chk(not any(c.startswith('R.') or re.match(r'^[a-z]{1,2}\.[a-z]{1,2}$', c) for c in cls if c.count('.') == 1), 'APK : pas de classes renommées par R8')
 
