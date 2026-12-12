@@ -292,6 +292,7 @@ button.frow:active{background:#26304A}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#8A8474;transition:left .2s}
 .sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{left:24px;background:#1A1406}
 .legal{font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
+.insp{margin-top:16px;padding:12px 14px;border:1px solid #C8A85A55;border-radius:12px;background:#C8A85A10}.insp h4{font-family:Cinzel,serif;font-weight:700;color:#E6CB86;font-size:14px;margin:0 0 4px}.insp p{font-size:12.5px;color:#C9C2B2;line-height:1.45;margin:0}.insp b{color:#E6CB86}
 .opt.ovl{border:0;padding-bottom:0}.vol{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid #222A3A}.vol output{width:52px;text-align:right;font-size:13px;color:var(--mute)}.ico{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card2);padding:0;color:var(--gold2);display:grid;place-items:center}.ico[aria-pressed=false]{color:#6b6658}.vol input{flex:1;accent-color:var(--gold);height:32px;margin:0}
 </style>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div id="ovBody"></div></div>
@@ -611,6 +612,7 @@ function openOpts(){
   sheet('Options',`${row('sfx','vs','Effets sonores')}${row('amb','va','Ambiance')}
   <div class="opt"><span>Vibrations</span><button class="sw" role="switch" data-k="vib" aria-checked="${O.vib}" aria-label="Vibrations"></button></div>
   <div style="margin-top:16px"><button class="ghost" id="quit" style="width:100%">Abandonner le run</button></div>
+  <div class="insp"><h4>Inspiration</h4><p>Projet de fan non officiel, fortement inspiré du concept du streamer <b>Splinter</b>. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.</p></div>
   <p class="legal">Nuzlocke Arena n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou déposées de Riot Games, Inc.</p>
   <p class="legal">Sons et ambiance libres de droits (CC0) : Kenney, Joth, PagDev et OpenGameArt.</p>`,
   el=>{const out=k=>{const b=el.querySelector(`[data-m=${k}]`),r=el.querySelector(`input[data-k=${k}]`);b.setAttribute('aria-pressed',O[k]);b.innerHTML=O[k]?SPK:MUT;b.setAttribute('aria-label',(k==='sfx'?'Effets sonores':'Ambiance')+' : '+(O[k]?'couper':'remettre'));r.nextElementSibling.textContent=O[k]?O[r.dataset.v]+' %':'coupé'};

@@ -9,6 +9,7 @@
     python3 t_paliers.py # paliers : verrou, 1 changement à 3, à volonté à 5, légende à 7, relance seulement au top 1 (129 vérifs)
     python3 t_sons.py    # sons : bon son à chaque moment, file des jingles, ambiance/vent/feu du camp, Options (curseurs), hors connexion (74 vérifs, ~1 min)
     python3 t_pwa.py     # appli installable + hors ligne
+    python3 t_insp.py    # note « Inspiration » (Splinter) dans Options : texte, place, 360/390 px (26 vérifs)
     python3 t_apk.py     # appli Android : projet android/ + fabrication (41 vérifs) ; NZAPK=nuzlocke.apk python3 t_apk.py pour analyser l'APK (52 vérifs, pip install androguard)
     python3 t_runs.py    # runs complets aléatoires (camps, Journal, Équipe, fiches, skins, builds, changements de build) : ~9 min
     NZSND=1 python3 t_runs.py  # les mêmes runs avec effets et ambiance activés (compte les sons joués)
