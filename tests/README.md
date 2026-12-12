@@ -9,7 +9,14 @@
     python3 t_paliers.py # paliers : verrou, 1 changement à 3, à volonté à 5, légende à 7, relance seulement au top 1 (129 vérifs)
     python3 t_sons.py    # sons : bon son à chaque moment, file des jingles, ambiance/vent/feu du camp, Options (curseurs), hors connexion (74 vérifs, ~1 min)
     python3 t_pwa.py     # appli installable + hors ligne
+    python3 t_apk.py     # appli Android : projet android/ + fabrication (41 vérifs) ; NZAPK=nuzlocke.apk python3 t_apk.py pour analyser l'APK (52 vérifs, pip install androguard)
     python3 t_runs.py    # runs complets aléatoires (camps, Journal, Équipe, fiches, skins, builds, changements de build) : ~9 min
     NZSND=1 python3 t_runs.py  # les mêmes runs avec effets et ambiance activés (compte les sons joués)
 
 Les images Riot (ddragon) sont servies depuis le réseau et gardées dans .cache/ ; les captures vont dans captures/.
+
+## Appli Android (APK)
+
+Le dossier `android/` est le projet Android (TWA, généré avec Bubblewrap). À chaque envoi sur main qui touche `android/` ou `.github/workflows/apk.yml`, GitHub Actions construit l'APK, le signe avec les secrets `NZ_KEYSTORE` / `NZ_KEY_PASSWORD` et le publie dans la Release « apk » (lien fixe : https://github.com/ElBabsito/Nuzlol---Arena/releases/latest/download/nuzlocke.apk), avec le journal build.log. En cas d'échec, le journal est publié dans la pré-release « apk-echec ».
+Pour récupérer l'APK depuis l'espace de Claude : `gh api repos/ElBabsito/Nuzlol---Arena/releases/tags/apk` puis `gh api -H "Accept: application/octet-stream" repos/ElBabsito/Nuzlol---Arena/releases/assets/ID > nuzlocke.apk` (gh release download passe par GraphQL, bloqué).
+Le fichier de vérification du domaine est dans le dépôt ElBabsito/elbabsito.github.io (`.well-known/assetlinks.json`). Le jeu lui-même n'est pas dans l'APK : il se met à jour avec le site.
