@@ -30,6 +30,11 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.2:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
                 pg.click('#campGo');pg.wait_for_timeout(100);continue
             t=pg.inner_text('#ovBody')
+            if 'a quitté la cordée' in t:
+                stats['departs']=stats.get('departs',0)+1;rr=st(pg)
+                if not rr.get('gone'):fails.append('message de départ sans départ en attente')
+                if pg.locator('.letter').count()!=1:fails.append('billet absent')
+                pg.click('button:has-text("Compris")');pg.wait_for_timeout(300);continue
             if 'Nouveau run' in t:
                 if 'Sommet' in t:stats['summit']+=1
                 rr=st(pg);bm=rr.get('build') or {};allc=[l['c'] for l in rr['log'] if l['r']=='C']+[rr['log'][-1]['c']]
@@ -47,22 +52,34 @@ def run_one(pg,seed,vp):
         if not pg.is_hidden('#ov'):continue
         r=st(pg)
         if len(r['team'])>5:fails.append('plus de 5')
+        # invariants fatigue / délaissement
+        fz=r.get('fz') or {};ko=r.get('ko') or {};idl=r.get('idle') or {};left=[d['c'] for d in r.get('left') or []]
+        if any(v<0 or v>5 for v in fz.values()):fails.append(f'fatigue hors bornes {fz}')
+        if any(not (fz.get(c,0)>2) for c in ko if ko[c]):fails.append(f'épuisé sous 3 {fz} {ko}')
+        if any(fz.get(c,0)>=5 and not ko.get(c) for c in r['team'] if len(r['team'])>1):fails.append(f'5 sans épuisé {fz} {ko}')
+        if any(idl.get(c,0)>=10 for c in r['team']):fails.append(f'aurait dû partir {idl}')
+        if set(left)&(set(r['team'])|set(r.get('reserve',[]))|{d['c'] for d in r['dead']}):fails.append('parti encore présent')
+        if r.get('gone'):fails.append('départ en attente hors message')
+        ns=sum(1 for c in r['team'] if idl.get(c,0)>=8)
+        bd=pg.locator('.fbad');bt=bd.inner_text() if bd.count() else ''
+        if (str(ns) if ns else '')!=bt:fails.append(f'pastille {bt!r} vs {ns}')
+        stats['epuises']=stats.get('epuises',0)+sum(1 for c in ko if ko[c]);stats['delaisses_vus']=stats.get('delaisses_vus',0)+ns
         # visites Équipe / fiche / Journal
         x=rnd.random()
         if x<.15 and r['team']:
             pg.click('.fb[data-p=team]');n=pg.locator('.tlist .cw').count()
             if n!=len(r['team']):fails.append(f'cadres {n} vs {len(r["team"])}')
             k=rnd.randrange(n);c=r['team'][k];pg.locator('.tlist .cw').nth(k).click();stats['fiches']+=1
-            w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
+            w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');wp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and not l.get('sulk'));tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
             if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
             bd=(st(pg).get('build') or {}).get(c,'');stats['builds']=stats.get('builds',0)+1
             if not bd or pg.inner_text('#fBuild').upper()!=bd.upper():fails.append(f'build fiche {c} {bd}')
             leg=pg.locator('.fcard.leg').count()==1
-            if leg!=(w>=7):fails.append(f'légende {c} w={w}')
+            if leg!=(wp>=7):fails.append(f'légende {c} w={wp}')
             if rnd.random()<.5:
                 pg.click('.frow[data-k=build]');pg.wait_for_timeout(120)
                 used=(st(pg).get('bchg') or {}).get(c,0)
-                can=w>=5 or (w>=3 and not used)
+                can=wp>=5 or (wp>=3 and not used)
                 if can!=(pg.locator('.bscr').count()==1):fails.append(f'palier {c} w={w} used={used}')
                 if can:
                     nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'])
@@ -88,15 +105,27 @@ def run_one(pg,seed,vp):
             nl=pg.locator('.log li').count()
             if nl!=min(80,len(r['log'])):fails.append(f'journal {nl} vs {len(r["log"])}')
             pg.click('[data-t=grave]');ng=pg.locator('.tomb').count()
-            if ng!=len(r['dead']):fails.append('cimetière')
+            if ng!=len(r['dead'])+len(r.get('left') or []):fails.append('cimetière')
             pg.click('.sheet .close');continue
         if x<.24:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
         if pg.locator('#cur').count()==0:
             fails.append('pas de #cur: g=%d team=%d camps=%s resv=%d home=%s'%(r['wins']+r['losses'],len(r['team']),r.get('camps'),len(r.get('reserve',[])),pg.is_visible('#home')));pg.screenshot(path=SHOTS+'/dbg.png');return
         pg.click('#cur')
         if pg.locator('#gW').count()==0:continue
-        if pg.locator('.pk').count():pg.locator('.pk').nth(rnd.randrange(pg.locator('.pk').count())).click()
+        if pg.locator('.pk').count():
+            ok_=pg.locator('.pk:not(.ko)');n_=ok_.count()
+            if n_==0:fails.append('aucun champion jouable')
+            fav=pg.locator('.pk:not(.ko)').first if rnd.random()<.7 else ok_.nth(rnd.randrange(n_))
+            fav.click()
+            if pg.locator('.pk.ko').count():
+                pg.locator('.pk.ko').first.click(force=True);stats['clics_epuises']=stats.get('clics_epuises',0)+1
+                if pg.locator('.pk.ko[aria-pressed=true]').count():fails.append('épuisé sélectionné')
+            if pg.locator('.allko').count():stats['tous_epuises']=stats.get('tous_epuises',0)+1
+            ch=pg.locator('.pk[aria-pressed=true]').get_attribute('data-c');rb=st(pg)
+            if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko').count():fails.append(f'joue un épuisé {ch}')
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
+        r2=st(pg);lv=[l for l in r2['log'] if l['r'] in 'VD'][:1]
+        if lv and lv[0].get('sulk'):stats['retrouvailles']=stats.get('retrouvailles',0)+1
     fails.append('run trop long seed %d'%seed)
 SND=os.environ.get('NZSND')=='1'
 with sync_playwright() as p:

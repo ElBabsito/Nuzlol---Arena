@@ -11,7 +11,8 @@
     python3 t_pwa.py     # appli installable + hors ligne
     python3 t_insp.py    # note « Inspiration » (Splinter) dans Options : texte, place, 360/390 px (26 vérifs)
     python3 t_apk.py     # appli Android : projet android/ + fabrication (41 vérifs) ; NZAPK=nuzlocke.apk python3 t_apk.py pour analyser l'APK (52 vérifs, pip install androguard)
-    python3 t_runs.py    # runs complets aléatoires (camps, Journal, Équipe, fiches, skins, builds, changements de build) : ~9 min
+    python3 t_fatigue.py # fatigue et délaissement : montée, épuisement, repos, gel, départs, partis, camp, mort, solo, tous épuisés, paliers, 360/390 px (204 vérifs, ~4 min)
+    python3 t_runs.py    # runs complets aléatoires (camps, Journal, Équipe, fiches, skins, builds, changements de build, fatigue, délaissement, départs ; 70 % des games avec le 1er champion jouable pour provoquer épuisements et départs) : ~9 min
     NZSND=1 python3 t_runs.py  # les mêmes runs avec effets et ambiance activés (compte les sons joués)
 
 Les images Riot (ddragon) sont servies depuis le réseau et gardées dans .cache/ ; les captures vont dans captures/.
