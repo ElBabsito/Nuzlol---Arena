@@ -35,6 +35,7 @@ chk(f"applicationId \"{PKG}\"" in g, 'applicationId gradle')
 chk('localhost' not in g and 'localhost' not in open(os.path.join(A, 'twa-manifest.json')).read(), 'aucune adresse localhost')
 chk(re.search(r'versionName "\d+\.\d+\.\d+"', g) is not None, 'versionName')
 chk("hostName: 'elbabsito.github.io'" in g and "launchUrl: '/Nuzlol---Arena/'" in g, 'domaine / adresse gradle')
+chk('minifyEnabled false' in g and 'minifyEnabled true' not in g, 'pas de compactage R8 (plantage R.u en 1.0.0/1.0.1)')
 chk('jcenter' not in open(os.path.join(A, 'build.gradle')).read(), 'pas de jcenter')
 ic = open(os.path.join(A, 'app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml')).read()
 chk('@color/nzBg' in ic and 'color/white' not in ic and '8.5dp' not in ic, 'icône adaptative pleine sur bleu nuit')
@@ -76,7 +77,20 @@ if apk:
     fps = [':'.join(f'{b:02X}' for b in hashlib.sha256(c).digest()) for c in certs]
     chk(FP in fps, 'APK : signé avec la clé de l\'utilisateur')
     chk(a.is_signed_v2() or a.is_signed_v3(), 'APK : signature v2/v3')
-    chk(os.path.getsize(apk) < 5_000_000, 'APK : taille < 5 Mo')
+    chk(os.path.getsize(apk) < 8_000_000, 'APK : taille < 8 Mo')
+    # Classes de la bibliothèque TWA non renommées, et chaque composant du manifeste existe dans le code
+    from androguard.core.dex import DEX
+    import zipfile
+    z = zipfile.ZipFile(apk)
+    cls = set()
+    for n in z.namelist():
+        if n.startswith('classes') and n.endswith('.dex'):
+            cls |= {c.get_name()[1:-1].replace('/', '.') for c in DEX(z.read(n)).get_classes()}
+    chk('com.google.androidbrowserhelper.trusted.LauncherActivity' in cls, 'APK : LauncherActivity de la bibliothèque non renommée')
+    comps = a.get_activities() + a.get_services() + a.get_receivers() + a.get_providers()
+    miss = [c for c in comps if c not in cls]
+    chk(not miss, 'APK : composants du manifeste absents du code : ' + ', '.join(miss))
+    chk(not any(c.startswith('R.') or re.match(r'^[a-z]{1,2}\.[a-z]{1,2}$', c) for c in cls if c.count('.') == 1), 'APK : pas de classes renommées par R8')
 
 print(f't_apk : {ok}/{ok + fail}' + ('' if apk else ' (sans APK : NZAPK non fourni)'))
 sys.exit(1 if fail else 0)
