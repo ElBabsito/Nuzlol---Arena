@@ -59,7 +59,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pk[aria-pressed=true] .med{border-color:var(--gold2);box-shadow:0 0 12px var(--gold)}
 .pk .pn{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick.team4{display:flex;flex-wrap:wrap;justify-content:center}.pick.team4 .pk{width:72px}
-.peak{position:absolute;transform:translate(-50%,0);font-family:Cinzel,serif;font-size:14px;color:var(--ink);text-shadow:0 1px 4px #000}
+.peak{position:absolute;white-space:nowrap;font-family:Cinzel,serif;font-size:14px;color:var(--ink);text-shadow:0 1px 4px #000}
 </style>
 <div class="mtn" id="mtn"><div class="mtn-in" id="mtnIn"></div></div>
 
@@ -775,7 +775,7 @@ function mountain(r,smooth){
   let dyn=`<path d="${todo}" fill="none" stroke="#C8A85A" stroke-width="2" stroke-dasharray="3 7" opacity=".55"/><path d="${done}" fill="none" stroke="#F3DE9E" stroke-width="7" stroke-linecap="round" opacity=".12"/><path d="${done}" fill="none" stroke="#E6CB86" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>`;
   if(r)r.log.filter(l=>l.r==='C').forEach(l=>{const sd=px(l.h)>50?1:-1,x=X(px(l.h))+sd*30,y=py(l.h)+14;dyn+=`<g class="cairn" transform="translate(${x.toFixed(1)},${y})"><ellipse cx="0" cy="0" rx="9" ry="3.5" fill="#56617A"/><ellipse cx="0" cy="-5" rx="7" ry="3.2" fill="#7A879F"/><ellipse cx="1" cy="-9.5" rx="5" ry="2.6" fill="#8E9BB3"/><ellipse cx="0" cy="-13" rx="3" ry="2" fill="#A7B3C8"/></g>`});
   let h=stars+`<svg class="scn" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${SCN.svg}${dyn}</svg>`;
-  h+=`<div class="peak" style="left:50%;top:${top-226}px">Sommet · ${SUMMIT}</div>`;
+  h+=`<div class="peak" style="left:calc(50% + 32px);top:${top-183}px">Sommet · ${SUMMIT}</div>`;
   h+=`<svg aria-hidden="true" style="position:absolute;left:calc(50% - 2px);top:${top-184}px;width:28px;height:34px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
   const alive=r&&r.team.length&&w<SUMMIT;
   for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),sd=px(g)>50?-1:1,x=`calc(${px(g)}% + ${sd*62}px)`;h+=`<span class="ctent" style="left:${x};top:${py(g)}px">${tentSvg(lit)}</span><span class="clab ${lit?'':'dim'}" style="left:${x};top:${py(g)+12}px">Camp ${ROMAN[g/CAMP]}</span>`}
