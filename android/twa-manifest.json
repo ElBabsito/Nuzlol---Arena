@@ -1,0 +1,42 @@
+{
+  "packageId": "io.github.elbabsito.nuzlocke",
+  "host": "elbabsito.github.io",
+  "name": "Nuzlocke Arena",
+  "launcherName": "Nuzlocke",
+  "display": "standalone",
+  "themeColor": "#0B111C",
+  "themeColorDark": "#0B111C",
+  "navigationColor": "#0B111C",
+  "navigationColorDark": "#0B111C",
+  "navigationDividerColor": "#0B111C",
+  "navigationDividerColorDark": "#0B111C",
+  "backgroundColor": "#0B111C",
+  "enableNotifications": false,
+  "startUrl": "/Nuzlol---Arena/",
+  "iconUrl": "https://elbabsito.github.io/Nuzlol---Arena/icon-512.png",
+  "maskableIconUrl": "https://elbabsito.github.io/Nuzlol---Arena/icon-512-maskable.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./nuzlocke.keystore",
+    "alias": "nuzlocke"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://elbabsito.github.io/Nuzlol---Arena/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://elbabsito.github.io/Nuzlol---Arena/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": []
+}
