@@ -51,6 +51,8 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .nd.lost::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(224,103,94,.55) 0 2px,transparent 2px 6px)}
 .slot.ev{border-color:var(--gold);color:var(--gold2)}
 .cpx{position:absolute;z-index:1;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#0B111C;box-shadow:0 1px 4px #000;pointer-events:none}.cpx img{width:100%;height:100%;object-fit:cover;display:block}
+img.skt{background-size:cover;background-position:center}
+.med img.skt,.cm i img.skt{transform:none}
 .cpf{position:absolute;z-index:1;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px dashed var(--gold);background:rgba(11,17,28,.7);pointer-events:none}
 .next{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;min-height:0;border-radius:50%;border:3px dashed var(--gold2);background:rgba(20,27,42,.9);color:var(--gold2);font-family:Cinzel,serif;font-size:13px;line-height:1.1;box-shadow:0 0 20px var(--gold);animation:glow 2s ease-in-out infinite}
 .pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
@@ -382,6 +384,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const nm=id=>NAME[id]||id;
 const DD='https://ddragon.leagueoflegends.com/cdn/img/champion/',ddk=id=>id==='Fiddlesticks'?'FiddleSticks':id;
 let SK=null;const loadSkins=()=>SK?Promise.resolve(SK):fetch('skins.json').then(r=>r.json()).then(j=>SK=j);setTimeout(()=>loadSkins().catch(()=>{}),1500);
+const skr=(r,c,l)=>l&&l.r==='C'?0:l&&('sk' in l)?l.sk|0:(r&&r.skin&&r.skin[c]|0)||0;
 const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
 const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('${DD}centered/${ddk(id)}_${n}.jpg'),${a}`:a};
@@ -400,7 +403,8 @@ const canForge=c=>{const w=cwins(c),r=S.run;return w>=P2||(w>=P1&&!((r.bchg||{})
 const GEMS='<i class="gem g1"></i><i class="gem g2"></i><i class="gem g3"></i><i class="gem g4"></i>';
 const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
-const img=id=>id?`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`:'';
+// portrait d'un champion : n = numéro du skin (0 = Classique) → vignette carrée du skin, portrait de base dessous et en secours hors connexion
+const img=(id,n)=>!id?'':n?`<img class="skt" src="${DD}tiles/${ddk(id)}_${n|0}.jpg" alt="" loading="lazy" style="background-image:url('img/${esc(id)}.webp')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`;
 let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
@@ -440,7 +444,7 @@ function tick(r,c){/* après une game jouée avec c (avant un éventuel départ 
   T.forEach(x=>{if(x===c){F[x]=Math.min(FMAX,(F[x]|0)+1);if(F[x]>=FMAX)K[x]=1;I[x]=0}
     else{F[x]=Math.max(0,(F[x]|0)-1);if(K[x]&&F[x]<=FREST)delete K[x];if(!was[x])I[x]=(I[x]|0)+1}});
   T.filter(x=>x!==c&&(I[x]|0)>=DLGO).forEach(x=>{r.team=r.team.filter(n=>n!==x);resetC(r,x);(r.left=r.left||[]).unshift({c:x,t:now(),h:games(r)});
-    r.log.unshift({c:x,r:'P',t:now(),h:games(r)});(r.gone=r.gone||[]).push(x)});
+    r.log.unshift({c:x,r:'P',t:now(),h:games(r),sk:skr(r,x)});(r.gone=r.gone||[]).push(x)});
 }
 const BYE=['« Toutes ces games sans me jouer… Je redescends la montagne. »','« Tu as trouvé mieux que moi, on dirait. Bonne ascension quand même. »','« J\'ai attendu au pied de la paroi. Assez attendu. »','« Je pars chercher une cordée qui a besoin de moi. »','« Même pas une petite Arena ensemble… Adieu. »','« Le camp était froid sans toi. Je rentre au village. »'];
 function goneMsg(){
@@ -488,7 +492,7 @@ $('ov').onclick=e=>{if(e.target===$('ov')&&$('ov').dataset.dismiss==='1')close()
 function modal(k,id,title,text,btns,dismiss){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
   $('ovBody').className='box';
-  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id)}</span>`:''}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row2">${btns.map((b,i)=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row2">${btns.map((b,i)=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
   $('ovBody').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{close();const f=btns[+el.dataset.i].f;f&&f()});
   ov.hidden=false;$('ovBody').querySelector('button').focus();
 }
@@ -519,7 +523,7 @@ function startRun(){
     S.run={n:PN.next++,start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[],build:{[sel]:builds[sel]}};savePN();save();render(true);SFX.start()}});
 }
 function pkH(c){const r=S.run,K=ko(c)&&!allKo(r),f=fat(c),D=sulky(c);
-  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', épuisé, repos '+rest(c)+' game'+(rest(c)>1?'s':''):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&f?', fatigue '+f+' sur 5':''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c)}</span><span class="pn">${esc(dn(c))}</span>${K?`<span class="pr">repos : ${rest(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(bld(c))}</button>`}
+  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', épuisé, repos '+rest(c)+' game'+(rest(c)>1?'s':''):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&f?', fatigue '+f+' sur 5':''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${K?`<span class="pr">repos : ${rest(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(bld(c))}</button>`}
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
   if(capLeft(r)>0)return capture();
@@ -528,7 +532,7 @@ function playMenu(){
   if(!playable(r.active)){r.active=r.team.find(playable)||r.team[0];save()}
   const solo=games(r)===0||r.team.length===1;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
-  const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active)}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pill(bld(r.active))}`
+  const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active,skr(r,r.active))}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pill(bld(r.active))}`
     :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(pkH).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est épuisée : la fatigue est ignorée pour cette game.</p>':''}`;
   $('ovBody').innerHTML=`${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1re place</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
   $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{if(!playable(b.dataset.c)){SFX.tap();return}r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
@@ -548,7 +552,7 @@ function postCapture(){
   return false;
 }
 function win(top){
-  const r=S.run;r.wins++;const e={c:r.active,r:'V',t:now(),h:games(r)};if(top){e.top=1;r.top1=(r.top1||0)+1;r.rerolls=(r.rerolls||0)+1}
+  const r=S.run;r.wins++;const e={c:r.active,r:'V',t:now(),h:games(r),sk:skr(r,r.active)};if(top){e.top=1;r.top1=(r.top1||0)+1;r.rerolls=(r.rerolls||0)+1}
   if(sulky(e.c))e.sulk=1;
   r.log.unshift(e);tick(r,e.c);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c);if(!e.sulk){if(cw===P3)SFX.legend();else if(cw===P1||cw===P2)SFX.palier()}buzz(30);
   if(top)setTimeout(bonus,350);else afterGame();
@@ -561,7 +565,7 @@ function bonus(){
 function lose(){
   const r=S.run,c=r.active;
   modal('Confirmer',c,'Défaite avec '+nm(c)+' ?',nm(c)+' partira au cimetière et ne pourra plus être joué dans ce run.',[{t:'Annuler',cls:'ghost'},{t:'Oui, défaite',cls:'defeat',f:()=>{
-    r.losses++;r.log.unshift({c,r:'D',t:now(),h:games(r)});tick(r,c);resetC(r,c);
+    r.losses++;r.log.unshift({c,r:'D',t:now(),h:games(r),sk:skr(r,c)});tick(r,c);resetC(r,c);
     r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});r.active=r.team.find(playable)||r.team[0]||null;
     save();render(true);SFX.lose();buzz([60,40,60]);
     afterGame();
@@ -602,7 +606,7 @@ function miniMtn(st,g){const w=52,h=58,top=10,base=h-6,y=top+(base-top)*(1-Math.
 function panMeta(st,r){const g=games(r),u=r.team.length;
   return st==='cur'?`${g} game${g>1?'s':''} sur ${SUMMIT} · ${u} debout${campsOf(r)?' · Camp '+ROMAN[campsOf(r)]+' passé':''}`:st==='sum'?`${SUMMIT} / ${SUMMIT} · ${u} debout · ${r.wins} V – ${r.losses} D`:st==='fall'?`Tombé à la game ${g} sur ${SUMMIT}${r.dead[0]?' · dernier : '+esc(nm(r.dead[0].c)):''}`:`Abandonné à la game ${g}`}
 function panTeam(r){const al=[...r.team],dd=r.dead.map(d=>d.c),n=dd.length;
-  return `<div class="pteam">${al.slice(0,5).map(img).join('')}${dd.slice(0,Math.max(0,5-al.length)).map(c=>`<span class="ptd">${img(c)}</span>`).join('')}${n?`<small>${n} tombé${n>1?'s':''}</small>`:''}</div>`}
+  return `<div class="pteam">${al.slice(0,5).map(c=>img(c,skr(r,c))).join('')}${dd.slice(0,Math.max(0,5-al.length)).map(c=>`<span class="ptd">${img(c,skr(r,c))}</span>`).join('')}${n?`<small>${n} tombé${n>1?'s':''}</small>`:''}</div>`}
 function panRow(n,st,r,date){return `<button class="prow${st==='cur'?' pcur':''}" data-n="${n}" aria-label="Run n°${n}, ${PST[st][0]}">${miniMtn(st,games(r))}<span class="pmid"><span class="ptop"><b>Run n°${n}</b>${date?`<span class="pdate">· ${esc(date)}</span>`:''}<span class="pst ${PST[st][1]}">${PST[st][0]}</span></span><span class="pmeta">${panMeta(st,r)}</span>${panTeam(r)}</span><span class="parr" aria-hidden="true">›</span></button>`}
 function panH(){
   const R=PN.runs,sum=R.filter(x=>x.st==='sum').length,falls=R.filter(x=>x.st!=='sum').map(x=>games(x.r)),hi=falls.length?Math.max(...falls):0;
@@ -629,17 +633,17 @@ function openRun(n){
   const pilT=pil?(r.team.includes(pil)?(e.st==='sum'?'debout au sommet':'toujours debout'):deadAt(r,pil)?'chute à la game '+deadAt(r,pil):(r.left||[]).some(x=>x.c===pil)?'parti en route':'au camp de base'):'';
   const alive=[...r.team],dead=r.dead.map(d=>d.c),left=(r.left||[]);
   const L={V:['Victoire','var(--gold)'],D:['Défaite','var(--red2)'],C:['Capture','var(--gold2)'],R:['Résurrection','var(--gold2)'],P:['Parti','var(--red2)']};
-  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1re place','var(--gold2)']:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c)}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
+  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1re place','var(--gold2)']:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
   const html=`<div class="rf"><button class="pback" id="rfBack">‹ Toutes les runs</button>
   <div class="rfh"><h3>Run n°${n}</h3><span class="pst ${PST[e.st][1]}">${PST[e.st][0]}${e.st==='sum'?'':' · game '+w}</span></div>
   <div class="lbl">${d1&&d2&&d1!==d2?`Du ${esc(d1)} au ${esc(d2)}`:`Le ${esc(d2||d1)}`} · ${w} game${w>1?'s':''}</div>
   <div class="pvw" id="pvw" role="button" tabindex="0" aria-label="Revoir la montagne en grand"><div class="mtn pv souvt" id="pvBox"><div class="mtn-in" id="pvIn"></div></div><span class="pvb">Revoir en grand ›</span></div>
   <button class="replay" id="rfReplay"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Rejouer l'ascension</button>
   <div class="rst"><div><b>${r.wins}</b><span>victoires</span></div><div><b>${r.losses}</b><span>défaites</span></div><div><b>${r.log.filter(l=>l.r==='V'&&l.top).length}</b><span>1res places</span></div><div><b>${k}</b><span>camp${k>1?'s':''}</span></div></div>
-  ${pil?`<div class="pil"><span class="med">${img(pil)}</span><span><b>Pilier de la cordée : ${esc(nm(pil))}</b><br><span class="lbl">${rWins(r,pil)} victoire${rWins(r,pil)>1?'s':''} · ${pilT}</span></span></div>`:''}
+  ${pil?`<div class="pil"><span class="med">${img(pil,skr(r,pil))}</span><span><b>Pilier de la cordée : ${esc(nm(pil))}</b><br><span class="lbl">${rWins(r,pil)} victoire${rWins(r,pil)>1?'s':''} · ${pilT}</span></span></div>`:''}
   <div class="rsec">Moments forts</div><ul class="mom">${moments(e).map(m=>`<li>${m[0]}<span>${m[1]}</span></li>`).join('')}</ul>
   <div class="rsec">Cordée · ${alive.length} debout, ${dead.length} tombé${dead.length>1?'s':''}${left.length?', '+left.length+' parti'+(left.length>1?'s':''):''}</div>
-  <div class="rteam">${alive.map(c=>`<div><span class="med">${img(c)}</span>${esc(nm(c))}</div>`).join('')}${dead.map(c=>`<div class="d"><span class="med">${img(c)}</span>G${deadAt(r,c)||'?'}</div>`).join('')}${left.map(x=>`<div class="d"><span class="med">${img(x.c)}</span>parti G${x.h}</div>`).join('')}</div>
+  <div class="rteam">${alive.map(c=>`<div><span class="med">${img(c,skr(r,c))}</span>${esc(nm(c))}</div>`).join('')}${dead.map(c=>`<div class="d"><span class="med">${img(c,skr(r,c))}</span>G${deadAt(r,c)||'?'}</div>`).join('')}${left.map(x=>`<div class="d"><span class="med">${img(x.c,skr(r,x.c))}</span>parti G${x.h}</div>`).join('')}</div>
   <div class="rsec">Carnet de cordée</div>${logH}
   <button class="ghost rdel" id="rfDel">Retirer du Panthéon</button></div>`;
   sheet('Panthéon',html,el=>{
@@ -663,7 +667,7 @@ function stopReplay(all){if(!RP)return;cancelAnimationFrame(RP.raf);$('rpCap').h
 let RPMS=+(window.__nzRp||600);
 function rpCapH(r,k,w){const g=r.log.find(l=>l.h===k&&(l.r==='V'||l.r==='D')),cs=r.log.filter(l=>l.h===k&&l.r==='C').map(l=>esc(nm(l.c)));
   if(!g)return '';const q=g.r==='D'?['Défaite','var(--red2)']:g.top?['1re place','var(--gold2)']:['Victoire','var(--gold)'];
-  return `<span class="med">${img(g.c)}</span><span class="rpt"><b>Game ${k}</b> · ${esc(nm(g.c))}<br><b style="color:${q[1]}">${q[0]}</b>${cs.length?`<span class="lbl"> · capture : ${cs.join(', ')}</span>`:''}</span><span class="rpk">${k}/${w}</span>`}
+  return `<span class="med">${img(g.c,skr(r,g.c,g))}</span><span class="rpt"><b>Game ${k}</b> · ${esc(nm(g.c))}<br><b style="color:${q[1]}">${q[0]}</b>${cs.length?`<span class="lbl"> · capture : ${cs.join(', ')}</span>`:''}</span><span class="rpk">${k}/${w}</span>`}
 function replayRun(e,G){
   stopReplay();const r=e.r,box=$('souv'),inn=$('souvIn'),cap=$('rpCap'),w=G.w,P=RPMS,t0=performance.now()+450,lit={};
   inn.classList.add('rp');$('souvRe').disabled=true;
@@ -692,9 +696,9 @@ function openCamp(){
   const draw=()=>{
     const T=r.team,R=resv(r);
     const fireH=POS.map((p,i)=>{const c=T[i];const pr=sel&&((sel.z==='t'&&sel.i===i)||(sel.z==='e'&&sel.i===i));const tg=sel&&sel.z==='r';
-      return c?`<button class="cm ${tg?'tgt':''} ${swapped===c?'swp':''}" data-z="t" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="${esc(dn(c))}, dans la cordée"><i>${img(c)}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`
+      return c?`<button class="cm ${tg?'tgt':''} ${swapped===c?'swp':''}" data-z="t" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="${esc(dn(c))}, dans la cordée"><i>${img(c,skr(r,c))}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`
         :`<button class="cm e ${tg?'tgt':''}" data-z="e" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-pressed="${!!pr}" aria-label="Place libre"><i>+</i><span>Place libre</span></button>`;}).join('');
-    const tentH=R.length?R.map((c,i)=>`<button class="cm ${swapped===c?'swp':''}" data-z="r" data-i="${i}" aria-pressed="${!!(sel&&sel.z==='r'&&sel.i===i)}" aria-label="${esc(dn(c))}, en réserve"><i>${img(c)}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`).join(''):'<p class="lbl" style="margin:0">Personne sous la tente.</p>';
+    const tentH=R.length?R.map((c,i)=>`<button class="cm ${swapped===c?'swp':''}" data-z="r" data-i="${i}" aria-pressed="${!!(sel&&sel.z==='r'&&sel.i===i)}" aria-label="${esc(dn(c))}, en réserve"><i>${img(c,skr(r,c))}</i><span>${esc(dn(c))}</span>${pill(bld(c))}</button>`).join(''):'<p class="lbl" style="margin:0">Personne sous la tente.</p>';
     $('ovBody').innerHTML=`${hero}<div class="cbody"><div class="fire">${fireSvg}${fireH}</div><div class="csec">Sous la tente<small>réserve · ${R.length}</small></div><div class="tent">${tentH}</div><div style="flex:1;min-height:8px"></div><button class="big" id="campGo">Reprendre l'ascension</button></div>`;
     swapped=null;
     $('ovBody').querySelectorAll('.cm').forEach(b=>b.onclick=()=>{
@@ -806,8 +810,8 @@ function openJournal(tab){
   const r=S.run;tab=r?tab||'log':'pan';
   const L={V:['Victoire','var(--gold)'],D:['Défaite','var(--red2)'],C:['Capture','var(--gold2)'],R:['Résurrection','var(--gold2)'],P:['Parti','var(--red2)']};
   const nd=r?r.dead.length+(r.left||[]).length:0;
-  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:L[l.r];return `<li><span class="med">${img(l.c)}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
-  const graveH=nd?`${r.dead.length?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c)}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:''}${(r.left||[]).length?`<div class="gsec">Partis</div><div class="grave">${r.left.map(d=>`<div class="tomb gone"><span class="med">${img(d.c)}</span><span>${esc(nm(d.c))}</span><small>Parti à la game ${d.h}</small></div>`).join('')}</div>`:''}`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
+  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
+  const graveH=nd?`${r.dead.length?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:''}${(r.left||[]).length?`<div class="gsec">Partis</div><div class="grave">${r.left.map(d=>`<div class="tomb gone"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span><small>Parti à la game ${d.h}</small></div>`).join('')}</div>`:''}`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
   const B={log:()=>logH,grave:()=>graveH,pan:panH},bind=el=>{if(el.querySelector('.pan'))panBind(el)};
   sheet('Journal',`<div class="tabs" role="tablist">${r?`<button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button>`:''}<button role="tab" data-t="pan" aria-selected="${tab==='pan'}">Panthéon (${panN()})</button></div><div id="jBody">${B[tab]()}</div>`,
   el=>{bind(el);el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.jtab();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=B[b.dataset.t]();bind(el)})});
@@ -921,7 +925,7 @@ function mountain(r,smooth,T){
   for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),sd=px(g)>50?-1:1,x=`calc(${px(g)}% + ${sd*62}px)`;h+=`<span class="ctent" style="left:${x};top:${py(g)}px">${tentSvg(lit)}</span><span class="clab ${lit?'':'dim'}" style="left:${x};top:${py(g)+12}px">Camp ${ROMAN[g/CAMP]}</span>`}
   for(let i=w+(alive?2:1);i<SUMMIT;i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`}
   if(r){
-    for(let i=1;i<=w;i++){const l=played.get(i);if(!l)continue;h+=`<button class="med nd ${l.r==='V'?'won':'lost'}" data-g="${i}" style="left:${px(i)}%;top:${py(i)}px" aria-label="Game ${i} : ${esc(nm(l.c))}, ${l.r==='V'?'victoire':'défaite'}">${img(l.c)}</button>`}
+    for(let i=1;i<=w;i++){const l=played.get(i);if(!l)continue;h+=`<button class="med nd ${l.r==='V'?'won':'lost'}" data-g="${i}" style="left:${px(i)}%;top:${py(i)}px" aria-label="Game ${i} : ${esc(nm(l.c))}, ${l.r==='V'?'victoire':'défaite'}">${img(l.c,skr(r,l.c,l))}</button>`}
     for(const[i,l]of played)if(l.top&&i<=w)h+=`<span class="crown" data-g="${i}" style="left:${px(i)}%;top:${py(i)-17}px">${CROWN}</span>`;
     r.log.filter(l=>l.r==='C').forEach(l=>{h+=`<span class="cpx" data-g="${l.h}" title="Capture : ${esc(nm(l.c))}" style="left:calc(${px(l.h)}% + 17px);top:${py(l.h)-14}px">${img(l.c)}</span>`});
     if(alive){

@@ -128,6 +128,14 @@ def run_one(pg,seed,vp):
             if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko').count():fails.append(f'joue un épuisé {ch}')
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
         r2=st(pg);lv=[l for l in r2['log'] if l['r'] in 'VD'][:1]
+        if lv and r2['log'][0] is not None:
+            e0=lv[0];want=(r2.get('skin') or {}).get(e0['c'],0)
+            if e0.get('sk')!=want:fails.append(f"skin non noté {e0} / {want}")
+            else:stats['sk_notes']=stats.get('sk_notes',0)+1
+            if pg.is_hidden('#ov') and pg.locator(f'#mtnIn .nd[data-g="{e0["h"]}"] img').count():
+                src=pg.get_attribute(f'#mtnIn .nd[data-g="{e0["h"]}"] img','src') or ''
+                k='FiddleSticks' if e0['c']=='Fiddlesticks' else e0['c']
+                if (want and not src.endswith(f'tiles/{k}_{want}.jpg') and not src.endswith(f"img/{e0['c']}.webp")) or (not want and not src.endswith(f"img/{e0['c']}.webp")):fails.append(f'médaillon {src} / {e0}')
         if lv and lv[0].get('sulk'):stats['retrouvailles']=stats.get('retrouvailles',0)+1
     fails.append('run trop long seed %d'%seed)
 SND=os.environ.get('NZSND')=='1'
