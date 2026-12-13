@@ -43,12 +43,12 @@ with sync_playwright() as p:
         pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.locator('.st[data-n="4"]').click();pg.click('#sOk');pg.wait_for_timeout(500)
         nm4=dict(SK['Ahri'])[4]
         check(pg.inner_text('#fSkin')==nm4,'nom du skin dans la fiche: '+pg.inner_text('#fSkin'))
-        check('centered/Ahri_4.jpg' in pg.get_attribute('.fpic','style'),'illustration fiche = skin')
+        check('skins/c/Ahri_4.webp' in pg.get_attribute('.fpic','style'),'illustration fiche = skin')
         check(run(pg)['skin']['Ahri']==4,'skin enregistré')
         pg.wait_for_timeout(700)
         if big:pg.screenshot(path=SHOTS+'/s3_fiche_skin.png')
         pg.click('#fBack');pg.wait_for_timeout(500)
-        check('centered/Ahri_4.jpg' in pg.locator('.cw[data-c=Ahri] .cd').get_attribute('style'),'cadre Équipe = skin')
+        check('skins/c/Ahri_4.webp' in pg.locator('.cw[data-c=Ahri] .cd').get_attribute('style'),'cadre Équipe = skin')
         if big:pg.wait_for_timeout(500);pg.screenshot(path=SHOTS+'/s4_equipe_skin.png')
         # rechargement
         pg.reload();pg.wait_for_timeout(600);pg.click('.fb[data-p=team]');pg.wait_for_timeout(300);pg.locator('.cw[data-c=Ahri]').click();pg.wait_for_timeout(600)
@@ -58,12 +58,12 @@ with sync_playwright() as p:
         # retour au classique
         pg.locator('.st[data-n="0"]').click();pg.click('#sOk');pg.wait_for_timeout(400)
         check(pg.inner_text('#fSkin')=='Classique' and 'Ahri' not in (run(pg).get('skin') or {}),'retour au Classique')
-        check('ddragon' not in pg.get_attribute('.fpic','style'),'illustration locale pour Classique')
+        check('skins/' not in pg.get_attribute('.fpic','style'),'illustration locale pour Classique')
         # Fiddlesticks : bonne casse d'URL
         pg.click('#fBack');pg.wait_for_timeout(300);pg.locator('.cw[data-c=Fiddlesticks]').click();pg.wait_for_timeout(300)
         pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.wait_for_timeout(800)
         check(pg.locator('.st').count()==len(SK['Fiddlesticks']),'tuiles Fiddlesticks')
-        check(pg.evaluate("[...document.querySelectorAll('.st img')].every(i=>i.src.includes('/FiddleSticks_'))"),'URL FiddleSticks')
+        check(pg.evaluate("[...document.querySelectorAll('.st img')].every(i=>i.src.includes('/skins/l/Fiddlesticks_')&&i.naturalWidth>0)"),'images Fiddlesticks (nom différent chez Riot)')
         check(pg.evaluate("[...document.querySelectorAll('.st img')].slice(0,4).every(i=>i.naturalWidth>0)"),'images Fiddlesticks chargées')
         pg.locator('.st').nth(2).click();pg.click('#sOk');pg.wait_for_timeout(600)
         check(pg.evaluate("(()=>{const i=new Image();return new Promise(r=>{i.onload=()=>r(true);i.onerror=()=>r(false);i.src=getComputedStyle(document.querySelector('.fpic')).backgroundImage.match(/url\\(\"([^\"]+)\"/)[1]})})()"),'illustration Fiddlesticks skin chargée')
@@ -74,11 +74,11 @@ with sync_playwright() as p:
         ctx.close()
     # image manquante + hors connexion
     ctx=b.new_context(service_workers='block',viewport={'width':390,'height':844});routes(ctx)
-    ctx.route('**/loading/Jinx_1.jpg',lambda r:r.fulfill(status=404,body=''))
+    ctx.route('**/skins/l/Jinx_1.webp',lambda r:r.fulfill(status=404,body=''))
     ctx.add_init_script("if(!sessionStorage.getItem('i')){localStorage.setItem('nuzlocke-arena-v2',%s);sessionStorage.setItem('i','1')}"%json.dumps(json.dumps(ST)))
     pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_timeout(600);pg.click('.fb[data-p=team]');pg.locator('.cw[data-c=Jinx]').click();pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.wait_for_timeout(800)
-    check(pg.locator('.st[data-n="1"] img').count()==0 and 'art/Jinx' in pg.get_attribute('.st[data-n="1"] .sim','style'),'image manquante : illustration de secours')
+    check(pg.get_attribute('.st[data-n="1"] img','src')=='art/Jinx.webp' and 'skl' in pg.get_attribute('.st[data-n="1"] img','class'),'image manquante : illustration de secours')
     ctx.close()
     ctx=b.new_context(service_workers='block',viewport={'width':390,'height':844});routes(ctx)
     ctx.route('**/skins.json',lambda r:r.abort())

@@ -97,7 +97,7 @@ def run_one(pg,seed,vp):
                 if not pg.is_disabled('#sOk'):pg.click('#sOk');stats['skins']=stats.get('skins',0)+1
                 else:pg.click('#sBack')
                 sk=(st(pg).get('skin') or {}).get(c,0)
-                if sk and f'_{sk}.jpg' not in pg.get_attribute('.fpic','style'):fails.append('skin non appliqué '+c)
+                if sk and f'_{sk}.webp' not in pg.get_attribute('.fpic','style'):fails.append('skin non appliqué '+c)
             if rnd.random()<.4:
                 pg.click('#fName');pg.fill('#nkIn',rnd.choice(['Bob','Le Boss','Ma puce','  ','Zz']));pg.press('#nkIn','Enter');stats['nicks']+=1
             pg.click(rnd.choice(['#fBack','#fClose']))
@@ -135,7 +135,7 @@ def run_one(pg,seed,vp):
             if pg.is_hidden('#ov') and pg.locator(f'#mtnIn .nd[data-g="{e0["h"]}"] img').count():
                 src=pg.get_attribute(f'#mtnIn .nd[data-g="{e0["h"]}"] img','src') or ''
                 k='FiddleSticks' if e0['c']=='Fiddlesticks' else e0['c']
-                if (want and not src.endswith(f'tiles/{k}_{want}.jpg') and not src.endswith(f"img/{e0['c']}.webp")) or (not want and not src.endswith(f"img/{e0['c']}.webp")):fails.append(f'médaillon {src} / {e0}')
+                if (want and not src.endswith(f"skins/t/{e0['c']}_{want}.webp") and not src.endswith(f"img/{e0['c']}.webp")) or (not want and not src.endswith(f"img/{e0['c']}.webp")):fails.append(f'médaillon {src} / {e0}')
         if lv and lv[0].get('sulk'):stats['retrouvailles']=stats.get('retrouvailles',0)+1
     fails.append('run trop long seed %d'%seed)
 SND=os.environ.get('NZSND')=='1'

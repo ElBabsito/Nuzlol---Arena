@@ -26,6 +26,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .lbl{font-size:13px;color:var(--mute)}
 .med{border-radius:50%;border:2px solid var(--gold);background:var(--card2);overflow:hidden;flex:none;display:block}
 .med img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12)}
+.pkl{font:600 13px Inter,sans-serif;color:var(--gold);text-align:right}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,7 +52,7 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .nd.lost::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(224,103,94,.55) 0 2px,transparent 2px 6px)}
 .slot.ev{border-color:var(--gold);color:var(--gold2)}
 .cpx{position:absolute;z-index:1;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#0B111C;box-shadow:0 1px 4px #000;pointer-events:none}.cpx img{width:100%;height:100%;object-fit:cover;display:block}
-img.skt{background-size:cover;background-position:center}
+img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 .med img.skt,.cm i img.skt{transform:none}
 .cpf{position:absolute;z-index:1;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px dashed var(--gold);background:rgba(11,17,28,.7);pointer-events:none}
 .next{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;min-height:0;border-radius:50%;border:3px dashed var(--gold2);background:rgba(20,27,42,.9);color:var(--gold2);font-family:Cinzel,serif;font-size:13px;line-height:1.1;box-shadow:0 0 20px var(--gold);animation:glow 2s ease-in-out infinite}
@@ -387,7 +388,7 @@ let SK=null;const loadSkins=()=>SK?Promise.resolve(SK):fetch('skins.json').then(
 const skr=(r,c,l)=>l&&l.r==='C'?0:l&&('sk' in l)?l.sk|0:(r&&r.skin&&r.skin[c]|0)||0;
 const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
-const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('${DD}centered/${ddk(id)}_${n}.jpg'),${a}`:a};
+const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('skins/c/${esc(id)}_${n}.webp'),${a}`:a};
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
@@ -403,8 +404,8 @@ const canForge=c=>{const w=cwins(c),r=S.run;return w>=P2||(w>=P1&&!((r.bchg||{})
 const GEMS='<i class="gem g1"></i><i class="gem g2"></i><i class="gem g3"></i><i class="gem g4"></i>';
 const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
-// portrait d'un champion : n = numéro du skin (0 = Classique) → vignette carrée du skin, portrait de base dessous et en secours hors connexion
-const img=(id,n)=>!id?'':n?`<img class="skt" src="${DD}tiles/${ddk(id)}_${n|0}.jpg" alt="" loading="lazy" style="background-image:url('img/${esc(id)}.webp')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`;
+// portrait d'un champion : n = numéro du skin (0 = Classique) → vignette du skin rangée dans le jeu (skins/t), en fondu ; portrait de base si elle manque
+const img=(id,n)=>!id?'':n?`<img class="skt" src="skins/t/${esc(id)}_${n|0}.webp" alt="" onload="this.classList.add('skl')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img src="img/${esc(id)}.webp" alt="" loading="lazy">`;
 let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
@@ -785,7 +786,7 @@ function openSkins(c){
   loadSkins().then(all=>{
     if(B.className!=='sscr'||!$('sBack'))return;
     const list=all[c]||[[0,'Classique']],worn=skinOf(c);let sel=list.some(x=>x[0]===worn)?worn:0;
-    B.innerHTML=head(list.length)+`<div class="sgrid" role="radiogroup" aria-label="Skins de ${esc(nm(c))}">${list.map(([n,name])=>`<button class="st" data-n="${n}" role="radio" aria-label="${esc(name)}"><span class="sfr"><span class="sim" style="background-image:url('art/${esc(c)}.webp')"><img src="${DD}loading/${ddk(c)}_${n}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span></span>${n===worn?'<em class="worn">Porté</em>':''}<b>${esc(name)}</b></button>`).join('')}</div><div class="sbar"><button class="big" id="sOk"></button></div>`;
+    B.innerHTML=head(list.length)+`<div class="sgrid" role="radiogroup" aria-label="Skins de ${esc(nm(c))}">${list.map(([n,name])=>`<button class="st" data-n="${n}" role="radio" aria-label="${esc(name)}"><span class="sfr"><span class="sim"><img class="skt" src="skins/l/${esc(c)}_${n}.webp" alt="" decoding="async" onload="this.classList.add('skl')" onerror="this.onerror=null;this.src='art/${esc(c)}.webp';this.classList.add('skl')"></span></span>${n===worn?'<em class="worn">Porté</em>':''}<b>${esc(name)}</b></button>`).join('')}</div><div class="sbar"><button class="big" id="sOk"></button></div>`;
     wire();
     const upd=()=>{B.querySelectorAll('.st').forEach(t=>{const on=+t.dataset.n===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('sOk');ok.disabled=sel===worn;ok.textContent=sel===worn?'Skin porté':'Porter ce skin'};
     B.querySelectorAll('.st').forEach(t=>t.onclick=()=>{sel=+t.dataset.n;SFX.tap();upd()});
@@ -817,11 +818,36 @@ function openJournal(tab){
   el=>{bind(el);el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.jtab();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=B[b.dataset.t]();bind(el)})});
   SFX.jopen();
 }
+// Skins rangés dans le jeu : téléchargés en arrière-plan (champions du run d'abord), gardés pour l'affichage direct et hors connexion
+const PACK='nz-pack',PKS={st:'',d:0,n:0};window.NZPK=PKS;
+const pkTxt=()=>PKS.st==='ok'?'prêts ✓':PKS.st==='pause'?`en pause · ${PKS.n?Math.floor(PKS.d*100/PKS.n):0} % (pas de connexion)`:PKS.n?`téléchargement · ${Math.floor(PKS.d*100/PKS.n)} %`:'…';
+const pkShow=()=>{const e=document.getElementById('pkl');if(e)e.textContent=pkTxt()};
+const pkChamp=f=>f.split('/').pop().replace(/_\d+\.webp$/,'');
+async function packSkins(){
+  if(!('caches' in window)||PKS.st==='run'||PKS.st==='ok')return;
+  if(navigator.webdriver&&!localStorage.getItem('nz-pack-test'))return; // tests automatiques : pas de téléchargement sauf demandé
+  PKS.st='run';
+  try{
+    const L=await fetch('skins/liste.json',{cache:'no-cache'}).then(r=>r.json()),c=await caches.open(PACK);
+    const have=new Set((await c.keys()).map(q=>'skins/'+new URL(q.url).pathname.split('/skins/')[1]));
+    const r=S.run,mine=new Set(r?[...r.team,...resv(r)]:[]);
+    const todo=L.f.filter(f=>!have.has(f)).sort((a,b)=>(mine.has(pkChamp(b))?1:0)-(mine.has(pkChamp(a))?1:0));
+    PKS.n=L.f.length;PKS.d=PKS.n-todo.length;pkShow();
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    let i=0,ko=0;
+    const w=async()=>{while(i<todo.length&&ko<5){const f=todo[i++];try{const res=await fetch(f);if(res.ok){await c.put(f,res);PKS.d++;if(PKS.d%20===0)pkShow()}else ko++}catch(e){ko++}}};
+    await Promise.all([w(),w(),w(),w(),w(),w()]);
+    PKS.st=PKS.d>=PKS.n?'ok':'pause';
+  }catch(e){PKS.st='pause'}
+  pkShow();
+}
+setTimeout(()=>packSkins(),2500);addEventListener('online',()=>{if(PKS.st==='pause'){PKS.st='';packSkins()}});
 function openOpts(){
   const SPK='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     MUT='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const row=(k,v,l)=>`<div class="opt ovl"><span>${l}</span></div><div class="vol"><button class="ico" data-m="${k}" aria-pressed="${O[k]}" aria-label="${l} : ${O[k]?'couper':'remettre'}">${O[k]?SPK:MUT}</button><input type="range" min="0" max="100" step="5" value="${O[v]}" data-v="${v}" data-k="${k}" aria-label="Volume : ${l}"><output>${O[k]?O[v]+' %':'coupé'}</output></div>`;
   sheet('Options',`${row('sfx','vs','Effets sonores')}${row('amb','va','Ambiance')}
+  <div class="opt"><span>Skins hors connexion</span><b id="pkl" class="pkl">${pkTxt()}</b></div>
   <div class="opt"><span>Vibrations</span><button class="sw" role="switch" data-k="vib" aria-checked="${O.vib}" aria-label="Vibrations"></button></div>
   <div style="margin-top:16px"><button class="ghost" id="quit" style="width:100%">Abandonner le run</button></div>
   <div class="insp"><h4>Inspiration</h4><p>Projet de fan non officiel, fortement inspiré du concept du streamer <b>Splinter</b>. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.</p></div>
