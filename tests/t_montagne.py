@@ -114,11 +114,14 @@ with sync_playwright() as p:
         pg.screenshot(path=os.path.join(srv.SHOTS, f'montagne_{W}.png'))
         chk(not errs, f'{W} erreurs JS : {errs}')
         ctx.close()
-    # ---------- étiquette « Sommet · 50 » : à droite du drapeau, jamais sous le titre ni les boutons ----------
+    # ---------- sommet : plus d'étiquette « Sommet · 50 », drapeau agrandi planté sur la pointe, hors du titre et des boutons ----------
     OVL = """()=>{const R=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};
-     const pk=document.querySelector('.peak'),fl=document.querySelector('#mtnIn>svg[style*="width:28px"]'),fab=document.getElementById('fab');
-     return {pk:R(pk),txt:pk.textContent,brand:R(document.querySelector('.brand')),fab:fab.hidden?null:R(fab),flag:R(fl),vw:innerWidth,
-      lines:Math.round(pk.getBoundingClientRect().height/parseFloat(getComputedStyle(pk).lineHeight||20))}}"""
+     const box=document.getElementById('mtnIn'),s=box.querySelector('svg.scn'),sr=s.getBoundingClientRect();
+     const sn=[...s.querySelectorAll('path')].find(e=>e.getAttribute('fill')=='url(#mSnow)'),m=sn.getAttribute('d').match(/^M([\\d.]+),([\\d.]+)/);
+     const fl=box.querySelectorAll('svg.pkf'),f=fl[0],fr=f.getBoundingClientRect(),fab=document.getElementById('fab'),h=box.querySelector('.pkh');
+     return {peak:document.querySelectorAll('.peak').length,txt:box.textContent.includes('Sommet'),nfl:fl.length,fl:R(f),fw:fr.width,fh:fr.height,
+      pole:fr.left+fr.width*2/28,poleB:fr.bottom,apex:[sr.left+ +m[1],sr.top+ +m[2]],halo:h?R(h):null,
+      brand:R(document.querySelector('.brand')),fab:fab.hidden?null:R(fab),vw:innerWidth}}"""
     inter = lambda a, c: not (a[2] <= c[0] or c[2] <= a[0] or a[3] <= c[1] or c[3] <= a[1])
     for W, H in ((320, 568), (360, 640), (390, 844), (412, 915)):
         ctx = b.new_context(service_workers='block', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True); srv.routes(ctx)
@@ -129,15 +132,19 @@ with sync_playwright() as p:
             if g is not None: put(pg, mk(g))
             pg.evaluate("document.getElementById('mtn').scrollTop=0"); pg.wait_for_timeout(150)
             o = pg.evaluate(OVL); tag = f'{W} {"accueil" if g is None else "g"+str(g)}'
-            chk(o['txt'] == 'Sommet · 50', f'{tag} : texte de l\'étiquette ({o["txt"]})')
-            chk(not inter(o['pk'], o['brand']), f'{tag} : étiquette hors du titre {o["pk"]} / {o["brand"]}')
-            if o['fab']: chk(not inter(o['pk'], o['fab']), f'{tag} : étiquette hors des boutons {o["pk"]} / {o["fab"]}')
-            chk(not inter(o['pk'], o['flag']), f'{tag} : étiquette à côté du drapeau, pas dessus')
-            chk(o['pk'][0] >= o['flag'][2] and o['pk'][0] - o['flag'][2] < 12, f'{tag} : étiquette juste à droite du drapeau ({o["pk"][0] - o["flag"][2]:.0f} px)')
-            chk(o['pk'][1] < o['flag'][3] and o['pk'][3] > o['flag'][1], f'{tag} : étiquette à hauteur du drapeau')
-            chk(o['pk'][2] <= o['vw'] - 8, f'{tag} : étiquette entière dans l\'écran ({o["pk"][2]:.0f} / {o["vw"]})')
-            chk(o['pk'][3] - o['pk'][1] < 26, f'{tag} : étiquette sur une seule ligne')
+            chk(o['peak'] == 0 and not o['txt'], f'{tag} : plus d\'étiquette « Sommet · 50 »')
+            chk(o['nfl'] == 1, f'{tag} : un seul drapeau ({o["nfl"]})')
+            chk(abs(o['fw'] - 34) < 0.6 and abs(o['fh'] - 41) < 0.6, f'{tag} : drapeau agrandi 34×41 ({o["fw"]:.1f}×{o["fh"]:.1f})')
+            chk(abs(o['pole'] - o['apex'][0]) < 0.8, f'{tag} : mât sur la pointe ({o["pole"]:.1f} / {o["apex"][0]:.1f})')
+            chk(3 <= o['poleB'] - o['apex'][1] <= 8, f'{tag} : mât planté dans la neige ({o["poleB"] - o["apex"][1]:.1f} px)')
+            chk(o['halo'] is not None and o['halo'][0] < o['pole'] < o['halo'][2] and o['halo'][1] < o['fl'][1] + 12 < o['halo'][3], f'{tag} : halo derrière le drapeau')
+            chk(not inter(o['fl'], o['brand']), f'{tag} : drapeau hors du titre {o["fl"]} / {o["brand"]}')
+            if o['fab']: chk(not inter(o['fl'], o['fab']), f'{tag} : drapeau hors des boutons {o["fl"]} / {o["fab"]}')
+            chk(o['fl'][0] >= 0 and o['fl'][2] <= o['vw'], f'{tag} : drapeau entier dans l\'écran')
             if W == 360 and g == 49: pg.screenshot(path=os.path.join(srv.SHOTS, 'sommet_360.png'))
+        # redimensionnement : le drapeau suit la pointe
+        pg.set_viewport_size({'width': W + 37, 'height': H}); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('mtn').scrollTop=0")
+        o = pg.evaluate(OVL); chk(abs(o['pole'] - o['apex'][0]) < 0.8 and 3 <= o['poleB'] - o['apex'][1] <= 8, f'{W}→{W+37} redimensionné : mât sur la pointe ({o["pole"]:.1f} / {o["apex"]})')
         chk(not errs, f'{W} sommet : erreurs JS : {errs}')
         ctx.close()
     b.close()
