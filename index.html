@@ -43,7 +43,6 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .pip{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--gold);background:transparent}
 .pip.on{background:var(--gold)}
 .pip.cap{width:18px;height:18px;border-radius:5px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
-.flag{position:absolute;transform:translate(-50%,-100%);font-size:10px;font-weight:600;padding:1px 7px 1px 2px;display:flex;align-items:center;gap:4px;border-radius:8px;background:var(--gold);color:#1A1406;white-space:nowrap}
 .x{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #0B111C}
 .nd{padding:0;min-height:0;cursor:pointer}
 .nd.won{border:2px solid var(--gold2);box-shadow:0 0 12px rgba(230,203,134,.75)}
@@ -51,7 +50,8 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .nd.lost img{filter:grayscale(1) brightness(.55)}
 .nd.lost::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(224,103,94,.55) 0 2px,transparent 2px 6px)}
 .slot.ev{border-color:var(--gold);color:var(--gold2)}
-.slot.ev::before{content:"";width:10px;height:10px;background:var(--gold);transform:rotate(45deg)}
+.cpx{position:absolute;z-index:1;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);background:#0B111C;box-shadow:0 1px 4px #000;pointer-events:none}.cpx img{width:100%;height:100%;object-fit:cover;display:block}
+.cpf{position:absolute;z-index:1;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px dashed var(--gold);background:rgba(11,17,28,.7);pointer-events:none}
 .next{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;min-height:0;border-radius:50%;border:3px dashed var(--gold2);background:rgba(20,27,42,.9);color:var(--gold2);font-family:Cinzel,serif;font-size:13px;line-height:1.1;box-shadow:0 0 20px var(--gold);animation:glow 2s ease-in-out infinite}
 .pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
 .pk{display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;color:var(--ink);padding:4px 0;min-height:0}
@@ -93,12 +93,14 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .svbar button{background:none;border:0;color:var(--gold2);font-size:26px;width:44px;padding:0}.svbar b{font:600 17px Cinzel,serif;color:var(--gold2)}
 .svfoot{position:absolute;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(20,27,42,.94);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px;font-size:12px;color:var(--mute)}
 .svfoot b{color:var(--ink)}.svfoot button{min-height:40px;background:transparent;border:1px solid var(--gold);color:var(--gold2);font-weight:600;font-size:13px;padding:0 12px;display:flex;align-items:center;gap:6px}.svfoot button:disabled{opacity:.45}
-.rp .nd,.rp .crown,.rp .flag,.rp .mk{opacity:0;transition:opacity .35s}.rp .nd{transform:scale(.4);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rp .nd,.rp .crown,.rp .cpx,.rp .mk{opacity:0;transition:opacity .35s}.rp .nd{transform:scale(.4);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .rp .rvon{opacity:1}.rp .nd.rvon{transform:none}
 @media (prefers-reduced-motion:reduce){.rp .nd{transition:none}}
+.rpcap{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);z-index:2;display:flex;align-items:center;gap:10px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:14px;padding:8px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.45)}.rpcap .med{width:44px;height:44px;flex:none}.rpt{flex:1;min-width:0;line-height:1.35}.rpk{font:600 13px Cinzel,serif;color:var(--mute);flex:none}
 </style>
 <div id="souvW" hidden><div class="mtn souvt" id="souv"><div class="mtn-in" id="souvIn"></div></div>
 <div class="svbar"><button id="souvBack" aria-label="Retour à la fiche">‹</button><b id="souvT"></b><span class="pst" id="souvS"></span></div>
+<div class="rpcap" id="rpCap" hidden aria-live="polite"></div>
 <div class="svfoot"><span>Souvenir · <b>lecture seule</b></span><button id="souvRe"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Rejouer l'ascension</button></div></div>
 
 <style>
@@ -162,7 +164,6 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .win{background:var(--gold);border:0;color:#1A1406;font-family:Cinzel,serif;font-weight:700;font-size:17px;min-height:54px}
 .lose{background:var(--red);border:0;color:#fff;font-family:Cinzel,serif;font-weight:700;font-size:17px;min-height:54px}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--mute);padding:0 14px;font-size:14px}
-.fi{width:16px;height:16px;border-radius:50%;overflow:hidden;display:block;flex:none}.fi img{width:100%;height:100%;display:block}
 .sel{width:100%;max-width:440px;max-height:100%;overflow-y:auto;padding:0 8px 4px;display:flex;flex-direction:column;gap:12px}
 .sel h2{font-family:Cinzel,serif;color:var(--ink);text-align:center;margin:0;font-size:24px}
 .cards{display:flex;flex-direction:column;gap:10px}
@@ -658,17 +659,23 @@ function openSouv(n,replay){
   $('souvRe').onclick=()=>replayRun(e,G);
   SFX.jopen();if(replay)replayRun(e,G);
 }
-function stopReplay(all){if(!RP)return;cancelAnimationFrame(RP.raf);const inn=$('souvIn');inn.classList.remove('rp');inn.querySelectorAll('.rvon').forEach(x=>x.classList.remove('rvon'));['pointerdown','wheel','keydown'].forEach(t=>$('souv').removeEventListener(t,RP.stop));$('souvRe').disabled=false;RP=null}
+function stopReplay(all){if(!RP)return;cancelAnimationFrame(RP.raf);$('rpCap').hidden=true;const inn=$('souvIn');inn.classList.remove('rp');inn.querySelectorAll('.rvon').forEach(x=>x.classList.remove('rvon'));['pointerdown','wheel','keydown'].forEach(t=>$('souv').removeEventListener(t,RP.stop));$('souvRe').disabled=false;RP=null}
+let RPMS=+(window.__nzRp||600);
+function rpCapH(r,k,w){const g=r.log.find(l=>l.h===k&&(l.r==='V'||l.r==='D')),cs=r.log.filter(l=>l.h===k&&l.r==='C').map(l=>esc(nm(l.c)));
+  if(!g)return '';const q=g.r==='D'?['Défaite','var(--red2)']:g.top?['1re place','var(--gold2)']:['Victoire','var(--gold)'];
+  return `<span class="med">${img(g.c)}</span><span class="rpt"><b>Game ${k}</b> · ${esc(nm(g.c))}<br><b style="color:${q[1]}">${q[0]}</b>${cs.length?`<span class="lbl"> · capture : ${cs.join(', ')}</span>`:''}</span><span class="rpk">${k}/${w}</span>`}
 function replayRun(e,G){
-  stopReplay();const box=$('souv'),inn=$('souvIn'),w=G.w,D=Math.max(3000,Math.min(6500,w*130)),t0=performance.now()+350,last={g:0};
+  stopReplay();const r=e.r,box=$('souv'),inn=$('souvIn'),cap=$('rpCap'),w=G.w,P=RPMS,t0=performance.now()+450,lit={};
   inn.classList.add('rp');$('souvRe').disabled=true;
   const els=[...inn.querySelectorAll('[data-g]')].map(x=>[+x.dataset.g,x]);
-  const st={};RP={raf:0,stop:()=>{stopReplay(true)}};['pointerdown','wheel','keydown'].forEach(t=>box.addEventListener(t,RP.stop,{passive:true}));
+  RP={raf:0,stop:()=>{stopReplay(true)}};['pointerdown','wheel','keydown'].forEach(t=>box.addEventListener(t,RP.stop,{passive:true}));
   box.style.scrollBehavior='auto';box.scrollTop=box.scrollHeight;
-  const step=now2=>{const p=Math.max(0,Math.min(1,(now2-t0)/D)),ez=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,g=ez*w;
-    box.scrollTop=Math.max(0,G.py(g)-box.clientHeight*.6);
-    els.forEach(([k,x])=>{if(k<=g+.01&&!x.classList.contains('rvon')){x.classList.add('rvon');if(x.classList.contains('nd')&&!st[k]){st[k]=1;if(k%CAMP===0)SFX.camp();else SFX.tap()}}});
-    if(p<1)RP.raf=requestAnimationFrame(step);else{const s=e.st;stopReplay(true);if(s==='sum')SFX.summit();else if(s==='fall')SFX.over()}};
+  const light=k=>{lit[k]=1;els.forEach(([g,x])=>{if(g<=k)x.classList.add('rvon')});const h=rpCapH(r,k,w);if(h){cap.innerHTML=h;cap.hidden=false}if(k%CAMP===0&&k<SUMMIT)SFX.camp();else SFX.tap()};
+  const step=now2=>{const t=now2-t0;if(t<0){RP.raf=requestAnimationFrame(step);return}
+    const k=Math.min(w,Math.floor(t/P)),f=Math.min(1,(t-k*P)/(P*.45)),ez=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,g=k>=w?w:k+ez;
+    box.scrollTop=Math.max(0,G.py(Math.max(g,.0001))-box.clientHeight*.55);
+    if(k<w&&f>=1&&!lit[k+1])light(k+1);
+    if(t<w*P+Math.max(900,P))RP.raf=requestAnimationFrame(step);else{const s=e.st;stopReplay(true);if(s==='sum')SFX.summit();else if(s==='fall')SFX.over()}};
   RP.raf=requestAnimationFrame(step);
 }
 
@@ -912,15 +919,16 @@ function mountain(r,smooth,T){
   h+=`<svg aria-hidden="true" style="position:absolute;left:calc(50% - 2px);top:${top-184}px;width:28px;height:34px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
   const alive=!ro&&r&&r.team.length&&w<SUMMIT;
   for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),sd=px(g)>50?-1:1,x=`calc(${px(g)}% + ${sd*62}px)`;h+=`<span class="ctent" style="left:${x};top:${py(g)}px">${tentSvg(lit)}</span><span class="clab ${lit?'':'dim'}" style="left:${x};top:${py(g)+12}px">Camp ${ROMAN[g/CAMP]}</span>`}
-  for(let i=w+(alive?2:1);i<SUMMIT;i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`}
+  for(let i=w+(alive?2:1);i<SUMMIT;i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`}
   if(r){
     for(let i=1;i<=w;i++){const l=played.get(i);if(!l)continue;h+=`<button class="med nd ${l.r==='V'?'won':'lost'}" data-g="${i}" style="left:${px(i)}%;top:${py(i)}px" aria-label="Game ${i} : ${esc(nm(l.c))}, ${l.r==='V'?'victoire':'défaite'}">${img(l.c)}</button>`}
     for(const[i,l]of played)if(l.top&&i<=w)h+=`<span class="crown" data-g="${i}" style="left:${px(i)}%;top:${py(i)-17}px">${CROWN}</span>`;
-    r.log.filter(l=>l.r==='C').forEach(l=>{h+=`<span class="flag" data-g="${l.h}" style="left:${px(l.h)}%;top:${py(l.h)-(played.get(l.h)&&played.get(l.h).top?40:24)}px"><span class="fi">${img(l.c)}</span>Capture</span>`});
+    r.log.filter(l=>l.r==='C').forEach(l=>{h+=`<span class="cpx" data-g="${l.h}" title="Capture : ${esc(nm(l.c))}" style="left:calc(${px(l.h)}% + 17px);top:${py(l.h)-14}px">${img(l.c)}</span>`});
     if(alive){
       const n=w+1,cx=px(n),cy=py(n),sd=cx>50?-1:1,tx=sd<0?'translate(-100%,0)':'none';
       h+=`<button class="next" id="cur" style="left:${cx}%;top:${cy}px" aria-label="Game ${n} : noter le résultat">Game<br>${n}</button>`;
       
+      if(n%3===0)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${cx}% + 21px);top:${cy-21}px"></span>`;
       if(n%3===0)h+=`<span class="hint" style="left:calc(${cx}% + ${sd*40}px);top:${cy-10}px;transform:${tx};color:#1A1406;background:var(--gold)">Round de capture</span>`;
     }
   }
