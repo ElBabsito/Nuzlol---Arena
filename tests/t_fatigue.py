@@ -199,6 +199,8 @@ with sync_playwright() as p:
         chk(r['idle'].get('Ahri', 0) == 0, f'{W} gelé même quand tous épuisés')
         # échange au camp : compteurs à 0 dans les deux sens
         put(pg, mk(list(T5), 30, camps=[10, 20], reserve=['Zed'], fz={'Jinx': 4, 'Ahri': 2}, idle={'Jinx': 3, 'Lux': 9}, ko={}))
+        try: pg.wait_for_selector('.camp', timeout=3000)  # le jeu ouvre le camp 300 + 350 ms après le chargement
+        except Exception: pass
         chk(pg.locator('.camp').count() == 1, f'{W} camp ouvert')
         pg.click('.cm[data-z=r]'); pg.click('.cm[data-z=t][data-i="2"]'); pg.wait_for_timeout(200)
         r = st(pg); chk(r['team'][2] == 'Zed' and r['reserve'] == ['Jinx'], f'{W} échange fait')

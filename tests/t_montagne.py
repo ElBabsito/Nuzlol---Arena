@@ -29,7 +29,7 @@ INFO = """()=>{const box=document.getElementById('mtnIn'),s=box.querySelector('s
  const rocks=[...s.querySelectorAll('polygon[fill="#3A4E76"]')].map(ctr);
  const tents=[...box.querySelectorAll('.ctent svg')].map(ctr);
  return {w:box.clientWidth,vbw:vb.width,vbh:vb.height,h:box.clientHeight,trees,rocks,tents,
-  cairns:[...s.querySelectorAll('g.cairn')].map(ctr),flags:[...box.querySelectorAll('.flag')].map(ctr),
+  cairns:[...s.querySelectorAll('g.cairn')].map(ctr),flags:[...box.querySelectorAll('.cpx')].map(ctr),cpx:[...box.querySelectorAll('.cpx')].map(e=>{const n=box.querySelector('.nd[data-g="'+e.dataset.g+'"]');if(!n)return null;const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();return [a.left+a.width/2-(b.left+b.width/2),a.top+a.height/2-(b.top+b.height/2),!!e.querySelector('img')]}),cpf:[...box.querySelectorAll('.cpf')].length,evs:[...box.querySelectorAll('.slot.ev')].length+(box.querySelector('.next')&&(+box.querySelector('.next').textContent.replace(/[^0-9]/g,''))%3===0?1:0),flagTxt:box.textContent.includes('Capture'),
   lamps:s.querySelectorAll('circle.lamp').length,steps:s.querySelectorAll('path.step').length,moon:!!s.querySelector('circle[fill="#EDE3C8"]'),
   svgs:box.querySelectorAll(':scope>svg.scn').length,cur:document.getElementById('cur')?ctr(document.getElementById('cur')):null,
   nds:[...box.querySelectorAll('.nd')].map(ctr)}}"""
@@ -52,7 +52,11 @@ with sync_playwright() as p:
             ncap = sum(1 for l in r['log'] if l['r'] == 'C')
             chk(i['svgs'] == 1, f'{W} g{g} : un seul paysage')
             chk(len(i['cairns']) == ncap, f'{W} g{g} : {len(i["cairns"])} cairns pour {ncap} captures')
-            # chaque cairn à côté de son drapeau
+            # capture : pastille du champion en haut à droite de son médaillon ; prochaines captures en pointillés
+            chk(len(i['cpx']) == ncap and all(abs(dx - 17) < 2.5 and abs(dy + 14) < 2.5 and im for dx, dy, im in [c for c in i['cpx'] if c]), f'{W} g{g} : pastilles de capture {i["cpx"][:3]}')
+            chk(i['cpf'] == i['evs'] and i['cpf'] == len([k for k in range(g + 1, 50) if k % 3 == 0]), f'{W} g{g} : {i["cpf"]} ronds en pointillés pour {i["evs"]} games de capture à venir')
+            chk(not i['flagTxt'], f'{W} g{g} : plus d\'étiquette « Capture » sur le chemin')
+            # chaque cairn à côté de sa pastille
             for c in i['cairns']:
                 d = min((abs(c[1] - f[1]) for f in i['flags']), default=999)
                 chk(d < 70, f'{W} g{g} : cairn près d\'un drapeau ({d:.0f})')

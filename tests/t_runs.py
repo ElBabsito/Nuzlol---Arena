@@ -41,6 +41,9 @@ def run_one(pg,seed,vp):
                 miss=[c for c in allc if c not in bm]
                 if miss:fails.append(f'champions sans build {miss}')
                 stats['enclume']=stats.get('enclume',0)+sum(1 for v in bm.values() if v=='Enclume');stats['bt']=stats.get('bt',0)+len(bm)
+                PN=pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-pantheon')||'null')")
+                if not PN or not PN['runs'] or PN['runs'][0]['n']!=rr.get('n') or PN['runs'][0]['st']!=('sum' if 'Sommet' in t else 'fall') or PN['runs'][0]['r']['wins']+PN['runs'][0]['r']['losses']!=rr['wins']+rr['losses']:fails.append(f"Panthéon : run n°{rr.get('n')} mal gardée")
+                else:stats['pantheon']=stats.get('pantheon',0)+1
                 stats['games']+=st(pg)['wins']+st(pg)['losses'];pg.click('text=Nouveau run');return
             for lbl in ['Oui, défaite','Super']:
                 if pg.locator(f'button:has-text("{lbl}")').count():pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);break
@@ -143,6 +146,8 @@ with sync_playwright() as p:
             for k in set(L):stats['son '+k]=stats.get('son '+k,0)+L.count(k)
             if L.count('feu')-L.count('-feu') not in (0,1):fails.append('feu allumé/éteint : %d/%d'%(L.count('feu'),L.count('-feu')))
             if 'amb' not in L:fails.append('ambiance jamais lancée')
+        nb=pg.evaluate("(JSON.parse(localStorage.getItem('nuzlocke-arena-pantheon')||'{}').runs||[]).map(x=>x.n)")
+        if nb!=sorted(set(nb),reverse=True) or len(nb)!=(5 if vp[0]==390 else 3):fails.append(f'Panthéon {vp[0]} : numéros {nb}')
         if errs:fails.append('erreurs JS '+str(errs[:3]))
         ctx.close()
     b.close()
