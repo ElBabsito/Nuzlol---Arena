@@ -96,10 +96,12 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 .rp .nd,.rp .crown,.rp .flag,.rp .mk{opacity:0;transition:opacity .35s}.rp .nd{transform:scale(.4);transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .rp .rvon{opacity:1}.rp .nd.rvon{transform:none}
 @media (prefers-reduced-motion:reduce){.rp .nd{transition:none}}
+.rpcap{position:absolute;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 60px);z-index:2;display:flex;align-items:center;gap:10px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:14px;padding:8px 12px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.45)}.rpcap .med{width:44px;height:44px;flex:none}.rpt{flex:1;min-width:0;line-height:1.35}.rpk{font:600 13px Cinzel,serif;color:var(--mute);flex:none}
 </style>
 <div id="souvW" hidden><div class="mtn souvt" id="souv"><div class="mtn-in" id="souvIn"></div></div>
 <div class="svbar"><button id="souvBack" aria-label="Retour à la fiche">‹</button><b id="souvT"></b><span class="pst" id="souvS"></span></div>
-<div class="svfoot"><span>Souvenir · <b>lecture seule</b></span><button id="souvRe"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Rejouer l'ascension</button></div></div>
+<div class="rpcap" id="rpCap" hidden aria-live="polite"></div>
+<div class="svfoot"><label style="display:flex;align-items:center;gap:6px;color:var(--gold2);font-weight:600">Vitesse <select id="rpSel" style="background:#0B111C;color:var(--ink);border:1px solid var(--gold);border-radius:8px;padding:6px;font-size:13px"><option value="600">0,6 s</option><option value="900" selected>0,9 s</option><option value="1300">1,3 s</option><option value="1800">1,8 s</option></select></label><button id="souvRe"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Rejouer l'ascension</button></div></div>
 
 <style>
 .fab{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;display:flex;gap:8px;z-index:5}
@@ -659,17 +661,23 @@ function openSouv(n,replay){
   $('souvRe').onclick=()=>replayRun(e,G);
   SFX.jopen();if(replay)replayRun(e,G);
 }
-function stopReplay(all){if(!RP)return;cancelAnimationFrame(RP.raf);const inn=$('souvIn');inn.classList.remove('rp');inn.querySelectorAll('.rvon').forEach(x=>x.classList.remove('rvon'));['pointerdown','wheel','keydown'].forEach(t=>$('souv').removeEventListener(t,RP.stop));$('souvRe').disabled=false;RP=null}
+function stopReplay(all){if(!RP)return;cancelAnimationFrame(RP.raf);$('rpCap').hidden=true;const inn=$('souvIn');inn.classList.remove('rp');inn.querySelectorAll('.rvon').forEach(x=>x.classList.remove('rvon'));['pointerdown','wheel','keydown'].forEach(t=>$('souv').removeEventListener(t,RP.stop));$('souvRe').disabled=false;RP=null}
+let RPMS=+(window.__nzRp||900);document.addEventListener('change',e=>{if(e.target&&e.target.id==='rpSel')RPMS=+e.target.value});
+function rpCapH(r,k,w){const g=r.log.find(l=>l.h===k&&(l.r==='V'||l.r==='D')),cs=r.log.filter(l=>l.h===k&&l.r==='C').map(l=>esc(nm(l.c)));
+  if(!g)return '';const q=g.r==='D'?['Défaite','var(--red2)']:g.top?['1re place','var(--gold2)']:['Victoire','var(--gold)'];
+  return `<span class="med">${img(g.c)}</span><span class="rpt"><b>Game ${k}</b> · ${esc(nm(g.c))}<br><b style="color:${q[1]}">${q[0]}</b>${cs.length?`<span class="lbl"> · capture : ${cs.join(', ')}</span>`:''}</span><span class="rpk">${k}/${w}</span>`}
 function replayRun(e,G){
-  stopReplay();const box=$('souv'),inn=$('souvIn'),w=G.w,D=Math.max(3000,Math.min(6500,w*130)),t0=performance.now()+350,last={g:0};
+  stopReplay();const r=e.r,box=$('souv'),inn=$('souvIn'),cap=$('rpCap'),w=G.w,P=RPMS,t0=performance.now()+450,lit={};
   inn.classList.add('rp');$('souvRe').disabled=true;
   const els=[...inn.querySelectorAll('[data-g]')].map(x=>[+x.dataset.g,x]);
-  const st={};RP={raf:0,stop:()=>{stopReplay(true)}};['pointerdown','wheel','keydown'].forEach(t=>box.addEventListener(t,RP.stop,{passive:true}));
+  RP={raf:0,stop:()=>{stopReplay(true)}};['pointerdown','wheel','keydown'].forEach(t=>box.addEventListener(t,RP.stop,{passive:true}));
   box.style.scrollBehavior='auto';box.scrollTop=box.scrollHeight;
-  const step=now2=>{const p=Math.max(0,Math.min(1,(now2-t0)/D)),ez=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,g=ez*w;
-    box.scrollTop=Math.max(0,G.py(g)-box.clientHeight*.6);
-    els.forEach(([k,x])=>{if(k<=g+.01&&!x.classList.contains('rvon')){x.classList.add('rvon');if(x.classList.contains('nd')&&!st[k]){st[k]=1;if(k%CAMP===0)SFX.camp();else SFX.tap()}}});
-    if(p<1)RP.raf=requestAnimationFrame(step);else{const s=e.st;stopReplay(true);if(s==='sum')SFX.summit();else if(s==='fall')SFX.over()}};
+  const light=k=>{lit[k]=1;els.forEach(([g,x])=>{if(g<=k)x.classList.add('rvon')});const h=rpCapH(r,k,w);if(h){cap.innerHTML=h;cap.hidden=false}if(k%CAMP===0&&k<SUMMIT)SFX.camp();else SFX.tap()};
+  const step=now2=>{const t=now2-t0;if(t<0){RP.raf=requestAnimationFrame(step);return}
+    const k=Math.min(w,Math.floor(t/P)),f=Math.min(1,(t-k*P)/(P*.45)),ez=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2,g=k>=w?w:k+ez;
+    box.scrollTop=Math.max(0,G.py(Math.max(g,.0001))-box.clientHeight*.55);
+    if(k<w&&f>=1&&!lit[k+1])light(k+1);
+    if(t<w*P+Math.max(900,P))RP.raf=requestAnimationFrame(step);else{const s=e.st;stopReplay(true);if(s==='sum')SFX.summit();else if(s==='fall')SFX.over()}};
   RP.raf=requestAnimationFrame(step);
 }
 
