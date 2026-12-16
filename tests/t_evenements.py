@@ -159,8 +159,8 @@ with sync_playwright() as p:
         ovclose(pg)
 
         # 5. bouclier, grâce, large choix
-        put(pg, mk(6, bon={'bouclier': 1}))
-        cur(pg); res(pg, 'top') if False else None
+        put(pg, mk(6, bon={'bouclier': 1}, ev={'g': 7, 'k': 'surp', 'st': 1, 's': None}))
+        cur(pg)
         pg.click('#gL'); pg.wait_for_timeout(250); chk('Bouclier' in pg.inner_text('#ovBody'), f'{P} confirmation avec bouclier')
         pg.click('#ovBody button.defeat'); pg.wait_for_timeout(500); r = st(pg)
         chk(r['active'] in r['team'] and len(r['team']) == 3 and not r['dead'] and r['losses'] == 1 and r['log'][0].get('sh') == 1 and bon(pg, 'bouclier') == 0, f'{P} bouclier : reste dans la cordée')
