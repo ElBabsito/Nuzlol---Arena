@@ -14,7 +14,8 @@ def run_one(pg,seed,vp):
         steps+=1
         ov=not pg.is_hidden('#ov')
         if ov:
-            if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(3)).click();pg.click('#pkOk');pg.wait_for_timeout(100);continue
+            if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(3)).click();pg.click('#pkOk');pg.wait_for_timeout(350);continue
+            if pg.locator('#duoGo').count():stats['departs_duo']=stats.get('departs_duo',0)+1;pg.click('#duoGo');pg.wait_for_timeout(100);continue
             if pg.locator('#cpOk').count():
                 if pg.locator('#cpRe').count() and rnd.random()<.3:pg.click('#cpRe');continue
                 pg.locator('.cw').nth(0).click();pg.click('#cpOk');continue
@@ -126,9 +127,11 @@ def run_one(pg,seed,vp):
             if pg.locator('.allko').count():stats['tous_epuises']=stats.get('tous_epuises',0)+1
             ch=pg.locator('.pk[aria-pressed=true]').get_attribute('data-c');rb=st(pg)
             if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko').count():fails.append(f'joue un épuisé {ch}')
+        g0=len([l for l in st(pg)['log'] if l['r'] in 'VD'])
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
         r2=st(pg);lv=[l for l in r2['log'] if l['r'] in 'VD'][:1]
-        if lv and r2['log'][0] is not None:
+        # une défaite attend d'abord la confirmation : on ne vérifie le skin noté que si une game vient vraiment d'être ajoutée
+        if lv and r2['log'][0] is not None and len([l for l in r2['log'] if l['r'] in 'VD'])>g0:
             e0=lv[0];want=(r2.get('skin') or {}).get(e0['c'],0)
             if e0.get('sk')!=want:fails.append(f"skin non noté {e0} / {want}")
             else:stats['sk_notes']=stats.get('sk_notes',0)+1

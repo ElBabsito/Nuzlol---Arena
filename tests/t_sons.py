@@ -45,7 +45,10 @@ with sync_playwright() as p:
     chk('amb' in names(pg),'ambiance lancée au premier toucher : %s'%names(pg))
     chk(pg.evaluate("window.__nzAC.state")=='running','contexte audio actif')
     clr(pg);pg.locator('.cw').first.click();w(pg);chk(names(pg)==['card'],'carte du starter : %s'%names(pg))
-    clr(pg);pg.click('#pkOk');w(pg);chk(names(pg)==['start'],'début de run : %s'%names(pg))
+    clr(pg);pg.click('#pkOk');w(pg,500);chk(names(pg)==[],'1er starter validé, sans son de départ : %s'%names(pg))
+    clr(pg);pg.locator('.cw').nth(1).click();w(pg);chk(names(pg)==['card'],'carte du 2e starter : %s'%names(pg))
+    clr(pg);pg.click('#pkOk');w(pg,500);chk(names(pg)==[],'2e starter validé, sans son de départ : %s'%names(pg))
+    clr(pg);pg.click('#duoGo');w(pg);chk(names(pg)==['start'],'début de run (Commencer l\'ascension) : %s'%names(pg))
     o=pg.evaluate("JSON.parse(localStorage.getItem('%s')||'{}')"%OK)
     # 3) une game : toucher, victoire
     clr(pg);pg.click('#cur');w(pg);chk(names(pg)==['tap'],'toucher Game 1 : %s'%names(pg))

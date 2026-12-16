@@ -100,7 +100,8 @@ with sync_playwright() as p:
         # vraie partie cliquée : une capture ajoute un cairn
         pg.evaluate("localStorage.removeItem('nuzlocke-arena-v2')"); pg.reload(); pg.wait_for_timeout(500)
         pg.click('text=Lancer une partie'); pg.wait_for_timeout(500)
-        pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.locator('.selbar button').last.click(); pg.wait_for_timeout(600)
+        pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.locator('.selbar button').last.click(); pg.wait_for_timeout(500)
+        pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.locator('.selbar button').last.click(); pg.wait_for_timeout(500); pg.click('#duoGo'); pg.wait_for_timeout(600)
         for k in range(3):
             pg.click('#cur'); pg.wait_for_timeout(300); pg.click('#gW'); pg.wait_for_timeout(700)
             for _ in range(6):

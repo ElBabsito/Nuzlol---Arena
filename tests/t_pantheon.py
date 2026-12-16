@@ -65,7 +65,7 @@ with sync_playwright() as p:
     btn(pg, 'Nouveau run') if pg.is_visible('#ovBody button') else None
     pg.evaluate(f"localStorage.setItem('{SK}',JSON.stringify({{run:null}}))"); pg.reload(); pg.wait_for_timeout(400)
     chk(pg.is_visible('#panHome') and 'Panthéon (1 run)' in pg.inner_text('#panHome'), 'bouton Panthéon sur l\'accueil')
-    pg.click('#start'); pg.wait_for_selector('#pkOk'); pg.click('.cw >> nth=0'); pg.click('#pkOk'); pg.wait_for_timeout(300)
+    pg.click('#start'); pg.wait_for_selector('#pkOk'); pg.click('.cw >> nth=0'); pg.click('#pkOk'); pg.wait_for_timeout(450); pg.click('.cw >> nth=0'); pg.click('#pkOk'); pg.wait_for_timeout(450); pg.click('#duoGo'); pg.wait_for_timeout(300)
     chk(st(pg)['n'] == 2 and pn(pg)['next'] == 3, f"nouvelle run = n°2 ({st(pg).get('n')})")
 
     # 3. run tombée sans avoir été gardée (ancienne version) : rattrapée au chargement

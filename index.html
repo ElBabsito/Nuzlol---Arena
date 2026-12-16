@@ -128,7 +128,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 <section class="start" id="home" hidden>
   <h2 style="font-size:21px">Prêt pour l'ascension ?</h2>
   <ul class="rules">
-    <li>Choisis ton starter parmi 3 champions tirés au hasard.</li>
+    <li>Choisis 2 starters, chacun parmi 3 champions tirés au hasard.</li>
     <li>Chaque game est une étape du sentier, jusqu'au sommet (50 games).</li>
     <li>Top 1 à 3 = victoire. Top 4 à 6 = défaite : le champion part au cimetière.</li>
     <li>1re place : une couronne sur le sentier et une relance pour la prochaine capture.</li>
@@ -170,6 +170,8 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 .ghost{background:transparent;border:1px solid var(--line);color:var(--mute);padding:0 14px;font-size:14px}
 .sel{width:100%;max-width:440px;max-height:100%;overflow-y:auto;padding:0 8px 4px;display:flex;flex-direction:column;gap:12px}
 .sel h2{font-family:Cinzel,serif;color:var(--ink);text-align:center;margin:0;font-size:24px}
+.stp{margin:-6px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px}.stp b{color:var(--gold2)}.stp .med{width:30px;height:30px;border-width:2px;flex:none}
+.duo2{display:flex;justify-content:center;gap:18px;margin:6px 0 14px}.duo2>div{display:flex;flex-direction:column;align-items:center;gap:6px}.duo2 .med{width:96px;height:96px;border-width:3px}.duo2 .cname{font-size:18px}
 .cards{display:flex;flex-direction:column;gap:10px}
 .cw{--cut:16px;display:block;width:100%;padding:2px;border:0;min-height:0;background:linear-gradient(135deg,#6B5A2C,#C8A85A 50%,#6B5A2C);clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));transition:filter .25s,background .25s,transform .25s cubic-bezier(.3,1.5,.5,1);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;outline:none}
 .cd{position:relative;display:block;height:clamp(118px,21vh,176px);background:#141B2A center 28%/cover no-repeat;clip-path:inherit}
@@ -510,7 +512,7 @@ function chooser(o){
   let sel=null;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=o.dismiss?'1':'';$('ovBody').className='sel';
   const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]?' hb':''}" style="background-image:url('art/${esc(c)}.webp')"><b><span class="nt">${esc(nm(c))}</span></b>${pill(o.builds&&o.builds[c])}</span></button>`;
-  $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2><div class="cards">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">Annuler</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
+  $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2>${o.head||''}<div class="cards">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">Annuler</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.card()});
   $(o.okId).onclick=()=>{if(!sel)return;close();o.onOk(sel)};
@@ -519,10 +521,15 @@ function chooser(o){
   ov.hidden=false;fitNames(B);
 }
 function startRun(){
-  const three=[];while(three.length<3){const c=pick(IDS);if(!three.includes(c))three.push(c)}
-  const builds=Object.fromEntries(three.map(c=>[c,drawBuild(c)]));
-  chooser({title:'Choisis ton starter',ids:three,builds,ok:'Valider',okId:'pkOk',dismiss:true,onOk:sel=>{
-    S.run={n:PN.next++,start:now(),team:[sel],dead:[],active:sel,wins:0,losses:0,caps:0,log:[],build:{[sel]:builds[sel]}};savePN();save();render(true);SFX.start()}});
+  const draw=ex=>{const t=[];while(t.length<3){const c=pick(IDS);if(!t.includes(c)&&!ex.includes(c))t.push(c)}return t};
+  const t1=draw([]),b1=Object.fromEntries(t1.map(c=>[c,drawBuild(c)]));
+  const go=(a,b,bd)=>{S.run={n:PN.next++,start:now(),team:[a,b],dead:[],active:a,wins:0,losses:0,caps:0,log:[],build:{[a]:bd[a],[b]:bd[b]}};savePN();save();render(true);SFX.start()};
+  chooser({title:'Choisis ton 1er starter',head:'<p class="stp"><b>1</b> sur 2</p>',ids:t1,builds:b1,ok:'Suivant',okId:'pkOk',dismiss:true,onOk:s1=>{
+    const t2=draw(t1),b2=Object.fromEntries(t2.map(c=>[c,drawBuild(c)])),bd={...b1,...b2};
+    setTimeout(()=>chooser({title:'Choisis ton 2e starter',head:`<p class="stp"><span class="med">${img(s1)}</span><span><b>2</b> sur 2 · avec ${esc(nm(s1))}</span></p>`,ids:t2,builds:b2,ok:'Suivant',okId:'pkOk',dismiss:true,onOk:s2=>{
+      setTimeout(()=>{const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='';$('ovBody').className='box duo';
+        $('ovBody').innerHTML=`<h2>Ta cordée</h2><div class="duo2">${[s1,s2].map(c=>`<div><span class="med">${img(c)}</span><b class="cname">${esc(nm(c))}</b>${pill(bd[c])}</div>`).join('')}</div><button class="big" id="duoGo">Commencer l'ascension</button>`;
+        $('duoGo').onclick=()=>{close();go(s1,s2,bd)};ov.hidden=false},250)}}),250)}});
 }
 function pkH(c){const r=S.run,K=ko(c)&&!allKo(r),f=fat(c),D=sulky(c);
   return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', épuisé, repos '+rest(c)+' game'+(rest(c)>1?'s':''):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&f?', fatigue '+f+' sur 5':''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${K?`<span class="pr">repos : ${rest(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(bld(c))}</button>`}
@@ -532,7 +539,7 @@ function playMenu(){
   if(campDue(r)&&resv(r).length)return openCamp();
   if(!r.team.includes(r.active))r.active=r.team[0];
   if(!playable(r.active)){r.active=r.team.find(playable)||r.team[0];save()}
-  const solo=games(r)===0||r.team.length===1;
+  const solo=r.team.length===1;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
   const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active,skr(r,r.active))}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pill(bld(r.active))}`
     :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(pkH).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est épuisée : la fatigue est ignorée pour cette game.</p>':''}`;

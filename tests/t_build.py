@@ -52,14 +52,24 @@ with sync_playwright() as p:
         for c,pl in zip(ids,pills):
             tot+=1;encs+=pl.upper()=='ENCLUME'
             chk(any(pl.upper()==x.upper() for x in D[c].split('|')+['Enclume']),f'starter {c}: pastille {pl}')
-        k=i%3;cards.nth(k).click();pg.click('#pkOk');pg.wait_for_timeout(120)
-        r=st(pg);chk(r['build']=={ids[k]:r['build'].get(ids[k])} and r['build'][ids[k]].upper()==pills[k].upper(),f'starter gardé {r.get("build")} vs {pills[k]}')
-        chk(pg.is_hidden('#ov') and ids[k]==r['team'][0],f'starter non validé {pg.locator(".cw").count()} {ids[k]} {r["team"]}')
+        k=i%3;cards.nth(k).click();pg.click('#pkOk');pg.wait_for_timeout(450)
+        ids2=[cards.nth(j).get_attribute('data-c') for j in range(3)];pills2=[cards.nth(j).locator('.bp').inner_text() for j in range(3)]
+        for c,pl in zip(ids2,pills2):
+            tot+=1;encs+=pl.upper()=='ENCLUME'
+            chk(any(pl.upper()==x.upper() for x in D[c].split('|')+['Enclume']),f'2e starter {c}: pastille {pl}')
+        k2=(i//3)%3;cards.nth(k2).click();pg.click('#pkOk');pg.wait_for_timeout(450)
+        rp=[x.upper() for x in pg.locator('#ovBody .bp').all_inner_texts()]
+        chk(rp==[pills[k].upper(),pills2[k2].upper()],f'récap : pastilles {rp} vs {pills[k]},{pills2[k2]}')
+        pg.click('#duoGo');pg.wait_for_timeout(150)
+        r=st(pg);chk(set(r['build'])=={ids[k],ids2[k2]} and r['build'][ids[k]].upper()==pills[k].upper() and r['build'][ids2[k2]].upper()==pills2[k2].upper(),f'starters gardés {r.get("build")} vs {pills[k]},{pills2[k2]}')
+        chk(pg.is_hidden('#ov') and r['team']==[ids[k],ids2[k2]],f'starters non validés {pg.locator(".cw").count()} {ids[k]} {r["team"]}')
     chk(.08<encs/tot<.35,f'part Enclume à la sélection {encs}/{tot}')
     pg.screenshot(path=SHOTS+'/b_home.png')
     # starter : fond qui ferme sans valider -> pas de run, nouveau tirage
     pg.evaluate("localStorage.removeItem('nuzlocke-arena-v2')");pg.reload();pg.click('#start');pg.wait_for_selector('#pkOk');pg.mouse.click(5,5);pg.wait_for_timeout(150)
     chk(not st(pg),'starter annulé a créé un run')
+    pg.click('#start');pg.wait_for_selector('#pkOk');pg.click('.cw >> nth=0');pg.click('#pkOk');pg.wait_for_timeout(450);pg.mouse.click(5,5);pg.wait_for_timeout(150)
+    chk(not st(pg),'2e starter annulé a créé un run')
     # 4) capture : pastilles = r.offerB, rechargement garde les builds, relance retire, capture garde le build
     put(pg,mk(['Ahri','Darius'],wins=3,caps=0,rerolls=2))
     if pg.is_hidden('#ov'):pg.click('#cur')
