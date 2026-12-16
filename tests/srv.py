@@ -13,7 +13,9 @@ def serve(port=8765):
 FD=os.environ.get('NZFONTS','')
 FONT=open(os.path.join(FD,'cinzel-latin-700-normal.woff2'),'rb').read() if FD else b''
 FONT6=open(os.path.join(FD,'cinzel-latin-600-normal.woff2'),'rb').read() if FD else b''
-def routes(ctx):
+def routes(ctx,ev=False):
+    # événements (sanctuaire, défis, surprises) coupés pour les anciens tests ; t_evenements et t_runs les gardent (ev=True)
+    if not ev: ctx.add_init_script('window.__nzNoEv=1')
     css="@font-face{font-family:Cinzel;font-weight:700;src:url(https://fonts.gstatic.com/c7.woff2)}@font-face{font-family:Cinzel;font-weight:600;src:url(https://fonts.gstatic.com/c6.woff2)}"
     ctx.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=css))
     ctx.route('https://fonts.gstatic.com/c7.woff2',lambda r:r.fulfill(status=200,content_type='font/woff2',body=FONT))

@@ -6,6 +6,9 @@ serve()
 URL='http://127.0.0.1:8765/index.html'
 fails=[];stats={'runs':0,'games':0,'camps':0,'fiches':0,'nicks':0,'journal':0,'summit':0,'reload':0,'swaps':0}
 def st(pg):return pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')||'{}').run")
+def bon(pg,k):
+    r=st(pg) or {}
+    return (r.get('rerolls') or 0) if k=='relance' else ((r.get('bon') or {}).get(k) or 0)
 def run_one(pg,seed,vp):
     rnd=random.Random(seed);steps=0
     if fails: print(fails); raise SystemExit(1)
@@ -30,6 +33,37 @@ def run_one(pg,seed,vp):
                 if len(tm)>5 or len(set(tm))!=len(tm):fails.append(f'équipe invalide au camp {tm}')
                 if rnd.random()<.2:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
                 pg.click('#campGo');pg.wait_for_timeout(100);continue
+            # événements : sanctuaire, défi, voyageur, résultats, pastilles
+            if pg.locator('.ofr').count():
+                k=rnd.randrange(pg.locator('.ofr').count());kk=pg.locator('.ofr').nth(k).get_attribute('data-k');b0=bon(pg,kk)
+                pg.locator('.ofr').nth(k).click();pg.click('#scOk');pg.wait_for_timeout(450);stats['sanctuaires']=stats.get('sanctuaires',0)+1
+                if bon(pg,kk)!=b0+1:fails.append(f'offrande {kk} non ajoutée')
+                if len([x for x in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,x)])>4:fails.append('réserve trop pleine')
+                continue
+            if pg.locator('.dfo').count():
+                if rnd.random()<.25:pg.click('#dNo');stats['defis_refuses']=stats.get('defis_refuses',0)+1
+                else:pg.locator('.dfo').nth(rnd.randrange(pg.locator('.dfo').count())).click();pg.click('#dOk');stats['defis']=stats.get('defis',0)+1
+                pg.wait_for_timeout(450);continue
+            if pg.locator('#vOk').count():
+                if rnd.random()<.3:pg.click('#vNo');stats['voy_refus']=stats.get('voy_refus',0)+1
+                else:pg.locator('.cw').nth(rnd.randrange(pg.locator('.cw').count())).click();pg.click('#vOk')
+                pg.wait_for_timeout(450);continue
+            if pg.locator('#vGo').count():
+                n_=pg.locator('.vteam .pk').count();pg.locator('.vteam .pk').nth(rnd.randrange(n_)).click();t0=st(pg)['team'][:]
+                pg.click('#vGo');pg.wait_for_timeout(450);t1=st(pg)['team']
+                if len(t1)!=len(t0) or len(set(t1)&set(t0))!=len(t0)-1:fails.append(f'échange voyageur {t0} {t1}')
+                stats['voyageurs']=stats.get('voyageurs',0)+1;continue
+            if pg.locator('#erOk').count():
+                tx=pg.inner_text('#ovBody');stats['res '+('brouillard' if 'brouillard' in tx else 'défi ok' if 'réussi' in tx else 'défi raté')]=stats.get('res '+('brouillard' if 'brouillard' in tx else 'défi ok' if 'réussi' in tx else 'défi raté'),0)+1
+                pg.click('#erOk');pg.wait_for_timeout(400);continue
+            if pg.locator('#stOk').count():
+                pg.locator('.brw').nth(rnd.randrange(9)).click();pg.click('#stOk');pg.wait_for_timeout(400);stats['strateges']=stats.get('strateges',0)+1
+                if not (st(pg).get('gb') or {}).get('b'):fails.append('stratège sans build')
+                continue
+            if pg.locator('#bkOk').count():
+                if pg.locator('.vteam .pk').count():pg.locator('.vteam .pk').first.click();stats['reconciliations']=stats.get('reconciliations',0)+1;pg.wait_for_timeout(300)
+                else:pg.click('#bkOk')
+                continue
             t=pg.inner_text('#ovBody')
             if 'a quitté la cordée' in t:
                 stats['departs']=stats.get('departs',0)+1;rr=st(pg)
@@ -47,9 +81,16 @@ def run_one(pg,seed,vp):
                 else:stats['pantheon']=stats.get('pantheon',0)+1
                 stats['games']+=st(pg)['wins']+st(pg)['losses'];pg.click('text=Nouveau run');return
             for lbl in ['Oui, défaite','Super']:
+                if lbl=='Oui, défaite' and pg.locator(f'button:has-text("{lbl}")').count():
+                    rr=st(pg);sh_=bon(pg,'bouclier')>0;nd0=len(rr['dead']);pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);r3=st(pg)
+                    if sh_ and (len(r3['dead'])!=nd0 or not r3['log'][0].get('sh') if r3['log'][0]['r']=='D' else False):fails.append('bouclier ignoré')
+                    if sh_:stats['boucliers']=stats.get('boucliers',0)+1
+                    if not sh_ and len(r3['dead'])!=nd0+1:fails.append('défaite sans cimetière')
+                    if not sh_ and r3['dead'] and r3['dead'][0]['c'] in r3['team']:fails.append('mort encore dans l\'équipe')
+                    break
                 if pg.locator(f'button:has-text("{lbl}")').count():pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);break
             else:
-                if pg.locator('#gW').count():pass
+                if pg.locator('#gW').count():pg.locator('#ov').click(position={'x':4,'y':4});pg.wait_for_timeout(200)
                 else:fails.append('écran inconnu: '+t[:80]);pg.evaluate("document.getElementById('ov').hidden=true")
             continue
         pg.wait_for_timeout(380)
@@ -74,7 +115,7 @@ def run_one(pg,seed,vp):
             pg.click('.fb[data-p=team]');n=pg.locator('.tlist .cw').count()
             if n!=len(r['team']):fails.append(f'cadres {n} vs {len(r["team"])}')
             k=rnd.randrange(n);c=r['team'][k];pg.locator('.tlist .cw').nth(k).click();stats['fiches']+=1
-            w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');wp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and not l.get('sulk'));tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
+            w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');wp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and not l.get('sulk'))+(r.get('pb') or {}).get(c,0);tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
             if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
             bd=(st(pg).get('build') or {}).get(c,'');stats['builds']=stats.get('builds',0)+1
             if not bd or pg.inner_text('#fBuild').upper()!=bd.upper():fails.append(f'build fiche {c} {bd}')
@@ -112,19 +153,29 @@ def run_one(pg,seed,vp):
             if ng!=len(r['dead'])+len(r.get('left') or []):fails.append('cimetière')
             pg.click('.sheet .close');continue
         if x<.24:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
+        if x<.28 and pg.locator('.bk').count():pg.locator('.bk').nth(rnd.randrange(pg.locator('.bk').count())).click();stats['pastilles']=stats.get('pastilles',0)+1;pg.wait_for_timeout(200);continue
+        # réserve affichée = réserve sauvegardée
+        nk=len([k for k in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,k)])
+        if pg.locator('.bk').count()!=nk:fails.append(f"pastilles {pg.locator('.bk').count()} vs {nk}")
         if pg.locator('#cur').count()==0:
             fails.append('pas de #cur: g=%d team=%d camps=%s resv=%d home=%s'%(r['wins']+r['losses'],len(r['team']),r.get('camps'),len(r.get('reserve',[])),pg.is_visible('#home')));pg.screenshot(path=SHOTS+'/dbg.png');return
         pg.click('#cur')
         if pg.locator('#gW').count()==0:continue
+        if pg.locator('#evStr').count() and rnd.random()<.6:pg.click('#evStr');pg.wait_for_timeout(250);continue
+        if pg.locator('.band').count():stats['bandeaux']=stats.get('bandeaux',0)+1
         if pg.locator('.pk').count():
-            ok_=pg.locator('.pk:not(.ko)');n_=ok_.count()
+            ok_=pg.locator('.pk:not(.ko):not(.fog)');n_=ok_.count()
             if n_==0:fails.append('aucun champion jouable')
-            fav=pg.locator('.pk:not(.ko)').first if rnd.random()<.7 else ok_.nth(rnd.randrange(n_))
+            fav=ok_.first if rnd.random()<.7 else ok_.nth(rnd.randrange(n_))
             fav.click()
             if pg.locator('.pk.ko').count():
                 pg.locator('.pk.ko').first.click(force=True);stats['clics_epuises']=stats.get('clics_epuises',0)+1
                 if pg.locator('.pk.ko[aria-pressed=true]').count():fails.append('épuisé sélectionné')
             if pg.locator('.allko').count():stats['tous_epuises']=stats.get('tous_epuises',0)+1
+            if pg.locator('.pk.fog').count():
+                pg.locator('.pk.fog').first.click(force=True)
+                if pg.locator('.pk.fog[aria-pressed=true]').count():fails.append('champion grisé sélectionné')
+                stats['contraintes']=stats.get('contraintes',0)+1
             ch=pg.locator('.pk[aria-pressed=true]').get_attribute('data-c');rb=st(pg)
             if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko').count():fails.append(f'joue un épuisé {ch}')
         g0=len([l for l in st(pg)['log'] if l['r'] in 'VD'])
@@ -145,7 +196,7 @@ SND=os.environ.get('NZSND')=='1'
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     for vp in [(390,844),(360,640)]:
-        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx)
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True)
         if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
         else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
