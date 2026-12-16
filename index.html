@@ -132,7 +132,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
     <li>Chaque game est une étape du sentier, jusqu'au sommet (50 games).</li>
     <li>Top 1 à 3 = victoire. Top 4 à 6 = défaite : le champion part au cimetière.</li>
     <li>1re place : une couronne sur le sentier et une relance pour la prochaine capture.</li>
-    <li>Toutes les 3 games, gagnées ou perdues : tu choisis une recrue parmi 3 champions.</li>
+    <li>Toutes les 3 games, un round de capture : gagne-le pour choisir une recrue parmi 3 champions. Perdu, pas de recrue.</li>
     <li>5 champions maximum dans la cordée : les autres recrues attendent au camp de base, toutes les 10 games.</li>
   </ul>
   <button class="big" id="start">Lancer une partie</button>
@@ -413,7 +413,7 @@ let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
 if(S.run){let g=0;S.run.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D')g++;l.h=g})}
-if(S.run&&S.run.caps>Math.floor((S.run.wins+S.run.losses)/3))S.run.caps=Math.floor((S.run.wins+S.run.losses)/3);
+if(S.run&&S.run.caps+(S.run.capMiss|0)>Math.floor((S.run.wins+S.run.losses)/3))S.run.caps=Math.max(0,Math.floor((S.run.wins+S.run.losses)/3)-(S.run.capMiss|0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const PKEY='nuzlocke-arena-pantheon';let PN={next:1,runs:[]};
 try{const j=JSON.parse(localStorage.getItem(PKEY)||'null');if(j&&Array.isArray(j.runs))PN={next:Math.max(j.next|0,1,...j.runs.map(x=>(x.n|0)+1)),runs:j.runs}}catch(e){}
@@ -423,7 +423,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const now=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
 const games=r=>r.wins+r.losses;
 if(S.run&&!S.run.n){S.run.n=PN.next++;savePN();save()}
-const capLeft=r=>Math.floor(games(r)/3)-r.caps;
+const capLeft=r=>Math.floor(games(r)/3)-r.caps-(r.capMiss|0);
 const MAXT=5,CAMP=10,ROMAN=['','I','II','III','IV','V'];
 const resv=r=>r.reserve||(r.reserve=[]);
 const campDue=r=>{const g=games(r);return g>0&&g%CAMP===0&&g<SUMMIT&&r.team.length>0&&!(r.camps||[]).includes(g)};
@@ -573,8 +573,9 @@ function bonus(){
 }
 function lose(){
   const r=S.run,c=r.active;
-  modal('Confirmer',c,'Défaite avec '+nm(c)+' ?',nm(c)+' partira au cimetière et ne pourra plus être joué dans ce run.',[{t:'Annuler',cls:'ghost'},{t:'Oui, défaite',cls:'defeat',f:()=>{
-    r.losses++;r.log.unshift({c,r:'D',t:now(),h:games(r),sk:skr(r,c)});tick(r,c);resetC(r,c);
+  const capG=(games(r)+1)%3===0&&Math.floor((games(r)+1)/3)-r.caps-(r.capMiss|0)>0;
+  modal('Confirmer',c,'Défaite avec '+nm(c)+' ?',nm(c)+' partira au cimetière et ne pourra plus être joué dans ce run.'+(capG?' Round de capture perdu : pas de recrue.':''),[{t:'Annuler',cls:'ghost'},{t:'Oui, défaite',cls:'defeat',f:()=>{
+    r.losses++;r.log.unshift({c,r:'D',t:now(),h:games(r),sk:skr(r,c)});if(games(r)%3===0&&capLeft(r)>0)r.capMiss=(r.capMiss|0)+1;tick(r,c);resetC(r,c);
     r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});r.active=r.team.find(playable)||r.team[0]||null;
     save();render(true);SFX.lose();buzz([60,40,60]);
     afterGame();
@@ -595,7 +596,7 @@ function capture(){
 function gameInfo(i,R){
   const r=R||S.run,l=r.log.find(x=>x.h===i&&(x.r==='V'||x.r==='D'));if(!l)return;
   const cap=r.log.find(x=>x.h===i&&x.r==='C');
-  modal('Game '+i,l.c,nm(l.c)+(l.top?' · 1re place':l.r==='V'?' · Victoire':' · Défaite'),'Jouée le '+l.t+'.'+(cap?' Capture : '+nm(cap.c)+'.':''),[{t:'Fermer',cls:'ghost'}],true);
+  modal('Game '+i,l.c,nm(l.c)+(l.top?' · 1re place':l.r==='V'?' · Victoire':' · Défaite'),'Jouée le '+l.t+'.'+(cap?' Capture : '+nm(cap.c)+'.':l.r==='D'&&i%3===0?' Round de capture perdu : pas de recrue.':''),[{t:'Fermer',cls:'ghost'}],true);
 }
 
 /* Panthéon : toutes les runs (en cours, sommet, chute, abandon) */
