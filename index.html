@@ -558,7 +558,8 @@ function evRun(r){
   if(k==='surp'){
     if(!('s' in e)){
       const ap=['mentor'];if(r.team.filter(playable).length>=2)ap.push('brouillard');if(voyPool(r).length>=3)ap.push('voyageur');
-      e.s=Math.random()<.5?pick(ap):null;
+      const fs=window.__nzSurp&&window.__nzSurp();/* page de test : surprise forcée */
+      e.s=fs&&ap.includes(fs)?fs:Math.random()<.5?pick(ap):null;
       if(e.s==='brouillard')e.fog=pick(r.team.filter(playable));
       if(e.s!=='voyageur')e.st=1;save();render();
     }

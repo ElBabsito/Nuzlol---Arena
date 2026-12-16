@@ -1,6 +1,8 @@
 # Tests de Nuzlocke Arena (Playwright, Python)
 
-À lancer depuis ce dossier, avant chaque envoi :
+À lancer depuis ce dossier, avant chaque envoi.
+Les anciens tests tournent sans les événements (srv.routes(ctx) pose window.__nzNoEv) ; t_evenements et t_runs les gardent (routes(ctx, ev=True)).
+
 
     pip install playwright && playwright install chromium
     NZFONTS=/chemin/vers/fontsource/cinzel/files python3 t_fiche.py   # fiche + surnom (63 vérifs)
@@ -19,6 +21,7 @@
     python3 t_sommet.py  # sommet : drapeau agrandi planté sur la pointe, sans étiquette « Sommet · 50 », pointe sans replat, sur la montagne, l'aperçu et le souvenir sépia du Panthéon (chute et sommet) ; fiche d'une game sans la phrase sur l'API (date, capture), aussi depuis le souvenir ; 320/360/390/412 px (184 vérifs, ~1 min)
     python3 t_skinpack.py # skins rangés dans le jeu (skins/, 6 101 images, ~67 Mo) : fichiers lisibles et complets, téléchargement en arrière-plan avec le service worker (champions du run d'abord, ~45 s en local), ligne « Skins hors connexion » des Options, relance sans retéléchargement, grille et médaillons hors connexion, pause/reprise sans connexion (22 vérifs, ~2 min)
     python3 t_skinpartout.py # skin choisi partout : vignette du skin sur la montagne (skin figé par game, anciennes games = skin actuel, captures en Classique), Journal, cimetière, choix du champion, fenêtre de chute, camp, Panthéon (liste, fiche, aperçu, souvenir, bulle de Rejouer), portrait de base si l'image du skin manque, 360/390 px (120 vérifs, ~1 min)
+    python3 t_evenements.py # événements : symboles du sentier (sanctuaire 2/8/14…, défi 5/11/17…, surprise possible 4/7/10…, gros médaillon 30 px), sanctuaire (3 offrandes, non fermable, rechargement, réserve pleine = bonus déjà tenus), réserve (pastilles, double, négatif, fiche du bonus), défis (facile/difficile, refus gratuit, champion imposé, build tiré, réussi/échoué, −1 puis remboursement, inapplicable), bouclier, grâce, large choix (4), stratège, étendard, réconciliation, surprises une fois sur deux, mentor, brouillard, voyageur (refus, échange, journal, jamais recapturé), anciennes sauvegardes, Panthéon sans symboles ; 360/390 px (~240 vérifs, ~4 min)
     python3 t_runs.py    # runs complets aléatoires (Panthéon : chaque run finie bien gardée ; camps, Journal, Équipe, fiches, skins, builds, changements de build, fatigue, délaissement, départs ; 70 % des games avec le 1er champion jouable pour provoquer épuisements et départs) : ~9 min
     NZSND=1 python3 t_runs.py  # les mêmes runs avec effets et ambiance activés (compte les sons joués)
 
