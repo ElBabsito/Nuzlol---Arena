@@ -1,5 +1,5 @@
 # Événements (validés le 16/12/2026) : symboles du sentier, réserve de bonus (pastilles, double, négatif),
-# sanctuaire (7 offrandes, réserve pleine), défis (facile/difficile, contrainte, réussite/échec, inapplicable, refus),
+# pacte (bonus contre un prix, poids, cohérence, chaque prix payé, réserve pleine), défis (facile/difficile, contrainte, réussite/échec, inapplicable, refus),
 # surprises (tirage une fois sur deux, mentor, brouillard, voyageur), effets des bonus (bouclier, grâce, large choix,
 # stratège, étendard, réconciliation), journal / fiche de game, rechargement, anciennes sauvegardes, 360/390 px
 import os, json
@@ -47,48 +47,104 @@ with sync_playwright() as p:
         # 1. symboles du sentier (run à la game 1)
         put(pg, mk(0))
         g = lambda k: sorted(int(x) for x in pg.eval_on_selector_all(f'#mtnIn .evm.{k}:not(.evbig)', 'e=>e.map(x=>x.dataset.g)'))
-        chk(g('sanc') == [i for i in range(2, 50) if i % 3 == 2 and (i // 3) % 2 == 0] and g('sanc')[:3] == [2, 8, 14], f'{P} sanctuaires {g("sanc")[:5]}')
+        chk(g('pact') == [i for i in range(2, 50) if i % 3 == 2 and (i // 3) % 2 == 0] and g('pact')[:3] == [2, 8, 14], f'{P} pactes {g("pact")[:5]}')
         chk(g('defi')[:3] == [5, 11, 17] and all(i % 6 == 5 for i in g('defi')), f'{P} défis {g("defi")[:5]}')
         chk(g('surp')[:3] == [4, 7, 10] and 1 not in g('surp') and all(i % 3 == 1 for i in g('surp')), f'{P} surprises {g("surp")[:5]}')
         chk(pg.locator('#mtnIn .evm.evbig').count() == 0, f'{P} game 1 : aucun événement')
         chk(pg.locator('#mtnIn .evm[data-g="3"],#mtnIn .evm[data-g="6"]').count() == 0, f'{P} rien sur les rounds de capture')
         chk(pg.locator('#bres').is_hidden(), f'{P} réserve vide cachée')
+        # icônes centrées dans leur cercle (bug du 16/12 : « .mtn svg » les envoyait en haut à gauche)
+        cen = pg.evaluate("""()=>[...document.querySelectorAll('#mtnIn .evm svg')].slice(0,12).map(s=>{const a=s.getBoundingClientRect(),b=s.parentElement.getBoundingClientRect();return Math.max(Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2))})""")
+        chk(cen and max(cen) < 0.6, f'{P} icônes du sentier centrées {cen[:4]}')
         cur(pg); chk(pg.locator('#gW').count() == 1 and pg.locator('.band').count() == 0, f'{P} game 1 normale'); res(pg, 'V')
-        chk(pg.locator('#mtnIn .evm.evbig.sanc').count() == 1, f'{P} gros médaillon sanctuaire à côté de la game 2')
+        chk(pg.locator('#mtnIn .evm.evbig.pact').count() == 1, f'{P} gros médaillon du pacte à côté de la game 2')
         cb, eb = pg.locator('#cur').bounding_box(), pg.locator('#mtnIn .evm.evbig').bounding_box()
         chk(abs(eb['width'] - 30) < 1 and eb['x'] > cb['x'] + cb['width'] / 2 and eb['y'] < cb['y'] + cb['height'] / 2, f'{P} gros médaillon 30 px en haut à droite')
         sb = pg.locator('#mtnIn .evm.surp').first.bounding_box(); chk(abs(sb['width'] - 24) < 1, f'{P} symbole 24 px')
 
-        # 2. sanctuaire
+        # 2. pacte
         cur(pg)
-        chk(pg.locator('.ofr').count() == 3 and pg.locator('#scOk').is_disabled(), f'{P} 3 offrandes, Prendre grisé')
-        t = pg.inner_text('#ovBody'); chk('SANCTUAIRE · GAME 2' in t.upper() and 'Choisis une offrande'.upper() in t.upper(), f'{P} titres du sanctuaire')
-        chk(box_in(pg, W, H), f'{P} sanctuaire dans l\'écran')
-        o1 = pg.eval_on_selector_all('.ofr', 'e=>e.map(x=>x.dataset.k)')
-        chk('fatigue' not in o1 and len(set(o1)) == 3, f'{P} offrandes distinctes {o1}')
-        pg.mouse.click(3, 3); pg.wait_for_timeout(150); chk(pg.is_visible('#ov') and pg.locator('.ofr').count() == 3, f'{P} sanctuaire non fermable à côté')
+        chk(pg.locator('.pof').count() == 3 and pg.locator('#pOk').is_disabled(), f'{P} 3 pactes, Sceller grisé')
+        t = pg.inner_text('#ovBody').upper(); chk('PACTE · GAME 2' in t and 'SCELLE UN PACTE' in t and t.count('PRIX ·') == 3, f'{P} titres du pacte')
+        chk(box_in(pg, W, H), f'{P} pacte dans l\'écran')
+        o1 = pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k+":"+x.dataset.p)')
+        chk(len({x.split(':')[0] for x in o1}) == 3, f'{P} bonus distincts {o1}')
+        pg.mouse.click(3, 3); pg.wait_for_timeout(150); chk(pg.is_visible('#ov') and pg.locator('.pof').count() == 3, f'{P} pacte non fermable à côté')
         pg.reload(); pg.wait_for_timeout(450); cur(pg)
-        chk(pg.eval_on_selector_all('.ofr', 'e=>e.map(x=>x.dataset.k)') == o1, f'{P} mêmes offrandes après rechargement')
-        k = o1[0]; pg.locator('.ofr').first.click(); chk(pg.locator('.ofr.on').count() == 1 and not pg.locator('#scOk').is_disabled(), f'{P} sélection')
-        pg.click('#scOk'); pg.wait_for_timeout(600)
-        chk(bon(pg, k) == 1 and pg.locator(f'#bres .bk[data-k={k}]').count() == 1, f'{P} offrande {k} en réserve')
-        chk(pg.locator('#gW').count() == 1, f'{P} la game s\'ouvre après le sanctuaire')
-        bb, fb = pg.locator('#bres .bk').first.bounding_box(), pg.locator('.fb[data-p=opts]').bounding_box()
-        chk(abs((bb['x'] + 20) - (fb['x'] + 24)) < 2 and bb['y'] >= fb['y'] + fb['height'] + 6, f'{P} pastille sous les boutons')
-        res(pg, 'V'); chk(pg.locator('#mtnIn .evm[data-g="2"]').count() == 0, f'{P} plus de symbole sur la game jouée')
-        chk(st(pg)['log'][0].get('sc') == k, f'{P} offrande notée dans la game')
+        chk(pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k+":"+x.dataset.p)') == o1, f'{P} mêmes pactes après rechargement')
+        pg.click('#pNo'); pg.wait_for_timeout(400)
+        chk(pg.locator('#gW').count() == 1 and not st(pg).get('bon') and (st(pg).get('rerolls') or 0) == 0 and not st(pg).get('ko'), f'{P} refuser : gratuit')
+        ovclose(pg)
+        # tirages : cohérence (jamais Relance/Dette ni Large choix/Capture maigre), poids (bonus fort = prix lourd), applicabilité
+        FORT = {'bouclier', 'grace', 'choix'}; LOURD = {'epuis', 'maigre'}; bad = []; poids = 0; nb = 0
+        for tr in range(14):
+            put(pg, mk(1, team=('Ahri', 'Garen', 'Jinx') if tr % 2 else ('Ahri',))); cur(pg)
+            for x in pg.eval_on_selector_all('.pof', 'e=>e.map(x=>[x.dataset.k,x.dataset.p])'):
+                nb += 1
+                if (x[0], x[1]) in (('relance', 'dette'), ('choix', 'maigre')): bad.append(x)
+                if tr % 2 == 0 and x[1] in ('epuis', 'fatigue', 'impose'): bad.append(('solo',) + tuple(x))
+                if tr % 2 and ((x[0] in FORT) != (x[1] in LOURD)): poids += 1
+            ovclose(pg)
+        chk(not bad, f'{P} pactes incohérents {bad[:3]}'); chk(poids == 0, f'{P} poids des prix ({poids} sur {nb})')
+        # chaque prix payé tout de suite
+        def pact_with(pp, team=('Ahri', 'Garen', 'Jinx'), **kw):
+            for tr in range(60):
+                put(pg, mk(1, team=team, **kw)); cur(pg)
+                L = pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.p)')
+                if pp in L: return L.index(pp)
+                ovclose(pg)
+            return None
+        i = pact_with('epuis')
+        chk(i is not None, f'{P} prix Épuisement trouvé')
+        if i is not None:
+            k = pg.locator('.pof').nth(i).get_attribute('data-k'); tgt = st(pg)['ev']['o'][i]['c']
+            chk(tgt in pg.locator('.pof').nth(i).inner_text(), f'{P} nom du champion épuisé affiché')
+            pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(pg)
+            chk(r['ko'].get(tgt) == 1 and r['fz'].get(tgt) == 5 and bon(pg, k) == 1 and r['active'] != tgt, f'{P} épuisement payé')
+            chk(pg.locator(f'.pk.ko[data-c={tgt}]').count() == 1 and 'Pacte scellé' in pg.inner_text('.band.bandP'), f'{P} épuisé grisé + bandeau du pacte')
+            res(pg, 'V'); chk(st(pg)['log'][0].get('pa', {}).get('p') == 'epuis', f'{P} pacte noté dans la game')
+            ovclose(pg); pg.click('#mtnIn .nd[data-g="2"]'); pg.wait_for_timeout(200); chk('Pacte' in pg.inner_text('#ovBody'), f'{P} fiche de la game : pacte'); ovclose(pg)
+        i = pact_with('dette')
+        if i is not None:
+            pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500)
+            chk(bon(pg, 'relance') == -1 and pg.locator('#bres .bk.neg[data-k=relance]').count() == 1, f'{P} dette : relance à −1'); ovclose(pg)
+        else: chk(False, f'{P} prix Dette trouvé')
+        i = pact_with('fatigue', fz={'Garen': 4})
+        if i is not None:
+            pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(pg)
+            chk(r['fz'] == {'Ahri': 2, 'Garen': 5, 'Jinx': 2} and r['ko'].get('Garen') == 1, f'{P} fatigue +2 pour la cordée {r.get("fz")}'); ovclose(pg)
+        else: chk(False, f'{P} prix Fatigue trouvé')
+        i = pact_with('impose')
+        if i is not None:
+            tgt = st(pg)['ev']['o'][i]['c']; pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500)
+            chk(pg.locator(f'.pk.lockd[data-c={tgt}]').count() == 1 and pg.locator('.pk.fog').count() == 2, f'{P} champion imposé {tgt}')
+            res(pg, 'V'); chk(st(pg)['log'][0]['c'] == tgt, f'{P} game jouée avec le champion imposé')
+        else: chk(False, f'{P} prix Champion imposé trouvé')
+        ovclose(pg)
+        i = pact_with('maigre')
+        if i is not None:
+            k = pg.locator('.pof').nth(i).get_attribute('data-k'); pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500)
+            chk(st(pg).get('maigre') == 1 and bon(pg, k) == 1, f'{P} capture maigre notée')
+            res(pg, 'V'); cur(pg); res(pg, 'V'); pg.wait_for_timeout(500)
+            n_ = pg.locator('.cw').count(); chk(n_ == 2 and 'Capture maigre' in pg.inner_text('#ovBody'), f'{P} capture maigre : {n_} champions')
+            r2 = st(pg); r2['rerolls'] = 1; put(pg, r2); pg.wait_for_timeout(300); pg.click('#cpRe'); pg.wait_for_timeout(300)
+            chk(pg.locator('.cw').count() == n_, f'{P} capture maigre après relance')
+            pg.locator('.cw').first.click(); pg.click('#cpOk'); pg.wait_for_timeout(300); r = st(pg)
+            chk(not r.get('maigre') and not r.get('offerN'), f'{P} capture maigre consommée')
+        else: chk(False, f'{P} prix Capture maigre trouvé')
+        ovclose(pg)
 
-        # 3. réserve pleine : offrandes parmi les bonus déjà tenus ; double et négatif
+        # 3. réserve pleine : pactes parmi les bonus déjà tenus ; double et négatif
         put(pg, mk(7, bon={'grace': 1, 'choix': 2, 'etendard': 1}))
-        cur(pg); o = set(pg.eval_on_selector_all('.ofr', 'e=>e.map(x=>x.dataset.k)'))
-        chk(o == {'grace', 'choix', 'etendard'}, f'{P} réserve pleine : {o}'); ovclose(pg)
+        cur(pg); o = set(pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k)'))
+        chk(o <= {'grace', 'choix', 'etendard'} and len(o) >= 2, f'{P} réserve pleine : {o}'); ovclose(pg)
         chk(pg.inner_text('#bres .bk[data-k=choix] i') == '2', f'{P} chiffre du double')
         put(pg, mk(7, rerolls=-1, bon={'bouclier': -1}))
         chk(pg.locator('#bres .bk.neg').count() == 2 and pg.inner_text('#bres .bk[data-k=relance] i') == '−1', f'{P} pastilles négatives')
         pg.click('#bres .bk[data-k=relance]'); pg.wait_for_timeout(200)
         chk('rembourser' in pg.inner_text('#ovBody'), f'{P} fiche du bonus négatif'); pg.click('#bkOk'); pg.wait_for_timeout(150)
-        cur(pg); pg.locator('.ofr[data-k=relance]').click() if pg.locator('.ofr[data-k=relance]').count() else None
-        ovclose(pg)
+        bcen = pg.evaluate("""()=>[...document.querySelectorAll('#bres .bk svg')].map(s=>{const a=s.getBoundingClientRect(),b=s.parentElement.getBoundingClientRect();return Math.max(Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2))})""")
+        chk(bcen and max(bcen) < 0.6, f'{P} icônes des pastilles centrées')
 
         # 4. défis
         put(pg, mk(4, fz={'Garen': 3, 'Ahri': 1}))
@@ -250,7 +306,7 @@ with sync_playwright() as p:
 
         # 8. ancienne sauvegarde, Panthéon en lecture seule, erreurs
         old = mk(1); [old.pop(k, None) for k in ('rerolls', 'top1')]
-        put(pg, old); cur(pg); chk(pg.locator('.ofr').count() == 3, f'{P} ancienne sauvegarde : sanctuaire'); ovclose(pg)
+        put(pg, old); cur(pg); chk(pg.locator('.pof').count() >= 2, f'{P} ancienne sauvegarde : pacte'); ovclose(pg)
         pg.evaluate("localStorage.setItem('nuzlocke-arena-pantheon',JSON.stringify({next:9,runs:[{n:8,st:'fall',end:'16/12 20:00',r:%s}]}))" % json.dumps(mk(12, bon={'bouclier': 1}) | {'team': [], 'dead': [{'c': 'Ahri', 't': 'x'}]}))
         put(pg, mk(1)); pg.click('.fb[data-p=journal]'); pg.click('[data-t=pan]'); pg.wait_for_timeout(200); pg.locator('.prow').last.click(); pg.wait_for_timeout(500)
         chk(pg.locator('#pvIn .evm').count() == 0, f'{P} aperçu du Panthéon sans symboles')
