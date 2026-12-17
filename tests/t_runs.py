@@ -197,13 +197,13 @@ def run_one(pg,seed,vp):
 SND=os.environ.get('NZSND')=='1'
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
-    for vp in [(390,844),(360,640)]:
+    for vp in ([(1440,900)] if os.environ.get('NZVP')=='1440' else [(390,844),(360,640)]):  # NZVP=1440 : runs complets sur PC
         ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True)
         if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
         else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.set_default_timeout(3000);pg.goto(URL)
-        for s in range(5 if vp[0]==390 else 3):
+        for s in range(3 if vp[0]==360 else 5):
             run_one(pg,s*7+vp[0],vp);stats['runs']+=1
         if SND:
             L=pg.evaluate("window.__nzSnd.map(x=>x[0])");
@@ -211,7 +211,7 @@ with sync_playwright() as p:
             if L.count('feu')-L.count('-feu') not in (0,1):fails.append('feu allumé/éteint : %d/%d'%(L.count('feu'),L.count('-feu')))
             if 'amb' not in L:fails.append('ambiance jamais lancée')
         nb=pg.evaluate("(JSON.parse(localStorage.getItem('nuzlocke-arena-pantheon')||'{}').runs||[]).map(x=>x.n)")
-        if nb!=sorted(set(nb),reverse=True) or len(nb)!=(5 if vp[0]==390 else 3):fails.append(f'Panthéon {vp[0]} : numéros {nb}')
+        if nb!=sorted(set(nb),reverse=True) or len(nb)!=(3 if vp[0]==360 else 5):fails.append(f'Panthéon {vp[0]} : numéros {nb}')
         if errs:fails.append('erreurs JS '+str(errs[:3]))
         ctx.close()
     b.close()

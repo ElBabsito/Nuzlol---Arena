@@ -436,6 +436,100 @@ button.band{cursor:pointer}
 .bki{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--gold);color:var(--gold2)}.bki svg{width:38px;height:38px}.bki.neg{border-color:#E0675E;color:#F0A39C}
 .blist.mini{width:100%;max-height:52vh;overflow-y:auto}
 </style>
+<style>
+/* VERSION PC (validée le 17/12) : seulement sur grand écran (≥ 1024 px) ; le téléphone ne change pas */
+#pcSky,.pcteam,.pchint{display:none}
+.pctip{position:fixed;z-index:6;display:flex;align-items:center;gap:10px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:12px;padding:8px 12px 8px 8px;font-size:13px;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
+.pctip .med{width:44px;height:44px}.pctip b{display:block;font:600 14px Cinzel,serif;color:var(--ink)}.pctip small{display:block;font-size:11.5px;color:var(--mute)}
+@media (min-width:1024px){
+  #pcSky{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}#pcSky svg{display:block;width:100%;height:100%}
+  #mtn{background:transparent}
+  .mtn-in{max-width:720px}
+  #mtnIn svg.scn{-webkit-mask-image:linear-gradient(90deg,transparent,#000 170px,#000 calc(100% - 170px),transparent);mask-image:linear-gradient(90deg,transparent,#000 170px,#000 calc(100% - 170px),transparent)}
+  #mtnIn .nd{transition:box-shadow .15s}
+  #mtnIn .nd:hover{box-shadow:0 0 0 3px var(--gold2),0 0 22px 4px rgba(230,203,134,.85);z-index:3}
+  /* cordée M2 en bas à gauche */
+  .pcteam{display:flex;flex-direction:column;gap:12px;position:fixed;left:20px;bottom:20px;z-index:5;pointer-events:none}
+  .pcw{position:relative;width:62px;height:62px;pointer-events:auto}
+  .pcm{position:relative;width:62px;height:62px;min-height:0;padding:0;border:0;border-radius:50%;background:none}
+  .pcm .med{width:62px;height:62px;border-width:2px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+  .pcm.hot .med{border-color:#E0675E;box-shadow:0 0 0 2px rgba(224,80,58,var(--h)),0 0 calc(var(--h)*22px) rgba(224,60,40,.95)}
+  .pcm.ko .med{filter:grayscale(1) brightness(.5);border-color:#B3261E}
+  .pcm.sulk .med{filter:saturate(.4)}
+  .pcf{position:absolute;right:-6px;bottom:-4px;z-index:1;font:700 11px/1 Cinzel,serif;color:#fff;background:#B3261E;border:2px solid #0B111C;border-radius:999px;padding:4px 6px 3px}
+  .pcdl{position:absolute;left:72px;top:50%;transform:translateY(-50%);font:700 11px/1 Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#FF7A6B;background:rgba(8,10,16,.82);border:1px solid #E0675E;padding:5px 9px 4px;border-radius:4px;white-space:nowrap;pointer-events:none}
+  .pctt{position:absolute;left:72px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:flex-start;gap:5px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .pctt b{font:700 15px Cinzel,serif;color:var(--gold2)}
+  .pcw:hover .pctt{display:flex}.pcw:hover .pcdl{display:none}
+  .pcm:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+  /* fenêtres F2 : montagne floutée et assombrie derrière */
+  .ov,.ov:has(.sel),.ov:has(.camp),.ov:has(.tscr),.ov:has(.fscr),.ov:has(.bscr),.ov:has(.sscr){background:rgba(5,8,14,.55);-webkit-backdrop-filter:blur(10px) brightness(.55);backdrop-filter:blur(10px) brightness(.55);align-items:center;justify-content:center}
+  .ov:has(.camp),.ov:has(.tscr),.ov:has(.fscr),.ov:has(.bscr),.ov:has(.sscr){align-items:stretch}
+  .box{max-width:460px}
+  /* Équipe : rangée de 5 grandes cartes verticales */
+  .tscr{max-width:1340px;justify-content:center;gap:26px;padding:28px 40px}
+  .tscr .thead{justify-content:center}.tscr .thead h2{font-size:32px}.tscr .thead .close{position:absolute;top:28px;right:40px;width:44px}
+  .tlist{flex:none;flex-direction:row;justify-content:center;gap:20px;overflow:visible;padding:6px}
+  .tlist .cw,.tlist .lgw{flex:0 1 240px}.tlist .lgw .cw{width:100%}
+  .tlist .cd{height:clamp(300px,calc(100vh - 300px),440px)}
+  .pchint{display:block;margin:0;text-align:center;color:var(--mute);font-size:15px}
+  .tscr .cw:hover{transform:translateY(-4px);filter:drop-shadow(0 0 12px rgba(230,203,134,.45))}
+  /* cartes verticales (Équipe, starter, capture) : illustration verticale du skin, nom centré, pastille dessous */
+  .tlist .cd,.cards .cd{background-image:var(--vt)!important;background-position:center top!important}
+  .tlist .cd b,.cards .cd b{display:block!important;bottom:48px;padding:0 10px!important;white-space:normal!important;font-size:24px}
+  .tlist .cd b::before,.tlist .cd b::after,.cards .cd b::before,.cards .cd b::after{display:none!important}
+  .tlist .cd .nt,.cards .cd .nt{display:inline;max-width:none;overflow:visible}
+  .tlist .cd .bp,.cards .cd .bp{right:auto;left:50%;transform:translateX(-50%);bottom:16px}
+  /* starter et capture : 3 cartes côte à côte */
+  .sel{max-width:1040px;gap:18px;overflow:visible}
+  .sel h2{font-size:30px}
+  .cards{flex-direction:row;justify-content:center;gap:22px;padding:10px 0}
+  .cards .cw{flex:0 1 300px}
+  .cards .cd{height:clamp(320px,calc(100vh - 330px),520px)}
+  .picked .cw[aria-pressed=true]{transform:scale(1.05)}
+  .selbar{width:100%;max-width:460px;margin:8px auto 0}
+  /* résultat d'une game */
+  .box:has(.col3){max-width:560px}
+  .col3{flex-direction:row}.col3>button{flex:1}
+  /* fiche du champion : en colonnes */
+  .fscr{max-width:1000px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-auto-rows:min-content;column-gap:30px;row-gap:12px;align-content:center;padding:28px 30px}
+  .fscr>*{grid-column:2}
+  .fscr>.fhead{grid-column:1/-1}
+  .fscr>.fcard,.fscr>.lgw{grid-column:1;grid-row:2/span 20;align-self:start}
+  .fscr .fpic{height:clamp(320px,calc(100vh - 360px),520px);background-image:var(--vt)!important;background-position:center top!important}
+  .fscr .fname b{font-size:28px}
+  .fscr>.frows{align-self:start}
+  /* skins et builds */
+  .sscr{max-width:1180px;padding:24px 30px}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .bscr{max-width:860px;justify-content:center;padding:28px 30px}
+  .bscr .blist{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+  /* camp de base : feu à gauche, réserve à droite */
+  .camp{max-width:1100px;overflow-y:auto}
+  .camp .chero{height:170px}
+  .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:40px;align-content:start}
+  .cbody>*{grid-column:2}
+  .cbody>.fire{grid-column:1;grid-row:1/span 3}
+  .cbody>div:not([class]){display:none}
+  .cbody>.big{grid-column:1/-1;justify-self:center;width:420px;margin-top:10px}
+  .cbody>.csec{margin-top:40px}
+  /* Journal, Panthéon, Options : fenêtres centrées plus larges */
+  .sheet{max-width:860px;border-radius:20px;border-bottom:1px solid var(--line);padding-bottom:22px}
+  .sheet .grab{display:none}
+  .sheet:has(.vol){max-width:600px}
+  .sheet .log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* pacte et défi : offres en colonnes */
+  .box.pv:has(.pof){max-width:940px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .box.dv:has(.dfo){max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .box.pv:has(.pof)>*,.box.dv:has(.dfo)>*{grid-column:1/-1;justify-self:stretch}
+  .box.pv:has(.pof)>.stagP,.box.pv:has(.pof)>h2,.box.dv:has(.dfo)>.stagD,.box.dv:has(.dfo)>h2{justify-self:center}
+  .box.pv>.pof,.box.dv>.dfo{grid-column:auto}
+  .box.pv>.pof .pt{flex:1;align-items:flex-start}
+}
+@media (min-width:1600px) and (min-height:950px){.cards .cw{flex-basis:360px}.cards .cd{height:clamp(320px,calc(100vh - 330px),600px)}.tlist .cw,.tlist .lgw{flex-basis:280px}.tlist .cd{height:clamp(300px,calc(100vh - 300px),520px)}.sel{max-width:1200px}}
+@media (min-width:1024px) and (max-height:700px){.tlist .cd{height:280px}.cards .cd{height:300px}}
+</style>
+<div id="pcSky" aria-hidden="true"></div><div class="pcteam" id="pcTeam" aria-label="Cordée"></div><div class="pctip" id="pcTip" hidden></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div id="ovBody"></div></div>
 
 <script>
@@ -453,6 +547,7 @@ const skr=(r,c,l)=>l&&(l.r==='C'||l.r==='A')?0:l&&('sk' in l)?l.sk|0:(r&&r.skin&
 const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
 const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('skins/c/${esc(id)}_${n}.webp'),${a}`:a};
+const vtBg=(id,n)=>`url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* illustration verticale (cartes sur PC) */
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
@@ -769,7 +864,7 @@ function sheet(title,html,bind){
 function chooser(o){
   let sel=null;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=o.dismiss?'1':'';$('ovBody').className='sel';
-  const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]?' hb':''}" style="background-image:url('art/${esc(c)}.webp')"><b><span class="nt">${esc(nm(c))}</span></b>${pill(o.builds&&o.builds[c])}</span></button>`;
+  const card=c=>`<button class="pk cw" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]?' hb':''}" style="background-image:url('art/${esc(c)}.webp');--vt:${vtBg(c,0)}"><b><span class="nt">${esc(nm(c))}</span></b>${pill(o.builds&&o.builds[c])}</span></button>`;
   $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2>${o.head||''}<div class="cards">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">${esc(o.cancelT||'Annuler')}</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.card()});
@@ -1018,9 +1113,9 @@ function openTeam(){
   const r=S.run;if(!r)return;
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
   const card=c=>{const L=legend(c),K=ko(c),f=K?0:fat(c),D=sulky(c),st=K?`, épuisé, repos ${rest(c)} game${rest(c)>1?'s':''}`:(f?`, fatigue ${f} sur 5`:'')+(D?`, délaissé, part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}`:''),
-    h=`<button class="cw${L?' leg':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">Épuisé</span><span class="kr">repos : ${rest(c)} game${rest(c)>1?'s':''}</span></span>`:''}${f?`<span class="hp" style="--h:${f/FMAX}">${FLAME}${f}/5</span>`:''}${D&&!K?`<span class="dl">Délaissé</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
+    h=`<button class="cw${L?' leg':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">Épuisé</span><span class="kr">repos : ${rest(c)} game${rest(c)>1?'s':''}</span></span>`:''}${f?`<span class="hp" style="--h:${f/FMAX}">${FLAME}${f}/5</span>`:''}${D&&!K?`<span class="dl">Délaissé</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-  ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div>`:'<p class="tempty">Plus personne debout.</p>'}`;
+  ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div><p class="pchint">Clic sur un champion : sa fiche</p>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{SFX.team();openFiche(b.dataset.c)});
   ov.hidden=false;fitNames(B);SFX.team();
@@ -1034,7 +1129,7 @@ function openFiche(c){
   const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K,hc=['#E8A23A','#E8A23A','#E8833A','#E0603A','#D33A2A','#B3261E'][f];
   const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz"><i>${FLAME.replace('width="12" height="12"','width="18" height="18"')}</i><b>${K?'Épuisé':'Fatigue'}</b><span class="fzg">${[1,2,3,4,5].map(i=>`<span class="sg${i<=f?' on':''}" style="--hc:${hc}"></span>`).join('')}</span><em>${K?`repos : ${rest(c)} game${rest(c)>1?'s':''}`:f+' / 5'}</em></div>`:'';
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
-  ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${K?' ko':''}"><div class="fin">${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
+  ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${K?' ko':''}"><div class="fin">${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>${D?`<div class="fdl" id="fDl"><b>Part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}</b> sans être joué</div>`:''}
   <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}</div></div>${L?GEMS+'</div>':''}
   <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
@@ -1274,11 +1369,76 @@ function mountain(r,smooth,T){
   return {py,w,H};
 }
 function render(smooth){
-  const r=S.run;$('home').hidden=!!r;$('fab').hidden=!r;mountain(r,smooth);
+  const r=S.run;$('home').hidden=!!r;$('fab').hidden=!r;mountain(r,smooth);pcTeamR();$('pcTip').hidden=true;
   const br=$('bres');br.innerHTML=r&&EVON()?bresH(r):'';br.hidden=!br.innerHTML;br.querySelectorAll('.bk').forEach(b=>b.onclick=()=>openBon(b.dataset.k));
   const ph=$('panHome'),pc=PN.runs.length;ph.hidden=!pc;ph.innerHTML=CROWN.replace('<svg','<svg width="21" height="14"')+'Panthéon ('+pc+' run'+(pc>1?'s':'')+')';
   const tb=document.querySelector('.fb[data-p=team]'),ns=nSulk(r);let bd=tb.querySelector('.fbad');if(ns){if(!bd){bd=document.createElement('span');bd.className='fbad';tb.appendChild(bd)}bd.textContent=ns;tb.setAttribute('aria-label','Équipe, '+ns+' délaissé'+(ns>1?'s':''))}else{bd&&bd.remove();tb.setAttribute('aria-label','Équipe')}
 }
+/* ===== VERSION PC (validée le 17/12) : décor D1, cordée M2, survol H1, 3 touches, plein écran F11 ===== */
+const PCQ=matchMedia('(min-width:1024px)'),isPC=()=>PCQ.matches;
+let SKYK='';
+function pcSky(){
+  const el=$('pcSky');if(!isPC()){if(SKYK){el.innerHTML='';SKYK=''}return}
+  const W=innerWidth,H=innerHeight,k=W+'x'+H;if(k===SKYK)return;SKYK=k;
+  const rnd=i=>{const x=Math.sin(i*91.7+17.3)*43758.5453;return x-Math.floor(x)};
+  const mx=Math.round(W*.12),my=Math.round(H*.24);
+  let st='';for(let i=0;i<170;i++){const x=rnd(i)*W,y=rnd(i+500)*H*.78;if(Math.hypot(x-mx,y-my)<70)continue;const r=rnd(i+900)<.12?1.5:rnd(i+900)<.5?1:.7;st+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#EDE6D6" opacity="${(.25+rnd(i+1300)*.6).toFixed(2)}"/>`}
+  const chain=(seed,y0,amp,n,col)=>{let pts=[[0,H]],snow='';const step=W/n;
+    for(let i=0;i<=n;i++){const x=i*step+(rnd(seed+i)-.5)*step*.5,pk=y0-amp*(.35+rnd(seed+i+40)*.65),vy=y0-amp*.1+rnd(seed+i+80)*amp*.25;
+      pts.push([x-step*.5,vy],[x,pk]);const w=step*(.07+rnd(seed+i+120)*.04),hh=w*1.15;
+      snow+=`<path d="M${(x-w).toFixed(1)},${(pk+hh).toFixed(1)} L${x.toFixed(1)},${pk.toFixed(1)} L${(x+w).toFixed(1)},${(pk+hh).toFixed(1)} L${(x+w*.35).toFixed(1)},${(pk+hh*.75).toFixed(1)} L${x.toFixed(1)},${(pk+hh*1.05).toFixed(1)} L${(x-w*.4).toFixed(1)},${(pk+hh*.7).toFixed(1)}Z" fill="#C9D3E3" opacity=".55"/>`}
+    pts.push([W,H]);return `<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${col}"/>${snow}`};
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050912"/><stop offset=".6" stop-color="#0D1628"/><stop offset="1" stop-color="#111B30"/></linearGradient>
+<radialGradient id="moonH"><stop offset="0" stop-color="#EDE3C8" stop-opacity=".26"/><stop offset=".45" stop-color="#EDE3C8" stop-opacity=".08"/><stop offset="1" stop-color="#EDE3C8" stop-opacity="0"/></radialGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#skyG)"/>${st}<circle cx="${mx}" cy="${my}" r="150" fill="url(#moonH)"/><circle cx="${mx}" cy="${my}" r="36" fill="#EDE3C8"/><circle cx="${mx-10}" cy="${my-8}" r="7" fill="#D9CDAE" opacity=".7"/><circle cx="${mx+11}" cy="${my+9}" r="5" fill="#D9CDAE" opacity=".6"/><circle cx="${mx+6}" cy="${my-14}" r="3" fill="#D9CDAE" opacity=".6"/>
+${chain(11,H*.72,H*.2,7,'#141D30')}${chain(57,H*.86,H*.15,9,'#0F1726')}</svg>`;
+}
+function pcTeamR(){
+  const el=$('pcTeam'),r=S.run;if(!r||!r.team.length||!isPC()){el.innerHTML='';return}
+  el.innerHTML=r.team.map(c=>{const K=ko(c),f=K?FMAX:fat(c),D=sulky(c)&&!K;
+    return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?', épuisé':f?', fatigue '+f+' sur 5':''}${D?', délaissé':''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${f}/5</span>`:''}</button>${D?'<span class="pcdl">Délaissé</span>':''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
+  el.querySelectorAll('.pcm').forEach(b=>b.onclick=()=>{if(!$('ov').hidden&&!pcClosable())return;pcCloseAll();SFX.team();openFiche(b.dataset.c)});
+}
+/* survol d'une game du sentier : bulle */
+$('mtnIn').addEventListener('pointerover',e=>{
+  const b=e.target.closest&&e.target.closest('.nd[data-g]'),T=$('pcTip');if(!b||e.pointerType==='touch'||!isPC()||!S.run)return;
+  const g=+b.dataset.g,l=S.run.log.find(x=>x.h===g&&(x.r==='V'||x.r==='D'));if(!l)return;
+  const q=l.r==='D'?['Défaite','var(--red2)']:l.top?['1re place','var(--gold2)']:['Victoire','var(--gold)'];
+  T.innerHTML=`<span class="med">${img(l.c,skr(S.run,l.c,l))}</span><span><b>Game ${g} · ${esc(nm(l.c))}</b><span style="color:${q[1]};font-weight:600">${q[0]}</span><small>clic pour la fiche</small></span>`;
+  T.hidden=false;const R=b.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight;let x=R.right+12;if(x+w>innerWidth-8)x=R.left-12-w;
+  T.style.left=Math.max(8,x)+'px';T.style.top=Math.min(innerHeight-h-8,Math.max(8,R.top+R.height/2-h/2))+'px';
+});
+$('mtnIn').addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('.nd[data-g]'))$('pcTip').hidden=true});
+$('mtn').addEventListener('scroll',()=>{$('pcTip').hidden=true},{passive:true});
+/* 3 touches : Échap = Options, Tab = Équipe (bascule), Espace = retour à la montagne */
+const pcSouv=()=>!$('souvW').hidden,pcOv=()=>!$('ov').hidden,pcCls=()=>$('ovBody').classList[0]||'';
+const pcClosable=()=>{if(!pcOv())return pcSouv();const c=pcCls();return ['tscr','fscr','bscr','sscr'].includes(c)||($('ov').dataset.dismiss==='1'&&c!=='sel')};
+const pcIsOpts=()=>pcOv()&&pcCls()==='sheet'&&!!$('ovBody').querySelector('.vol');
+function pcCloseAll(){if(pcSouv()){stopReplay(true);$('souvW').hidden=true}if(pcOv())close()}
+const pcFree=()=>(!pcOv()&&!pcSouv())||pcClosable();
+function pcKey(k){
+  if(k==='Tab'){if(pcOv()&&pcCls()==='tscr'){close();return}if(S.run&&pcFree()){pcCloseAll();openTeam()}return}
+  if(k==='Escape'){if(pcIsOpts()){close();return}if(S.run&&pcFree()){pcCloseAll();openOpts()}return}
+  if(k===' '){if(pcOv()||pcSouv()){if(pcClosable()){pcCloseAll();SFX.tap()}return}
+    const c=$('cur'),m=$('mtn');if(c){m.style.scrollBehavior='smooth';m.scrollTop=Math.max(0,c.offsetTop-m.clientHeight*.55)}}
+}
+const pcField=e=>{const t=e.target;return !!t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)};
+addEventListener('keydown',e=>{
+  if(e.key==='F11'){e.preventDefault();if(!e.repeat)pcFS();return}
+  if(!isPC()||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(pcField(e)){if(e.key==='Tab')e.preventDefault();return}
+  const k=e.key===' '||e.code==='Space'?' ':e.key;if(k!=='Tab'&&k!=='Escape'&&k!==' ')return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)pcKey(k);
+},true);
+addEventListener('keyup',e=>{if(isPC()&&!pcField(e)&&(e.key===' '||e.code==='Space')){e.preventDefault();e.stopPropagation()}},true);
+/* plein écran (P2) : F11 bascule, choix gardé et rétabli au premier clic */
+const pcFsOn=()=>!!document.fullscreenElement;let pcFsAsk=false,pcFsTried=false;
+function pcFsGo(){const d=document.documentElement;if(!d.requestFullscreen)return;pcFsAsk=true;d.requestFullscreen().then(()=>{try{navigator.keyboard&&navigator.keyboard.lock&&navigator.keyboard.lock(['Escape']).catch(()=>{})}catch(e){}}).catch(()=>{}).finally(()=>{pcFsAsk=false})}
+function pcFS(){if(pcFsOn()){O.fs=false;saveO();document.exitFullscreen().catch(()=>{})}else{O.fs=true;saveO();pcFsGo()}}
+document.addEventListener('fullscreenchange',()=>{if(!pcFsOn()&&!pcFsAsk&&document.visibilityState==='visible'&&O.fs){O.fs=false;saveO()}});
+addEventListener('pointerdown',()=>{if(pcFsTried)return;pcFsTried=true;if(O.fs&&!pcFsOn()&&isPC())pcFsGo()},{capture:true});
+PCQ.addEventListener('change',()=>{SKYK='';pcSky();render()});
+addEventListener('resize',pcSky);pcSky();
 $('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');
 if(S.run&&!S.run.archived&&games(S.run)>0&&(!S.run.team.length||games(S.run)>=SUMMIT))archive(S.run.team.length?'sum':'fall');
 render();

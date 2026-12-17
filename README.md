@@ -4,6 +4,14 @@ Appli mobile de défi Nuzlocke pour le mode Arena de League of Legends : on grav
 
 Site installable (PWA) : ouvrir le lien GitHub Pages dans Chrome sur Android, menu ⋮ puis « Installer l'application ».
 
+### Sur PC (Windows)
+
+1. Ouvrir https://elbabsito.github.io/Nuzlol---Arena/ dans Chrome ou Edge.
+2. Cliquer sur l'icône « Installer » au bout de la barre d'adresse (un écran avec une flèche), puis sur « Installer ». Sinon : menu ⋮ (Chrome) ou … (Edge) › « Installer Nuzlocke Arena » / « Applications › Installer ce site en tant qu'application ».
+3. Le jeu s'ouvre dans sa propre fenêtre, avec une icône dans le menu Démarrer et la barre des tâches. Il se met à jour tout seul.
+
+Sur grand écran : la montagne au centre, la cordée en bas à gauche. Touches : Échap = Options, Tab = Équipe, Espace = revenir à la montagne, F11 = plein écran (gardé pour la prochaine fois). La sauvegarde du PC est séparée de celle du téléphone.
+
 ## Inspiration
 
 Projet de fan non officiel, fortement inspiré du concept du streamer Splinter. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.

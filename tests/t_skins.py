@@ -58,7 +58,7 @@ with sync_playwright() as p:
         # retour au classique
         pg.locator('.st[data-n="0"]').click();pg.click('#sOk');pg.wait_for_timeout(400)
         check(pg.inner_text('#fSkin')=='Classique' and 'Ahri' not in (run(pg).get('skin') or {}),'retour au Classique')
-        check('skins/' not in pg.get_attribute('.fpic','style'),'illustration locale pour Classique')
+        check('skins/' not in pg.evaluate("getComputedStyle(document.querySelector('.fpic')).backgroundImage"),'illustration locale pour Classique')  # l'image affichée (le style porte aussi --vt, l'illustration verticale du PC)
         # Fiddlesticks : bonne casse d'URL
         pg.click('#fBack');pg.wait_for_timeout(300);pg.locator('.cw[data-c=Fiddlesticks]').click();pg.wait_for_timeout(300)
         pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.wait_for_timeout(800)
