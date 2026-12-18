@@ -139,6 +139,8 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
   </ul>
   <button class="big" id="start">Lancer une partie</button>
   <button class="ghost panb" id="panHome" hidden></button>
+  <button class="svl" id="impHome">Importer une sauvegarde</button>
+  <button class="svl" id="undoHome" hidden>Revenir à avant l'import</button>
 </section>
 
 <style>
@@ -339,6 +341,13 @@ button.frow:active{background:#26304A}
 .sw{width:52px;min-height:32px;height:32px;border-radius:16px;border:0;background:#2A3245;position:relative;padding:0}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#8A8474;transition:left .2s}
 .sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{left:24px;background:#1A1406}
+.svsec{padding:12px 0;border-bottom:1px solid #222A3A}.svsec>span{display:block;margin-bottom:8px}
+.svl{background:none;border:0;min-height:40px;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
+.svbox{max-width:400px;text-align:left;align-items:stretch}.svbox h2,.svbox .lbl{text-align:center;align-self:center}.svbox p{margin:0;font-size:14.5px}
+.svcol{display:flex;flex-direction:column;gap:8px}.svor{text-align:center;color:var(--mute);font-size:13px!important}
+.svta{width:100%;min-height:84px;font:13px/1.35 ui-monospace,Menlo,monospace;background:#0E1420;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical;word-break:break-all}
+.svmsg{color:#9FD3A8}.svmsg.err{color:#FF8A7A}.svsum{background:#0E1420;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5}.svsum b{color:var(--gold2)}
+.svtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:20;background:#141B2A;border:1px solid var(--gold);color:var(--gold2);font:700 14px Cinzel,serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:svt .3s ease-out}@keyframes svt{from{opacity:0;margin-top:-12px}}
 .legal{font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
 .insp{margin-top:16px;padding:12px 14px;border:1px solid #C8A85A55;border-radius:12px;background:#C8A85A10}.insp h4{font-family:Cinzel,serif;font-weight:700;color:#E6CB86;font-size:14px;margin:0 0 4px}.insp p{font-size:12.5px;color:#C9C2B2;line-height:1.45;margin:0}.insp b{color:#E6CB86}
 .opt.ovl{border:0;padding-bottom:0}.vol{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid #222A3A}.vol output{width:52px;text-align:right;font-size:13px;color:var(--mute)}.ico{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card2);padding:0;color:var(--gold2);display:grid;place-items:center}.ico[aria-pressed=false]{color:#6b6658}.vol input{flex:1;accent-color:var(--gold);height:32px;margin:0}
@@ -1239,6 +1248,7 @@ function openOpts(){
   sheet('Options',`${row('sfx','vs','Effets sonores')}${row('amb','va','Ambiance')}
   <div class="opt"><span>Skins hors connexion</span><b id="pkl" class="pkl">${pkTxt()}</b></div>
   <div class="opt"><span>Vibrations</span><button class="sw" role="switch" data-k="vib" aria-checked="${O.vib}" aria-label="Vibrations"></button></div>
+  <div class="svsec"><span>Sauvegarde</span><div class="row2"><button class="ghost" id="svEx">Exporter</button><button class="ghost" id="svIm">Importer</button></div>${svBk()?`<button class="ghost" id="svUndo" style="width:100%;margin-top:8px">Revenir à avant l'import (${esc(svBk().at)})</button>`:''}</div>
   <div style="margin-top:16px"><button class="ghost" id="quit" style="width:100%">Abandonner le run</button></div>
   <div class="insp"><h4>Inspiration</h4><p>Projet de fan non officiel, fortement inspiré du concept du streamer <b>Splinter</b>. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.</p></div>
   <p class="legal">Nuzlocke Arena n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou déposées de Riot Games, Inc.</p>
@@ -1247,11 +1257,79 @@ function openOpts(){
     el.querySelector('.sw').onclick=e=>{const b=e.currentTarget;O.vib=!O.vib;b.setAttribute('aria-checked',O.vib);saveO();SFX.tap();buzz(30)};
     el.querySelectorAll('.ico').forEach(b=>b.onclick=()=>{const k=b.dataset.m;O[k]=!O[k];if(O[k]&&!O[k==='sfx'?'vs':'va'])O[k==='sfx'?'vs':'va']=50;el.querySelector(`input[data-k=${k}]`).value=O[k==='sfx'?'vs':'va'];saveO();sndVol();ambSync();out(k);SFX.tap()});
     el.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{const k=r.dataset.k;O[r.dataset.v]=+r.value;O[k]=+r.value>0;sndVol();ambSync();out(k)};r.onchange=()=>{saveO();SFX.tap()}});
+    el.querySelector('#svEx').onclick=openExport;el.querySelector('#svIm').onclick=openImport;const u=el.querySelector('#svUndo');if(u)u.onclick=svUndo;
     const q=el.querySelector('#quit');q.hidden=!S.run;q.onclick=()=>{const keep=games(S.run)>0,end=()=>{S.run=null;save();render()};modal('Abandonner',null,'Abandonner le run ?',keep?'Tu peux le garder au Panthéon pour revoir ton ascension plus tard.':'Aucune game jouée : ce run ne sera pas gardé au Panthéon.',keep?[{t:'Annuler',cls:'ghost'},{t:'Sans garder',cls:'ghost',f:end},{t:'Abandonner et garder',cls:'lose',full:1,f:()=>{archive('ab');end()}}]:[{t:'Annuler',cls:'ghost'},{t:'Abandonner',cls:'lose',f:end}])}});
   SFX.tap();
 }
 document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>({team:openTeam,journal:()=>openJournal(),opts:openOpts})[b.dataset.p]());
 
+/* ===== SAUVEGARDE : exporter / importer (validé le 18/12) — fichier .json + code à copier-coller ; run remplacée, Panthéon fusionné sans doublons ; copie de secours avant import ===== */
+const BKEY='nuzlocke-arena-backup';
+const svB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const svUnB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+const svData=()=>({app:'nuzlocke-arena',v:1,at:now(),save:S,pantheon:PN});
+async function svEncode(o){const t=JSON.stringify(o);try{const b=await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'NZ1.'+svB64(new Uint8Array(b))}catch(e){return 'NZ0.'+svB64(new TextEncoder().encode(t))}}
+async function svDecode(txt){const t=String(txt||'').trim();if(t.startsWith('{'))return JSON.parse(t);
+  const m=/^NZ([01])\.([A-Za-z0-9_-]+)$/.exec(t.replace(/\s+/g,''));if(!m)throw new Error('code');const u=svUnB64(m[2]);
+  if(m[1]==='0')return JSON.parse(new TextDecoder().decode(u));
+  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+const svOk=o=>!!o&&o.app==='nuzlocke-arena'&&!!o.save&&typeof o.save==='object'&&(o.save.run==null||(typeof o.save.run==='object'&&Array.isArray(o.save.run.team)&&Array.isArray(o.save.run.log)))&&!!o.pantheon&&Array.isArray(o.pantheon.runs)&&o.pantheon.runs.every(x=>x&&x.r&&Array.isArray(x.r.log));
+const svKey=x=>[x.r.start,x.st,x.r.log.length,x.end].join('|');
+function svMerge(o){/* Panthéon fusionné sans doublons, numéros conservés sauf s'ils sont déjà pris */
+  const runs=PN.runs.slice(),keys=new Set(runs.map(svKey)),used=new Set(runs.map(x=>x.n));let next=PN.next|0||1,add=0;
+  const fresh=()=>{while(used.has(next))next++;used.add(next);return next++};
+  o.pantheon.runs.forEach(x0=>{if(keys.has(svKey(x0)))return;const x=JSON.parse(JSON.stringify(x0));if(!(x.n>0)||used.has(x.n))x.n=fresh();else used.add(x.n);x.r.n=x.n;keys.add(svKey(x));runs.push(x);add++});
+  runs.sort((a,b)=>b.n-a.n);
+  const sv=JSON.parse(JSON.stringify(o.save)),r=sv.run;
+  if(r){const same=runs.find(x=>x.n===r.n);if(!(r.n>0)||(same&&same.r.start!==r.start)||(!same&&used.has(r.n)))r.n=fresh();else used.add(r.n)}
+  next=Math.max(next,1,...runs.map(x=>x.n+1),r&&r.n?r.n+1:1);
+  return {save:sv,pn:{next,runs},add}}
+const svBox=(k,title,html,bind)=>{const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';const B=$('ovBody');B.className='box svbox';
+  B.innerHTML=`<span class="lbl">${esc(k)}</span><h2>${esc(title)}</h2>${html}`;bind&&bind(B);ov.hidden=false;const f=B.querySelector('button');f&&f.focus()};
+const svShare=()=>matchMedia('(pointer:coarse)').matches&&!!navigator.canShare;
+const svStamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+function svFile(){const name='Nuzlocke-sauvegarde-'+svStamp()+'.json',blob=new Blob([JSON.stringify(svData())],{type:'application/json'});
+  const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+  let f=null;try{f=new File([blob],name,{type:'application/json'})}catch(e){}
+  if(f&&svShare()&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Sauvegarde Nuzlocke'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});
+  dl()}
+function openExport(){SFX.tap();
+  svBox('Sauvegarde','Exporter',`<p>Ta run en cours et ton Panthéon, pour les retrouver sur un autre appareil.</p>
+  <div class="svcol"><button class="big" id="svFile">${svShare()?'Partager le fichier':'Enregistrer le fichier'}</button><button class="ghost" id="svCode">Copier le code</button></div>
+  <textarea id="svOut" class="svta" readonly hidden aria-label="Code de sauvegarde"></textarea><p id="svMsg" class="svmsg" hidden></p>
+  <div class="svcol"><button class="ghost" id="svX">Fermer</button></div>`,B=>{
+  B.querySelector('#svX').onclick=close;
+  B.querySelector('#svFile').onclick=()=>{SFX.tap();svFile()};
+  B.querySelector('#svCode').onclick=async()=>{const c=await svEncode(svData()),ta=B.querySelector('#svOut'),m=B.querySelector('#svMsg');ta.value=c;ta.hidden=false;m.hidden=false;
+    let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(_){}}
+    m.textContent=ok?'Code copié ✓ Colle-le dans « Importer » sur l’autre appareil (envoie-le-toi par message ou mail).':'Copie impossible : sélectionne le code ci-dessus et copie-le.';SFX.tap()}})}
+function svApply(o){const m=svMerge(o);
+  try{localStorage.setItem(BKEY,JSON.stringify({at:now(),s:localStorage.getItem(KEY),p:localStorage.getItem(PKEY)}));localStorage.setItem(KEY,JSON.stringify(m.save));localStorage.setItem(PKEY,JSON.stringify(m.pn));sessionStorage.setItem('nz-svmsg','Sauvegarde importée ✓')}catch(e){}
+  location.reload()}
+function svConfirm(o){const r=o.save.run,m=svMerge(o),cur=S.run&&!S.run.archived&&games(S.run)>0;
+  const runT=r?`Run : game ${games(r)+(r.archived?0:1)}, ${r.team.length} champion${r.team.length>1?'s':''} debout`:'Pas de run en cours';
+  svBox('Sauvegarde','Importer cette sauvegarde ?',`<p class="svsum"><b>Sauvegarde du ${esc(o.at||'?')}</b><br>${esc(runT)}<br>Panthéon : ${m.add?'+'+m.add+' run'+(m.add>1?'s':''):'rien de nouveau'}</p>
+  <p>${cur?'Ta run actuelle sera remplacée. ':''}Ton Panthéon est complété, rien n’y est perdu. Une copie de secours est gardée.</p>
+  <div class="row2"><button class="ghost" id="svNo">Annuler</button><button class="big" id="svYes">Importer</button></div>`,B=>{
+  B.querySelector('#svNo').onclick=close;B.querySelector('#svYes').onclick=()=>{SFX.cap();svApply(o)}})}
+function openImport(){SFX.tap();
+  svBox('Sauvegarde','Importer',`<div class="svcol"><button class="big" id="svPick">Choisir un fichier</button><input type="file" id="svIn" accept=".json,application/json" hidden></div>
+  <p class="svor">ou colle un code</p><textarea id="svTa" class="svta" placeholder="NZ1.…" aria-label="Code de sauvegarde"></textarea>
+  <p id="svErr" class="svmsg err" hidden></p>
+  <div class="row2"><button class="ghost" id="svX">Annuler</button><button class="ghost" id="svGo">Importer le code</button></div>`,B=>{
+  const err=t=>{const e=B.querySelector('#svErr');e.textContent=t;e.hidden=false;SFX.tap()};
+  const take=async txt=>{let o=null;try{o=await svDecode(txt)}catch(e){}if(!svOk(o))return err('Ce n’est pas une sauvegarde Nuzlocke (fichier ou code incomplet ?). Rien n’a été changé.');svConfirm(o)};
+  B.querySelector('#svX').onclick=close;
+  B.querySelector('#svPick').onclick=()=>B.querySelector('#svIn').click();
+  B.querySelector('#svIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>20e6)return err('Fichier trop gros pour être une sauvegarde.');f.text().then(take,()=>err('Lecture du fichier impossible.'))};
+  B.querySelector('#svGo').onclick=()=>{const t=B.querySelector('#svTa').value;if(!t.trim())return err('Colle d’abord le code.');take(t)}})}
+const svBk=()=>{try{const b=JSON.parse(localStorage.getItem(BKEY)||'null');return b&&b.at?b:null}catch(e){return null}};
+function svUndo(){const b=svBk();if(!b)return;
+  modal('Sauvegarde',null,'Revenir à avant l’import ?','Ta sauvegarde retrouve son état du '+b.at+'. Ce que tu as joué depuis l’import sera perdu.',[{t:'Annuler',cls:'ghost'},{t:'Revenir',cls:'lose',f:()=>{
+    try{b.s==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,b.s);b.p==null?localStorage.removeItem(PKEY):localStorage.setItem(PKEY,b.p);localStorage.removeItem(BKEY);sessionStorage.setItem('nz-svmsg','Sauvegarde d’avant l’import rétablie ✓')}catch(e){}
+    location.reload()}}],true)}
+const svToast=()=>{let t=null;try{t=sessionStorage.getItem('nz-svmsg');sessionStorage.removeItem('nz-svmsg')}catch(e){}if(!t)return;const d=document.createElement('div');d.className='svtoast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
+const svHome=()=>{const u=$('undoHome');u.hidden=!svBk();$('impHome').onclick=openImport;u.onclick=svUndo};
 /* paysage de la montagne (variante B : étages, sentier en terre ; calculé une fois par largeur d'écran) */
 const SCN={};
 const SNOW_G=40;
@@ -1439,7 +1517,7 @@ document.addEventListener('fullscreenchange',()=>{if(!pcFsOn()&&!pcFsAsk&&docume
 addEventListener('pointerdown',()=>{if(pcFsTried)return;pcFsTried=true;if(O.fs&&!pcFsOn()&&isPC())pcFsGo()},{capture:true});
 PCQ.addEventListener('change',()=>{SKYK='';pcSky();render()});
 addEventListener('resize',pcSky);pcSky();
-$('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');
+$('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');svHome();svToast();
 if(S.run&&!S.run.archived&&games(S.run)>0&&(!S.run.team.length||games(S.run)>=SUMMIT))archive(S.run.team.length?'sum':'fall');
 render();
 if(S.run&&S.run.rez){delete S.run.rez;save()}

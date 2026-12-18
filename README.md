@@ -10,7 +10,7 @@ Site installable (PWA) : ouvrir le lien GitHub Pages dans Chrome sur Android, me
 2. Cliquer sur l'icône « Installer » au bout de la barre d'adresse (un écran avec une flèche), puis sur « Installer ». Sinon : menu ⋮ (Chrome) ou … (Edge) › « Installer Nuzlocke Arena » / « Applications › Installer ce site en tant qu'application ».
 3. Le jeu s'ouvre dans sa propre fenêtre, avec une icône dans le menu Démarrer et la barre des tâches. Il se met à jour tout seul.
 
-Sur grand écran : la montagne au centre, la cordée en bas à gauche. Touches : Échap = Options, Tab = Équipe, Espace = revenir à la montagne, F11 = plein écran (gardé pour la prochaine fois). La sauvegarde du PC est séparée de celle du téléphone.
+Sur grand écran : la montagne au centre, la cordée en bas à gauche. Touches : Échap = Options, Tab = Équipe, Espace = revenir à la montagne, F11 = plein écran (gardé pour la prochaine fois). La sauvegarde du PC est séparée de celle du téléphone. Pour passer de l'un à l'autre : Options › Sauvegarde › Exporter (fichier ou code à copier), puis Importer sur l'autre appareil (ou « Importer une sauvegarde » sur l'accueil).
 
 ## Inspiration
 
