@@ -1,5 +1,6 @@
-# Montagne B : paysage (étages, neige dès la game 40), sentier en terre, cairns, lanternes, marches, lune
-import os, time
+# Montagne illustrée (image Gemini avec sentier peint) : games posées sur le sentier, camps = tentes de l'image,
+# V2 (game en cours + 2 suivantes, le reste dans la brume), mer de nuages, lanternes, drapeau, PC et téléphone.
+import os, json
 from playwright.sync_api import sync_playwright
 import srv
 ok = fail = 0
@@ -18,135 +19,104 @@ def mk(g, caps=True):
     return {'start': 'x', 'team': list(T5), 'dead': [], 'active': 'Ahri', 'wins': g, 'losses': 0, 'caps': g // 3,
             'camps': [x for x in (10, 20, 30, 40) if x <= g], 'reserve': [], 'log': log, 'rerolls': 0, 'top1': 0, 'build': {}}
 def put(pg, r):
-    pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(600)
+    pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(700)
     pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.hidden=true)")
-# distance (px écran) entre un point et le tracé du sentier
-DIST = """([x,y])=>{const p=document.querySelector('svg.scn path.trail');const m=p.getScreenCTM();let best=1e9;const n=p.getTotalLength();
- for(let l=0;l<n;l+=2){const q=p.getPointAtLength(l);const sx=m.a*q.x+m.c*q.y+m.e,sy=m.b*q.x+m.d*q.y+m.f;const d=Math.hypot(sx-x,sy-y);if(d<best)best=d}return best}"""
-INFO = """()=>{const box=document.getElementById('mtnIn'),s=box.querySelector('svg.scn'),vb=s.viewBox.baseVal;
- const ctr=e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]};
- const trees=[...s.querySelectorAll('g[transform]:not(.cairn)')].map(g=>{const r=g.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height]});
- const rocks=[...s.querySelectorAll('polygon[fill="#3A4E76"]')].map(ctr);
- const tents=[...box.querySelectorAll('.ctent svg')].map(ctr);
- return {w:box.clientWidth,vbw:vb.width,vbh:vb.height,h:box.clientHeight,trees,rocks,tents,
-  cairns:[...s.querySelectorAll('g.cairn')].map(ctr),flags:[...box.querySelectorAll('.cpx')].map(ctr),cpx:[...box.querySelectorAll('.cpx')].map(e=>{const n=box.querySelector('.nd[data-g="'+e.dataset.g+'"]');if(!n)return null;const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();return [a.left+a.width/2-(b.left+b.width/2),a.top+a.height/2-(b.top+b.height/2),!!e.querySelector('img')]}),cpf:[...box.querySelectorAll('.cpf')].length,evs:[...box.querySelectorAll('.slot.ev')].length+(box.querySelector('.next')&&(+box.querySelector('.next').textContent.replace(/[^0-9]/g,''))%3===0?1:0),flagTxt:box.textContent.includes('Capture'),
-  lamps:s.querySelectorAll('circle.lamp').length,steps:s.querySelectorAll('path.step').length,moon:!!s.querySelector('circle[fill="#EDE3C8"]'),
-  svgs:box.querySelectorAll(':scope>svg.scn').length,cur:document.getElementById('cur')?ctr(document.getElementById('cur')):null,
-  nds:[...box.querySelectorAll('.nd')].map(ctr)}}"""
+INFO = """()=>{const box=document.getElementById('mtnIn'),m=document.getElementById('mtn'),bb=box.getBoundingClientRect(),mb=m.getBoundingClientRect();
+ const ctr=e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2-bb.x,r.y+r.height/2-bb.y]};
+ const im=box.querySelector('img.mimg'),ir=im?im.getBoundingClientRect():null,fog=box.querySelector('.fogL');
+ const tr=box.querySelector('svg.scn path.trail'),pts=[];
+ if(tr&&tr.getAttribute('d')){const M=tr.getScreenCTM(),n=tr.getTotalLength();for(let l=0;l<=n;l+=2){const q=tr.getPointAtLength(l);pts.push([M.a*q.x+M.c*q.y+M.e-bb.x,M.b*q.x+M.d*q.y+M.f-bb.y])}}
+ return {W:box.clientWidth,H:box.clientHeight,boxW:m.clientWidth,img:!!im,imgOk:im?im.complete&&im.naturalWidth>0:false,
+  il:ir?ir.x-mb.x:0,ix:ir?ir.x-bb.x:0,iy:ir?ir.y-bb.y:0,ir:ir?ir.right-mb.x:0,ih:ir?ir.height:0,
+  nds:[...box.querySelectorAll('.nd')].map(e=>[+e.dataset.g,...ctr(e)]),
+  slots:[...box.querySelectorAll('.slot')].map(ctr),slotG:[...box.querySelectorAll('.evm[data-g]')].map(e=>+e.dataset.g),
+  cur:document.getElementById('cur')?ctr(document.getElementById('cur')):null,
+  cpf:box.querySelectorAll('.cpf').length,cairns:box.querySelectorAll('svg.scn g.cairn').length,ncpx:box.querySelectorAll('.cpx').length,
+  fog:fog?fog.getBoundingClientRect().height:null,fogC:box.querySelectorAll('.fogC').length,lamps:[...box.querySelectorAll('.fogLamp')].map(ctr),
+  clab:[...box.querySelectorAll('.clab')].map(e=>[+e.dataset.camp,...ctr(e)]),
+  flag:box.querySelector('.pkf')?ctr(box.querySelector('.pkf')):null,
+  trail:pts,scrollTop:m.scrollTop,mh:m.clientHeight}}"""
+EXP = """(g)=>{const box=document.getElementById('mtnIn'),m=document.getElementById('mtn'),W=box.clientWidth,PC=matchMedia('(min-width:1024px)').matches,BW=m.clientWidth;
+ const S=PC?Math.max(2,BW/MIMG.w):Math.max(1.75,W/222),CX=PC?MIMG.w/2:MIMG.cx,sx=x=>W/2+(x-CX)*S;
+ return {S,pts:MIMG.G.map(p=>[sx(p[0]),Math.round(p[1]*S)]),tents:MIMG.tents.map(t=>[sx(t[0]),t[1]*S]),lamps:MIMG.lamps.map(t=>[sx(t[0]),t[1]*S]),sum:[sx(MIMG.sum[0]),MIMG.sum[1]*S],x0:sx(0),H:Math.round(MIMG.h*S)}}"""
+def d2(a, b): return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5
+SIZES = [((320, 640), True), ((360, 640), True), ((390, 844), True), ((412, 915), True), ((1280, 720), False), ((1440, 900), False), ((1920, 1080), False)]
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for W, H in ((390, 844), (360, 640)):
-        ctx = b.new_context(service_workers='block', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True); srv.routes(ctx)
+    # le relevé du sentier : 51 points, montants, espacements raisonnables
+    ctx = b.new_context(service_workers='block', viewport={'width': 390, 'height': 844}); srv.routes(ctx); pg = ctx.new_page(); pg.goto(URL); pg.wait_for_timeout(400)
+    G = pg.evaluate("MIMG.G")
+    chk(len(G) == 51, f'51 positions de game ({len(G)})')
+    gaps = [d2(G[i], G[i + 1]) for i in range(50)]
+    chk(min(gaps) > 16 and max(gaps) < 90, f'espacement entre games sur l\'image {min(gaps):.0f}–{max(gaps):.0f} px')
+    chk(all(0 < x < 756 and 0 < y < 1344 for x, y in G), 'toutes les games dans l\'image')
+    chk(G[0][1] > G[25][1] > G[50][1], 'on monte du bas vers le sommet')
+    T = pg.evaluate("MIMG.tents"); L = pg.evaluate("MIMG.lamps")
+    for k in range(4): chk(d2(G[(k + 1) * 10], L[k]) < 36, f'camp {k+1} : game {(k+1)*10} à côté de la lanterne ({d2(G[(k+1)*10], L[k]):.0f} px)')
+    chk(d2(G[50], pg.evaluate("MIMG.sum")) < 4, 'game 50 sur la pointe')
+    ctx.close()
+    for (W, H), mob in SIZES:
+        tag = f'{W}x{H}'
+        ctx = b.new_context(service_workers='block', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=mob); srv.routes(ctx)
         ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
-        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(4000)
+        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(5000)
         pg.goto(URL); pg.wait_for_timeout(500)
-        # ---------- accueil (pas de run) ----------
-        i = pg.evaluate(INFO)
-        chk(i['svgs'] == 1, f'{W} accueil : un seul paysage')
-        chk(abs(i['vbw'] - i['w']) < 1 and abs(i['vbh'] - i['h']) < 1, f'{W} accueil : paysage à la taille de l\'écran {i["vbw"]}x{i["vbh"]} / {i["w"]}x{i["h"]}')
-        chk(len(i['cairns']) == 0, f'{W} accueil : pas de cairn')
-        chk(i['lamps'] == 4 and i['moon'] and i['steps'] >= 3, f'{W} accueil : 4 lanternes, lune, marches ({i["lamps"]}, {i["moon"]}, {i["steps"]})')
-        chk(len(i['trees']) > 60, f'{W} forêt présente ({len(i["trees"])} sapins)')
-        for g in (1, 9, 18, 24, 33, 39, 40, 41, 47, 49):
-            r = mk(g); put(pg, r); i = pg.evaluate(INFO)
+        for g in (0, 1, 2, 9, 10, 18, 24, 33, 39, 40, 46, 47, 48, 49):
+            r = mk(g); put(pg, r); pg.wait_for_function("()=>{const i=document.querySelector('img.mimg');return i&&i.complete}"); i = pg.evaluate(INFO); e = pg.evaluate(EXP, g)
             ncap = sum(1 for l in r['log'] if l['r'] == 'C')
-            chk(i['svgs'] == 1, f'{W} g{g} : un seul paysage')
-            chk(len(i['cairns']) == ncap, f'{W} g{g} : {len(i["cairns"])} cairns pour {ncap} captures')
-            # capture : pastille du champion en haut à droite de son médaillon ; prochaines captures en pointillés
-            chk(len(i['cpx']) == ncap and all(abs(dx - 17) < 2.5 and abs(dy + 14) < 2.5 and im for dx, dy, im in [c for c in i['cpx'] if c]), f'{W} g{g} : pastilles de capture {i["cpx"][:3]}')
-            chk(i['cpf'] == i['evs'] and i['cpf'] == len([k for k in range(g + 1, 50) if k % 3 == 0]), f'{W} g{g} : {i["cpf"]} ronds en pointillés pour {i["evs"]} games de capture à venir')
-            chk(not i['flagTxt'], f'{W} g{g} : plus d\'étiquette « Capture » sur le chemin')
-            # chaque cairn à côté de sa pastille
-            for c in i['cairns']:
-                d = min((abs(c[1] - f[1]) for f in i['flags']), default=999)
-                chk(d < 70, f'{W} g{g} : cairn près d\'un drapeau ({d:.0f})')
-            # rond « Game N » et médaillons sur le sentier
-            if i['cur']: chk(pg.evaluate(DIST, i['cur']) < 3, f'{W} g{g} : Game {g+1} sur le sentier')
-            ds = [pg.evaluate(DIST, n) for n in i['nds'][-6:]]
-            chk(all(d < 3 for d in ds), f'{W} g{g} : médaillons sur le sentier {[round(d,1) for d in ds]}')
-            # rien de décor sur les tentes
-            for t in i['tents']:
-                chk(all(((x - t[0]) ** 2 + (y - t[1]) ** 2) ** .5 > 26 for x, y in i['trees'] + i['rocks']), f'{W} g{g} : tente dégagée {t}')
-            # le rond courant reste cliquable (rien par-dessus)
-            if i['cur']:
-                top = pg.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.id||String(e.getAttribute('class'))):null}", i['cur'])
-                chk(top in ('cur',) or 'next' in str(top), f'{W} g{g} : rond Game cliquable ({top})')
-        # trace dorée : parcourue jusqu'au rond courant
-        put(pg, mk(18))
-        dn = pg.evaluate("()=>{const ps=[...document.querySelectorAll('svg.scn path[stroke=\"#E6CB86\"]')];return ps.length?ps[0].getBBox().y:null}")
-        cy = pg.evaluate("()=>{const H=(50+1)*66+260,base=H-70;return base-18*66}")
-        chk(dn is not None and abs(dn - cy) < 4, f'{W} trace dorée jusqu\'au dernier médaillon, game 18 ({dn} / {cy})')
-        td = pg.evaluate("()=>{const p=document.querySelector('svg.scn path[stroke-dasharray=\"3 7\"]');return p.getBBox().y+p.getBBox().height}")
-        chk(abs(td - cy) < 4, f'{W} pointillés à partir de la game 18 ({td:.0f} / {cy})')
-        # neige : sentier enneigé à partir de la game 40 seulement
-        sn = pg.evaluate("()=>{const p=document.querySelector('svg.scn path[stroke=\"#B9C4D6\"]');return p.getBBox().y+p.getBBox().height}")
-        py40 = pg.evaluate("()=>{const H=(50+1)*66+260,base=H-70;return base-40*66}")
-        chk(sn <= py40 + 2, f'{W} sentier enneigé au-dessus de la game 40 ({sn:.0f} / {py40})')
-        # même dessin d'un rendu à l'autre (cache) et rendu rapide
-        a1 = pg.evaluate("()=>document.querySelector('svg.scn').innerHTML.length")
-        t = pg.evaluate("()=>{const t=performance.now();for(let k=0;k<20;k++)render(false);return (performance.now()-t)/20}")
-        a2 = pg.evaluate("()=>document.querySelector('svg.scn').innerHTML.length")
-        chk(a1 == a2, f'{W} dessin identique d\'un rendu à l\'autre')
-        chk(t < 60, f'{W} rendu rapide ({t:.1f} ms)')
-        # changement de taille d'écran : le paysage suit
-        pg.set_viewport_size({'width': W - 40, 'height': H}); pg.wait_for_timeout(400)
-        i = pg.evaluate(INFO)
-        chk(abs(i['vbw'] - i['w']) < 1 and i['w'] == W - 40, f'{W} après redimensionnement : {i["vbw"]} / {i["w"]}')
-        chk(pg.evaluate(DIST, i['cur']) < 3, f'{W} redimensionné : Game sur le sentier')
-        pg.set_viewport_size({'width': W, 'height': H}); pg.wait_for_timeout(300)
-        # run sans capture (ancienne sauvegarde minimale)
-        put(pg, mk(12, caps=False)); i = pg.evaluate(INFO)
-        chk(len(i['cairns']) == 0, f'{W} sans capture : aucun cairn')
-        # vraie partie cliquée : une capture ajoute un cairn
-        pg.evaluate("localStorage.removeItem('nuzlocke-arena-v2')"); pg.reload(); pg.wait_for_timeout(500)
-        pg.click('text=Lancer une partie'); pg.wait_for_timeout(500)
-        pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.locator('.selbar button').last.click(); pg.wait_for_timeout(500)
-        pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.locator('.selbar button').last.click(); pg.wait_for_timeout(500); pg.click('#duoGo'); pg.wait_for_timeout(600)
-        for k in range(3):
-            pg.click('#cur'); pg.wait_for_timeout(300); pg.click('#gW'); pg.wait_for_timeout(700)
-            for _ in range(6):
-                if pg.is_hidden('#ov'): break
-                if pg.locator('#cpOk').count(): pg.locator('.cw').nth(0).click(); pg.wait_for_timeout(200); pg.click('#cpOk')
-                elif pg.locator('button:has-text("Super")').count(): pg.click('button:has-text("Super")')
-                pg.wait_for_timeout(500)
-        i = pg.evaluate(INFO)
-        chk(len(i['cairns']) == 1, f'{W} partie cliquée : 1 cairn après la capture de la game 3 ({len(i["cairns"])})')
-        chk(pg.evaluate(DIST, i['cur']) < 3, f'{W} partie cliquée : Game 4 sur le sentier')
-        pg.screenshot(path=os.path.join(srv.SHOTS, f'montagne_{W}.png'))
-        chk(not errs, f'{W} erreurs JS : {errs}')
+            chk(i['img'] and i['imgOk'], f'{tag} g{g} : image chargée')
+            chk(i['il'] <= 0.5 and i['ir'] >= i['boxW'] - 0.5, f'{tag} g{g} : l\'image couvre toute la largeur ({i["il"]:.0f}→{i["ir"]:.0f} / {i["boxW"]})')
+            chk(abs(i['H'] - e['H']) <= 1 and abs(i['ih'] - e['H']) <= 1, f'{tag} g{g} : hauteur montagne = hauteur image ({i["H"]}, {i["ih"]:.0f}, {e["H"]})')
+            chk(abs(i['ix'] - e['x0']) < 1 and abs(i['iy']) < 1, f'{tag} g{g} : image calée sous le sentier ({i["ix"]:.1f},{i["iy"]:.1f} / {e["x0"]:.1f})')
+            chk(e['S'] >= (2 if not mob else 1.75), f'{tag} g{g} : zoom {e["S"]:.2f}')
+            # médaillons sur le sentier relevé + sur le trait doré
+            bad = [n for n in i['nds'] if d2(n[1:], e['pts'][n[0]]) > 2]
+            chk(len(i['nds']) == g and not bad, f'{tag} g{g} : {len(i["nds"])} médaillons à leur place ({bad[:2]})')
+            if i['trail']:
+                far = [n[0] for n in i['nds'] if min(d2(n[1:], q) for q in i['trail']) > 4]
+                chk(not far, f'{tag} g{g} : trait doré sous chaque médaillon ({far[:3]})')
+            # médaillons dans l'écran en largeur (téléphone : le sentier reste visible)
+            if mob:
+                xs = [n[1] for n in i['nds']] + [q[0] for q in e['pts']]
+                mg = 18 if W >= 360 else 12
+                chk(min(xs) >= mg and max(xs) <= W - mg, f'{tag} g{g} : sentier dans l\'écran ({min(xs):.0f}–{max(xs):.0f})')
+            # V2
+            vis = min(50, g + 3)
+            nslots = max(0, min(49, vis) - (g + 2) + 1)
+            chk(len(i['slots']) == nslots, f'{tag} g{g} : {len(i["slots"])} games à venir visibles (attendu {nslots})')
+            chk(all(x <= vis for x in i['slotG']), f'{tag} g{g} : aucun symbole au-delà de la game {vis} ({i["slotG"]})')
+            ecp = len([k for k in range(g + 1, min(49, vis) + 1) if k % 3 == 0])
+            chk(i['cpf'] == ecp, f'{tag} g{g} : {i["cpf"]} ronds de capture (attendu {ecp})')
+            chk(i['cur'] is not None and d2(i['cur'], e['pts'][g + 1]) < 2, f'{tag} g{g} : game en cours à sa place')
+            chk(i['cairns'] == ncap and i['ncpx'] == ncap, f'{tag} g{g} : {i["cairns"]} cairns / {i["ncpx"]} pastilles pour {ncap} captures')
+            # brume
+            if vis < 50:
+                fb = e['pts'][vis][1] - 30
+                chk(i['fog'] is not None and abs(i['fog'] - fb) <= 2, f'{tag} g{g} : brume jusqu\'à la game {vis} ({i["fog"]} / {fb})')
+                chk(i['cur'][1] > fb + 20, f'{tag} g{g} : game en cours hors de la brume')
+                chk(0 < i['fogC'] <= 30, f'{tag} g{g} : {i["fogC"]} nappes de nuages')
+                el = [l for l in e['lamps'] if l[1] < fb]
+                chk(len(i['lamps']) == len(el), f'{tag} g{g} : {len(i["lamps"])} lanternes dans la brume (attendu {len(el)})')
+            else:
+                chk(i['fog'] is None and i['fogC'] == 0, f'{tag} g{g} : plus de brume près du sommet')
+            # camps : 4 noms sous les tentes de l'image
+            chk(len(i['clab']) == 4 and all(abs(c[1] - e['tents'][c[0] // 10 - 1][0]) < 2 and 0 < c[2] - e['tents'][c[0] // 10 - 1][1] < 45 for c in i['clab']), f'{tag} g{g} : noms des camps sous les tentes')
+            chk(i['flag'] is not None and abs(i['flag'][0] - e['sum'][0]) < 16 and e['sum'][1] - 50 < i['flag'][1] < e['sum'][1], f'{tag} g{g} : drapeau sur la pointe {i["flag"]} / {e["sum"]}')
+            # la game en cours est à l'écran
+            if i['cur']: chk(i['scrollTop'] <= i['cur'][1] <= i['scrollTop'] + i['mh'], f'{tag} g{g} : game en cours visible à l\'ouverture')
+        chk(not errs, f'{tag} : erreurs {errs[:2]}')
         ctx.close()
-    # ---------- sommet : plus d'étiquette « Sommet · 50 », drapeau agrandi planté sur la pointe, hors du titre et des boutons ----------
-    OVL = """()=>{const R=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};
-     const box=document.getElementById('mtnIn'),s=box.querySelector('svg.scn'),sr=s.getBoundingClientRect();
-     const sn=[...s.querySelectorAll('path')].find(e=>e.getAttribute('fill')=='url(#mSnow)'),m=sn.getAttribute('d').match(/^M([\\d.]+),([\\d.]+)/);
-     const fl=box.querySelectorAll('svg.pkf'),f=fl[0],fr=f.getBoundingClientRect(),fab=document.getElementById('fab'),h=box.querySelector('.pkh');
-     return {peak:document.querySelectorAll('.peak').length,txt:box.textContent.includes('Sommet'),nfl:fl.length,fl:R(f),fw:fr.width,fh:fr.height,
-      pole:fr.left+fr.width*2/28,poleB:fr.bottom,apex:[sr.left+ +m[1],sr.top+ +m[2]],halo:h?R(h):null,
-      brand:R(document.querySelector('.brand')),fab:fab.hidden?null:R(fab),vw:innerWidth}}"""
-    inter = lambda a, c: not (a[2] <= c[0] or c[2] <= a[0] or a[3] <= c[1] or c[3] <= a[1])
-    for W, H in ((320, 568), (360, 640), (390, 844), (412, 915)):
-        ctx = b.new_context(service_workers='block', viewport={'width': W, 'height': H}, device_scale_factor=1, has_touch=True); srv.routes(ctx)
-        ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
-        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(4000)
-        pg.goto(URL); pg.wait_for_timeout(500)
-        for g in (None, 12, 40, 49, 50):
-            if g is not None: put(pg, mk(g))
-            pg.evaluate("document.getElementById('mtn').scrollTop=0"); pg.wait_for_timeout(150)
-            o = pg.evaluate(OVL); tag = f'{W} {"accueil" if g is None else "g"+str(g)}'
-            chk(o['peak'] == 0 and not o['txt'], f'{tag} : plus d\'étiquette « Sommet · 50 »')
-            chk(o['nfl'] == 1, f'{tag} : un seul drapeau ({o["nfl"]})')
-            chk(abs(o['fw'] - 34) < 0.6 and abs(o['fh'] - 41) < 0.6, f'{tag} : drapeau agrandi 34×41 ({o["fw"]:.1f}×{o["fh"]:.1f})')
-            chk(abs(o['pole'] - o['apex'][0]) < 0.8, f'{tag} : mât sur la pointe ({o["pole"]:.1f} / {o["apex"][0]:.1f})')
-            chk(3 <= o['poleB'] - o['apex'][1] <= 8, f'{tag} : mât planté dans la neige ({o["poleB"] - o["apex"][1]:.1f} px)')
-            chk(o['halo'] is not None and o['halo'][0] < o['pole'] < o['halo'][2] and o['halo'][1] < o['fl'][1] + 12 < o['halo'][3], f'{tag} : halo derrière le drapeau')
-            chk(not inter(o['fl'], o['brand']), f'{tag} : drapeau hors du titre {o["fl"]} / {o["brand"]}')
-            if o['fab']: chk(not inter(o['fl'], o['fab']), f'{tag} : drapeau hors des boutons {o["fl"]} / {o["fab"]}')
-            chk(o['fl'][0] >= 0 and o['fl'][2] <= o['vw'], f'{tag} : drapeau entier dans l\'écran')
-            if W == 360 and g == 49: pg.screenshot(path=os.path.join(srv.SHOTS, 'sommet_360.png'))
-        # redimensionnement : le drapeau suit la pointe
-        pg.set_viewport_size({'width': W + 37, 'height': H}); pg.wait_for_timeout(400); pg.evaluate("document.getElementById('mtn').scrollTop=0")
-        o = pg.evaluate(OVL); chk(abs(o['pole'] - o['apex'][0]) < 0.8 and 3 <= o['poleB'] - o['apex'][1] <= 8, f'{W}→{W+37} redimensionné : mât sur la pointe ({o["pole"]:.1f} / {o["apex"]})')
-        chk(not errs, f'{W} sommet : erreurs JS : {errs}')
-        ctx.close()
+    # passage téléphone ↔ PC : la montagne se recalcule (zoom PC, image qui couvre)
+    ctx = b.new_context(service_workers='block', viewport={'width': 390, 'height': 844}); srv.routes(ctx); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(URL); put(pg, mk(18))
+    for (W, H) in ((1440, 900), (390, 844), (1920, 1080), (360, 640)):
+        pg.set_viewport_size({'width': W, 'height': H}); pg.wait_for_timeout(700); i = pg.evaluate(INFO); e = pg.evaluate(EXP, 18)
+        chk(abs(i['H'] - e['H']) <= 1 and i['il'] <= 0.5 and i['ir'] >= i['boxW'] - 0.5, f'redimensionné {W}x{H} : image recalculée et couvrante')
+        chk(not [n for n in i['nds'] if d2(n[1:], e['pts'][n[0]]) > 2], f'redimensionné {W}x{H} : médaillons à leur place')
+    chk(not errs, f'redimensionnement : erreurs {errs[:2]}')
+    # hors ligne : l'image est dans la liste du service worker
+    sw = open(os.path.join(os.path.dirname(__file__), '..', 'sw.js')).read()
+    chk("img/montagne-v1.webp" in sw, 'image dans le cache hors connexion')
+    chk(os.path.getsize(os.path.join(os.path.dirname(__file__), '..', 'img', 'montagne-v1.webp')) < 400_000, 'image légère (< 400 Ko)')
     b.close()
-print(f'montagne : {ok} OK, {fail} échec(s)')
+print(f'{ok} vérifs OK, {fail} échecs')

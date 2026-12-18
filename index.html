@@ -454,7 +454,7 @@ button.band{cursor:pointer}
   #pcSky{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}#pcSky svg{display:block;width:100%;height:100%}
   #mtn{background:transparent}
   .mtn-in{max-width:720px}
-  #mtnIn svg.scn{-webkit-mask-image:linear-gradient(90deg,transparent,#000 170px,#000 calc(100% - 170px),transparent);mask-image:linear-gradient(90deg,transparent,#000 170px,#000 calc(100% - 170px),transparent)}
+  #mtnIn svg.scn{overflow:visible}.mimg{position:absolute;top:0;max-width:none;pointer-events:none;user-select:none}.fogL{position:absolute;top:0;pointer-events:none;background:linear-gradient(to bottom,rgba(150,164,188,.8) 0,rgba(150,164,188,.72) 35%,rgba(150,164,188,.72) calc(100% - 420px),rgba(150,164,188,0) 100%)}.fogC{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(196,206,224,.55),rgba(196,206,224,0));animation:fogd 20s ease-in-out infinite alternate}@keyframes fogd{from{transform:translateX(-40px)}to{transform:translateX(40px)}}@media (prefers-reduced-motion:reduce){.fogC{animation:none}}.fogLamp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,120,.6),rgba(255,206,120,0))}
   #mtnIn .nd{transition:box-shadow .15s}
   #mtnIn .nd:hover{box-shadow:0 0 0 3px var(--gold2),0 0 22px 4px rgba(230,203,134,.85);z-index:3}
   /* cordée M2 en bas à gauche */
@@ -1330,98 +1330,51 @@ function svUndo(){const b=svBk();if(!b)return;
     location.reload()}}],true)}
 const svToast=()=>{let t=null;try{t=sessionStorage.getItem('nz-svmsg');sessionStorage.removeItem('nz-svmsg')}catch(e){}if(!t)return;const d=document.createElement('div');d.className='svtoast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
 const svHome=()=>{const u=$('undoHome');u.hidden=!svBk();$('impHome').onclick=openImport;u.onclick=svUndo};
-/* paysage de la montagne (variante B : étages, sentier en terre ; calculé une fois par largeur d'écran) */
-const SCN={};
-const SNOW_G=40;
-const PKX={};
-function scenery(W,H,base,top,hw,py,px,P0){
-  const X=p=>p*W/100,rnd=k=>{const x=Math.sin(k*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-  const jag=(y,s)=>Math.sin(y*0.013+s)*2.4+Math.sin(y*0.031+s*2)*1.2;
-  const pathD=a=>{let d=`M${a[0][0].toFixed(1)},${a[0][1].toFixed(1)}`;for(let i=0;i<a.length-1;i++){const p0=a[i-1]||a[i],p1=a[i],p2=a[i+1],p3=a[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d};
-  const L=[],R=[],ridge=[];for(let y=top-150;y<=H;y+=25){L.push([X(50-hw(y)+jag(y,1)),y]);R.push([X(50+hw(y)+jag(y,4)),y]);ridge.push([X(50+jag(y,7)*0.8+(y-top)*0.004),y])}
-  const pl=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(0)).join(' ');
-  const apx=(L[0][0]+R[0][0])/2;L[0][0]=R[0][0]=apx;PKX[W]=apx;
-  const body=pl([[apx,top-150],...R,[W,H],[0,H],...L.slice().reverse()]);
-  const shade=pl([[apx,top-150],...R,[ridge[ridge.length-1][0],H],...ridge.slice().reverse()]);
-  const half=y=>X(hw(y))-X(0);
-  const pathX=y=>{for(let i=0;i<P0.length-1;i++){const a=P0[i],b=P0[i+1];if(y<=a[1]&&y>=b[1]){const t=(a[1]-y)/(a[1]-b[1]);return a[0]+(b[0]-a[0])*t}}return X(50)};
-  const far=(x,y,d)=>Math.abs(x-pathX(y))>d;
-  // tentes des camps : rien ne doit les recouvrir
-  const tents=[];for(let g=CAMP;g<SUMMIT;g+=CAMP)tents.push([X(px(g))+(px(g)>50?-62:62),py(g)]);
-  const free=(x,y,d)=>far(x,y,d)&&tents.every(t=>Math.hypot(t[0]-x,t[1]-y)>40);
-  const snowY=py(SNOW_G);
-  let g=`<defs><linearGradient id="mBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2B3D61"/><stop offset=".55" stop-color="#22314F"/><stop offset="1" stop-color="#1B2742"/></linearGradient>
-<linearGradient id="mSnow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#EEF2F8"/><stop offset=".5" stop-color="#DCE3EE"/><stop offset="1" stop-color="#AEBBD0"/></linearGradient>
-<radialGradient id="mFog"><stop offset="0" stop-color="#C9D6EC" stop-opacity=".13"/><stop offset="1" stop-color="#C9D6EC" stop-opacity="0"/></radialGradient>
-<radialGradient id="mMoon"><stop offset="0" stop-color="#F4EBD3" stop-opacity=".35"/><stop offset="1" stop-color="#F4EBD3" stop-opacity="0"/></radialGradient>
-<radialGradient id="mLamp"><stop offset="0" stop-color="#F1B24A" stop-opacity=".45"/><stop offset="1" stop-color="#F1B24A" stop-opacity="0"/></radialGradient>
-<clipPath id="mClip"><polygon points="${body}"/></clipPath></defs>`;
-  // lune (lumière en haut à gauche)
-  g+=`<circle cx="${X(18)}" cy="${top-60}" r="120" fill="url(#mMoon)"/><circle cx="${X(18)}" cy="${top-60}" r="22" fill="#EDE3C8"/><circle cx="${X(18)+7}" cy="${top-64}" r="19" fill="#0C1322" opacity=".18"/>`;
-  g+=`<polygon points="${body}" fill="url(#mBody)"/><polygon points="${shade}" fill="#18233A" opacity=".85"/>`;
-  g+=`<polyline points="${pl(L.filter(p=>p[1]>snowY-40))}" fill="none" stroke="#6F86B4" stroke-width="2" opacity=".55"/>`;
-  g+=`<g clip-path="url(#mClip)">`;
-  // fissures, toutes dans le même sens
-  for(let k=0;k<90;k++){const y=top+220+rnd(k)*(H-top-260),x=X(50)+(rnd(k+500)-0.5)*1.9*half(y);if(!far(x,y,30))continue;const l=14+rnd(k+9)*26;
-    g+=`<path d="M${x.toFixed(1)},${y.toFixed(0)} l${(l*0.8).toFixed(1)},${(-l*0.35).toFixed(1)} l${(l*0.4).toFixed(1)},${(l*0.12).toFixed(1)}" fill="none" stroke="#131C30" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>`}
-  // rochers : face éclairée à gauche, ombre à droite
-  for(let k=0;k<140;k++){const y=top+260+rnd(k+40)*(H-top-300),x=X(50)+(rnd(k+77)-0.5)*1.9*half(y);
-    if(!free(x,y,34)||y<snowY+30)continue;const s=5+rnd(k+3)*12,hh=s*(1+rnd(k+8)*0.7),m=x+s*(rnd(k+2)-0.4)*0.5;
-    g+=`<polygon points="${(x-s).toFixed(1)},${y.toFixed(0)} ${m.toFixed(1)},${(y-hh).toFixed(0)} ${m.toFixed(1)},${y.toFixed(0)}" fill="#3A4E76"/><polygon points="${m.toFixed(1)},${(y-hh).toFixed(0)} ${(x+s*0.9).toFixed(1)},${y.toFixed(0)} ${m.toFixed(1)},${y.toFixed(0)}" fill="#18223A"/><path d="M${(x-s).toFixed(1)},${y.toFixed(0)} L${m.toFixed(1)},${(y-hh).toFixed(0)}" stroke="#5A6F98" stroke-width="1" opacity=".7"/>`}
-  // forêt au pied qui s'éclaircit (F1)
-  const tree=(x,y,s)=>`<g transform="translate(${x.toFixed(1)},${y.toFixed(0)})"><rect x="-1" y="-3" width="2" height="4" fill="#2A1E14"/><path d="M0,${-s*2.2} L${-s*0.55},${-s*1.3} L${-s*0.25},${-s*1.3} L${-s*0.8},${-s*0.45} L${-s*0.35},${-s*0.45} L${-s},-2 L${s},-2 L${s*0.35},${-s*0.45} L${s*0.8},${-s*0.45} L${s*0.25},${-s*1.3} L${s*0.55},${-s*1.3} Z" fill="#163331"/><path d="M0,${-s*2.2} L${-s*0.55},${-s*1.3} L${-s*0.25},${-s*1.3} L${-s*0.8},${-s*0.45} L${-s*0.35},${-s*0.45} L${-s},-2 L0,-2 Z" fill="#20463F"/></g>`;
-  const TL=[];for(let k=0;k<260;k++){const gg=Math.pow(rnd(k+900),1.8)*26-1.5,y=py(gg)+rnd(k+3)*20,x=X(50)+(rnd(k+1300)-0.5)*2.05*half(y);if(!free(x,y,30))continue;const dens=gg<10?1:Math.max(0,0.8-(gg-10)/16);if(rnd(k+77)>dens)continue;TL.push([x,y,(5+rnd(k+5)*10)*(gg<10?1.15:0.75)])}
-  TL.sort((a,b)=>a[1]-b[1]).forEach(t=>g+=tree(...t));
-  for(let k=0;k<70;k++){const y=py(rnd(k+2100)*14-1),x=pathX(y)+(rnd(k+2200)<.5?-1:1)*(15+rnd(k+2300)*8);g+=`<path d="M${x.toFixed(1)},${y.toFixed(0)} l-2,-6 M${x.toFixed(1)},${y.toFixed(0)} l1,-7 M${x.toFixed(1)},${y.toFixed(0)} l3,-5" stroke="#2E5A4C" stroke-width="1.2" stroke-linecap="round"/>`}
-  // neige dès la game 40 (N2), avec langues dans les couloirs
-  const sL=L.filter(p=>p[1]<=snowY),sR=R.filter(p=>p[1]<=snowY),edge=[];
-  for(let k=24;k>=0;k--)edge.push([X(50-hw(snowY))+2*half(snowY)*(k/24),snowY+Math.sin(k*0.9)*12+rnd(k)*10+(k%5===2?20:k%7===3?12:0)]);
-  g+=`<path d="${pathD([[apx,top-150],...sR,...edge,...sL.slice().reverse()])}Z" fill="url(#mSnow)"/>`;
-  const f=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
-  for(let k=0;k<55;k++){const y=py(SNOW_G-0.2-Math.pow(rnd(k+3000),1.6)*9),x=X(50)+(rnd(k+3100)-0.5)*1.8*half(y);if(!free(x,y,18))continue;const s=6+rnd(k+3200)*16;
-    g+=`<polygon points="${f([[x-s,y],[x-s*0.45,y-s*0.2],[x+s*0.15,y-s*0.28],[x+s*0.75,y-s*0.12],[x+s,y+s*0.04],[x+s*0.1,y+s*0.1]])}" fill="#CBD5E5" opacity="${(.45+rnd(k)*.35).toFixed(2)}"/><polygon points="${f([[x+s*0.15,y-s*0.28],[x+s*0.75,y-s*0.12],[x+s,y+s*0.04],[x+s*0.4,y]])}" fill="#8F9DB6" opacity=".35"/>`}
-  g+=`</g>`;
-  for(const gg of [12,31])g+=`<ellipse cx="${X(50)}" cy="${py(gg)}" rx="${W*0.75}" ry="70" fill="url(#mFog)"/>`;
-  // sentier en terre bien visible (S2), neige tassée dans la neige
-  const full=pathD(P0),snowP=pathD(P0.slice(Math.ceil(SNOW_G-0.4)+1));
-  g+=`<path class="trail" d="${full}" fill="none" stroke="#2E2216" stroke-width="22" stroke-linecap="round" opacity=".75"/><path d="${full}" fill="none" stroke="#7E5D3C" stroke-width="17" stroke-linecap="round"/><path d="${full}" fill="none" stroke="#A88259" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="9 5 3 7" opacity=".7"/>`;
-  g+=`<path d="${snowP}" fill="none" stroke="#8E9BB3" stroke-width="22" stroke-linecap="round"/><path d="${snowP}" fill="none" stroke="#B9C4D6" stroke-width="17" stroke-linecap="round"/><path d="${snowP}" fill="none" stroke="#E4EAF2" stroke-width="6.8" stroke-linecap="round" stroke-dasharray="4 6"/>`;
-  for(let i=0;i<P0.length-1;i++){const a=P0[i],b=P0[i+1],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
-    for(let k=0;k<5;k++){const t=(k+rnd(i*9+k))/5,sd=rnd(i*7+k+1)<.5?-1:1,o=9.5+rnd(i*3+k)*3,x=a[0]+dx*t+nx*o*sd,y=a[1]+dy*t+ny*o*sd,rr=1.2+rnd(i+k*5)*2.2;
-      g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rr.toFixed(1)}" ry="${(rr*0.7).toFixed(1)}" fill="${y<snowY?'#9AA7BD':'#56617A'}"/>`}}
-  // marches en bois sur les passages raides (sous la neige)
-  for(let i=1;i<Math.min(P0.length-1,SNOW_G);i++){const a=P0[i],b=P0[i+1],dx=b[0]-a[0],dy=b[1]-a[1];if(Math.abs(dx)>28)continue;const len=Math.hypot(dx,dy),nx=-dy/len*8,ny=dx/len*8;
-    for(const t of[.3,.5,.7])g+=`<path class="step" d="M${(a[0]+dx*t-nx).toFixed(1)},${(a[1]+dy*t-ny).toFixed(1)} L${(a[0]+dx*t+nx).toFixed(1)},${(a[1]+dy*t+ny).toFixed(1)}" stroke="#3B2A1A" stroke-width="3" stroke-linecap="round"/>`}
-  // lanternes des camps
-  for(const t of tents)g+=`<circle class="lamp" cx="${t[0].toFixed(1)}" cy="${t[1]-12}" r="46" fill="url(#mLamp)"/>`;
-  return g;
-}
+/* paysage de la montagne : illustration (Gemini, agrandie x4 puis ramenée à 2,5x) avec le sentier peint.
+   Coordonnées en pixels de l'image d'origine (756 x 1344) ; G = position de chaque game (0 = départ, 10/20/30/40 = camps, 50 = sommet),
+   relevées sur le sentier et réparties à distance égale entre deux camps. */
+const MIMG={src:'img/montagne-v1.webp',w:756,h:1344,cx:380,G:[[366.9, 1322.5], [384.3, 1308.6], [400.1, 1293.2], [405.0, 1277.0], [385.9, 1265.5], [366.1, 1255.3], [346.1, 1245.5], [363.4, 1234.6], [382.9, 1223.9], [402.8, 1213.7], [420.0, 1200.0], [357.1, 1181.4], [300.6, 1148.5], [330.7, 1109.8], [391.9, 1086.3], [369.4, 1056.9], [377.2, 1023.5], [435.2, 992.4], [461.2, 975.8], [397.6, 958.5], [335.0, 938.0], [377.6, 896.8], [311.9, 869.6], [357.4, 853.2], [425.2, 832.1], [450.1, 794.8], [384.0, 770.4], [317.5, 745.2], [359.9, 722.5], [352.3, 700.9], [400.0, 670.0], [381.7, 634.4], [418.3, 611.1], [356.7, 592.0], [357.7, 560.0], [417.9, 542.1], [374.5, 517.1], [342.5, 489.4], [404.6, 471.8], [412.9, 445.6], [355.0, 420.0], [395.4, 393.5], [403.2, 367.7], [361.1, 344.3], [395.1, 325.9], [422.8, 301.1], [455.0, 269.6], [417.8, 236.3], [434.4, 197.7], [441.7, 159.1], [460.0, 117.0]],start:[345,1342],sum:[460,117],
+  tents:[[465,1197],[285,922],[460,661],[320,416]],lamps:[[432,1198],[315,925],[432,665],[345,418]]};
+window.MIMG=MIMG; // lu par les tests
 /* montagne */
 function mountain(r,smooth,T){
-  T=T||{inn:$('mtnIn'),box:$('mtn')};const inn=T.inn,ro=!!T.ro;
-  const H=(SUMMIT+1)*STEP+260,base=H-70,top=base-SUMMIT*STEP;
-  const hw=y=>{const t=Math.max(0,Math.min(1,(y-(top-150))/1100));return 2+56*Math.pow(t,.75)};
-  const py=i=>base-i*STEP;
-  const px=i=>i>=SUMMIT?50:50+Math.min(30,0.6*hw(py(i)))*Math.sin(i*0.85);
+  T=T||{inn:$('mtnIn'),box:$('mtn')};const inn=T.inn,ro=!!T.ro,M=MIMG;
+  const W=inn.clientWidth||390,X=p=>p*W/100,PCm=isPC()&&!ro,BW=T.box.clientWidth||W;
+  // PC : l'image couvre tout l'écran (moins zoomée) ; téléphone : zoom plus fort, centré sur le sentier
+  const S=PCm?Math.max(2,BW/M.w):Math.max(1.75,W/222),CX=PCm?M.w/2:M.cx;
+  const H=Math.round(M.h*S),sx=xs=>W/2+(xs-CX)*S;
+  // position d'une game (i peut être fractionnaire : caméra de « Rejouer l'ascension »)
+  const gp=(i,k)=>{i=Math.min(Math.max(i,0),SUMMIT);const a=Math.floor(i),b=Math.min(SUMMIT,a+1),t=i-a;return M.G[a][k]+(M.G[b][k]-M.G[a][k])*t};
+  const py=i=>Math.round(gp(i,1)*S);
+  const px=i=>sx(gp(i,0))/W*100;
   const w=r?Math.min(games(r),SUMMIT):0;
   const P=[...Array(SUMMIT+1)].map((_,i)=>[px(i),py(i)]);
-  const W=inn.clientWidth||390,X=p=>p*W/100;
-  const XP=P.map(p=>[X(p[0]),p[1]]),P0=[[X(50+Math.sin(-0.85)*18),base+90],...XP];
+  const XP=P.map(p=>[X(p[0]),p[1]]),P0=[[sx(M.start[0]),M.start[1]*S],...XP];
   const pathD=a=>{if(a.length<2)return '';let d=`M${a[0][0].toFixed(1)},${a[0][1].toFixed(1)}`;for(let i=0;i<a.length-1;i++){const p0=a[i-1]||a[i],p1=a[i],p2=a[i+1],p3=a[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d};
-  const stars=[...Array(40)].map((_,k)=>{const x=(k*37)%100,y=(k*97)%Math.max(200,top*1.2);return `<span style="position:absolute;left:${x}%;top:${y}px;width:2px;height:2px;border-radius:1px;background:#EDE6D6;opacity:${.3+(k%5)*.12}"></span>`}).join('');
   const played=new Map(r?r.log.filter(l=>(l.r==='V'||l.r==='D')).map(l=>[l.h,l]):[]);
-  if(!SCN[W])SCN[W]=scenery(W,H,base,top,hw,py,px,P0);
-  const done=pathD(P0.slice(0,w+2)),todo=pathD(P0.slice(w+1));
-  let dyn=`<path d="${todo}" fill="none" stroke="#C8A85A" stroke-width="2" stroke-dasharray="3 7" opacity=".55"/><path d="${done}" fill="none" stroke="#F3DE9E" stroke-width="7" stroke-linecap="round" opacity=".12"/><path d="${done}" fill="none" stroke="#E6CB86" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>`;
-  if(r)r.log.filter(l=>l.r==='C').forEach(l=>{const sd=px(l.h)>50?1:-1,x=X(px(l.h))+sd*30,y=py(l.h)+14;dyn+=`<g class="cairn" transform="translate(${x.toFixed(1)},${y})"><ellipse cx="0" cy="0" rx="9" ry="3.5" fill="#56617A"/><ellipse cx="0" cy="-5" rx="7" ry="3.2" fill="#7A879F"/><ellipse cx="1" cy="-9.5" rx="5" ry="2.6" fill="#8E9BB3"/><ellipse cx="0" cy="-13" rx="3" ry="2" fill="#A7B3C8"/></g>`});
-  let h=stars+`<svg class="scn" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${SCN[W]}${dyn}</svg>`;
-  const fx=(PKX[W]??X(50)).toFixed(1);
-  h+=`<span class="pkh" aria-hidden="true" style="left:${fx}px;top:${top-205}px"></span>`;
-  h+=`<svg class="pkf" aria-hidden="true" style="left:${(fx-2.4).toFixed(1)}px;top:${top-185}px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
+  // V2 : on voit la game en cours et les 2 suivantes ; au-delà, le sentier se perd dans la brume (vue souvenir : tout)
+  const alive0=!ro&&r&&r.team.length&&w<SUMMIT,vis=(ro||!r)?SUMMIT:Math.min(SUMMIT,w+(alive0?3:0));
+  const seg=(a,b)=>pathD(P0.slice(a+1,b+2));
+  const done=pathD(P0.slice(0,w+2)),near=seg(w,vis);
+  let dyn=`<defs><filter id="trG" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+  dyn+=`<path d="${done}" fill="none" stroke="#F3DE9E" stroke-width="9" stroke-linecap="round" opacity=".35" filter="url(#trG)"/><path class="trail" d="${done}" fill="none" stroke="#E6CB86" stroke-width="3" stroke-linecap="round" opacity=".95"/>`;
+  dyn+=`<path class="trn" d="${near}" fill="none" stroke="#F3DE9E" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 8" opacity=".9"/>`;
+  if(!ro)for(let k=0;k<2;k++){const a=vis+k,b=vis+k+1;if(b>SUMMIT)break;dyn+=`<path d="${seg(a,b)}" fill="none" stroke="#F3DE9E" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 8" opacity="${(.5-k*.25).toFixed(2)}"/>`}
+  if(r)r.log.filter(l=>l.r==='C').forEach(l=>{const sd=px(l.h)>50?1:-1,x=X(px(l.h))+sd*26,y=py(l.h)+12;dyn+=`<g class="cairn" transform="translate(${x.toFixed(1)},${y})"><ellipse cx="0" cy="0" rx="9" ry="3.5" fill="#56617A"/><ellipse cx="0" cy="-5" rx="7" ry="3.2" fill="#7A879F"/><ellipse cx="1" cy="-9.5" rx="5" ry="2.6" fill="#8E9BB3"/><ellipse cx="0" cy="-13" rx="3" ry="2" fill="#A7B3C8"/></g>`});
+  let h=`<img class="mimg" src="${M.src}" alt="" aria-hidden="true" decoding="async" style="position:absolute;top:0;max-width:none;left:${sx(0).toFixed(0)}px;width:${(M.w*S).toFixed(0)}px;height:${H}px">`+`<svg class="scn" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" style="height:${H}px">${dyn}</svg>`;
+  // mer de nuages au-dessus de la partie visible (nappes qui dérivent) ; les lanternes des camps percent la brume
+  if(!ro&&r&&vis<SUMMIT){const fb=py(vis)-30,FL=sx(0).toFixed(0),FW=(M.w*S).toFixed(0);
+    h+=`<div class="fogL" aria-hidden="true" style="left:${FL}px;width:${FW}px;height:${Math.max(0,fb)}px"></div>`;
+    for(let k=0;k<30;k++){const y=fb-80-k*150;if(y<-150)break;const rw=(220+(k*53)%180)*S*.6,cx=W/2+((k*137)%300-150)*S*.6;
+      h+=`<div class="fogC" aria-hidden="true" style="left:${(cx-rw/2).toFixed(0)}px;top:${y.toFixed(0)}px;width:${rw.toFixed(0)}px;height:${(rw*.32).toFixed(0)}px;animation-duration:${18+k%5*4}s;animation-delay:${-k*3}s"></div>`}
+    M.lamps.forEach((t,k)=>{if(t[1]*S<fb)h+=`<span class="fogLamp" aria-hidden="true" style="left:${sx(t[0]).toFixed(0)}px;top:${(t[1]*S).toFixed(0)}px"></span>`})}
+  const fx=sx(M.sum[0]).toFixed(1),fy=M.sum[1]*S;
+  h+=`<span class="pkh" aria-hidden="true" style="left:${fx}px;top:${(fy-54).toFixed(0)}px"></span>`;
+  h+=`<svg class="pkf" aria-hidden="true" style="left:${(fx-2.4).toFixed(1)}px;top:${(fy-36).toFixed(0)}px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
   const alive=!ro&&r&&r.team.length&&w<SUMMIT;
-  for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),sd=px(g)>50?-1:1,x=`calc(${px(g)}% + ${sd*62}px)`;h+=`<span class="ctent" style="left:${x};top:${py(g)}px">${tentSvg(lit)}</span><span class="clab ${lit?'':'dim'}" style="left:${x};top:${py(g)+12}px">Camp ${ROMAN[g/CAMP]}</span>`}
+  for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),t=M.tents[g/CAMP-1];h+=`<span class="clab ${lit?'':'dim'}" data-camp="${g}" style="left:${sx(t[0]).toFixed(1)}px;top:${((t[1]+13)*S).toFixed(0)}px">Camp ${ROMAN[g/CAMP]}</span>`}
   const evOn=!ro&&r&&EVON();
-  for(let i=w+(alive?2:1);i<SUMMIT;i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`;
+  for(let i=w+(alive?2:1);i<=Math.min(SUMMIT-1,vis);i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`;
     const ek=evOn&&evKind(i);if(ek)h+=`<span class="evm ${ek}" data-g="${i}" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px">${EVI[ek]}</span>`}
   if(r){
     for(let i=1;i<=w;i++){const l=played.get(i);if(!l)continue;h+=`<button class="med nd ${l.r==='V'?'won':'lost'}" data-g="${i}" style="left:${px(i)}%;top:${py(i)}px" aria-label="Game ${i} : ${esc(nm(l.c))}, ${l.r==='V'?'victoire':'défaite'}">${img(l.c,skr(r,l.c,l))}</button>`}

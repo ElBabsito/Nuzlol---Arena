@@ -44,9 +44,16 @@ with sync_playwright() as p:
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(300)
         P = f'{W} :'
 
-        # 1. symboles du sentier (run à la game 1)
-        put(pg, mk(0))
-        g = lambda k: sorted(int(x) for x in pg.eval_on_selector_all(f'#mtnIn .evm.{k}:not(.evbig)', 'e=>e.map(x=>x.dataset.g)'))
+        # 1. symboles du sentier : V2 (depuis le 18/12) = seules la game en cours et les 2 suivantes sont montrées ;
+        #    on parcourt le sentier de 2 en 2 pour retrouver tout le calendrier, et on vérifie que rien n'apparaît au-delà
+        acc = {'pact': set(), 'defi': set(), 'surp': set()}; beyond = []
+        for gg in range(48, -1, -2):
+            put(pg, mk(gg))
+            for k in acc:
+                xs = [int(x) for x in pg.eval_on_selector_all(f'#mtnIn .evm.{k}:not(.evbig)', 'e=>e.map(x=>x.dataset.g)')]
+                acc[k] |= set(xs); beyond += [x for x in xs if x > gg + 3]
+        g = lambda k: sorted(acc[k])
+        chk(not beyond, f'{P} aucun symbole au-delà des 2 games suivantes {beyond[:4]}')
         chk(g('pact') == [i for i in range(2, 50) if i % 3 == 2 and (i // 3) % 2 == 0] and g('pact')[:3] == [2, 8, 14], f'{P} pactes {g("pact")[:5]}')
         chk(g('defi')[:3] == [5, 11, 17] and all(i % 6 == 5 for i in g('defi')), f'{P} défis {g("defi")[:5]}')
         chk(g('surp')[:3] == [4, 7, 10] and 1 not in g('surp') and all(i % 3 == 1 for i in g('surp')), f'{P} surprises {g("surp")[:5]}')

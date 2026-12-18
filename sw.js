@@ -3,7 +3,7 @@
    Fichiers de l'appli, polices, sons (snd/, mis en cache dès l'installation) : cache d'abord.
    Illustrations de skins (serveurs de Riot) : cache d'abord, 400 images gardées au maximum.
    Skins rangés dans le jeu (skins/) : cache d'abord, dans nz-pack (rempli en arrière-plan par la page), jamais vidé. */
-const V='nz-v3',SK='nz-skins',PACK='nz-pack',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png',...SND];
+const V='nz-v4',SK='nz-skins',PACK='nz-pack',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png','img/montagne-v1.webp',...SND];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SK&&x!==PACK).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(SK),k=await c.keys();for(let i=0;i<k.length-MAX;i++)await c.delete(k[i])}

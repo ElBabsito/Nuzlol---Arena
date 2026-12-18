@@ -1,5 +1,5 @@
 # Sommet : drapeau agrandi planté sur la pointe (sans étiquette « Sommet · 50 ») sur la montagne, l'aperçu et le souvenir sépia du Panthéon ;
-# pointe nette (plus de replat) ; fiche d'une game sans la phrase « … arrivera avec l'API »
+# pointe de l'illustration ; fiche d'une game sans la phrase « … arrivera avec l'API »
 import os
 from playwright.sync_api import sync_playwright
 import srv
@@ -23,22 +23,21 @@ def mk(g, n=None):
     if n: r['n'] = n
     return r
 # mesures dans une montagne donnée (#mtnIn, #pvIn ou #souvIn)
-M = """(id)=>{const box=document.getElementById(id),s=box.querySelector('svg.scn'),sr=s.getBoundingClientRect();
- const sn=[...s.querySelectorAll('path')].find(e=>e.getAttribute('fill')=='url(#mSnow)'),m=sn.getAttribute('d').match(/^M([\\d.]+),([\\d.]+)/);
- const body=s.querySelector('polygon').getAttribute('points').split(' ').map(p=>p.split(',').map(Number));
+M = """(id)=>{const box=document.getElementById(id),im=box.querySelector('img.mimg'),ir=im.getBoundingClientRect(),k=ir.width/MIMG.w;
+ const apex=[ir.left+MIMG.sum[0]*k,ir.top+MIMG.sum[1]*k];
  const fl=box.querySelectorAll('svg.pkf'),f=fl[0];if(!f)return {nfl:0,peak:box.querySelectorAll('.peak').length,txt:box.textContent};const fr=f.getBoundingClientRect();
  return {nfl:fl.length,peak:box.querySelectorAll('.peak').length,txt:box.textContent,fw:fr.width,fh:fr.height,pole:fr.left+fr.width*2/28,poleB:fr.bottom,
-  apex:[sr.left+ +m[1],sr.top+ +m[2]],tip:body[0],second:body[1],last:body[body.length-1],halo:box.querySelectorAll('.pkh').length}}"""
+  apex,inImg:fr.left>=ir.left&&fr.right<=ir.right&&fr.top>=ir.top,halo:box.querySelectorAll('.pkh').length}}"""
 def flag_ok(o, tag):
     chk(o['nfl'] == 1, f'{tag} : un seul drapeau ({o["nfl"]})')
     if not o['nfl']: return
     chk(o['peak'] == 0 and 'Sommet · 50' not in o['txt'], f'{tag} : plus d\'étiquette « Sommet · 50 »')
     chk(abs(o['fw'] - 34) < 0.6 and abs(o['fh'] - 41) < 0.6, f'{tag} : drapeau 34×41 ({o["fw"]:.1f}×{o["fh"]:.1f})')
-    chk(abs(o['pole'] - o['apex'][0]) < 0.8, f'{tag} : mât sur la pointe ({o["pole"]:.1f} / {o["apex"][0]:.1f})')
+    chk(abs(o['pole'] - o['apex'][0]) < 1.5, f'{tag} : mât sur la pointe ({o["pole"]:.1f} / {o["apex"][0]:.1f})')
     chk(3 <= o['poleB'] - o['apex'][1] <= 8, f'{tag} : mât planté dans la neige ({o["poleB"] - o["apex"][1]:.1f} px)')
     chk(o['halo'] == 1, f'{tag} : halo doré')
-    # pointe nette : le premier point à gauche et à droite est la pointe elle-même (plus de replat)
-    chk(abs(o['tip'][0] - o['second'][0]) < 0.11 and abs(o['tip'][0] - o['last'][0]) < 0.11, f'{tag} : pointe sans replat {o["tip"]} {o["second"]} {o["last"]}')
+    # pointe de l'illustration : le drapeau reste dans l'image (ciel au-dessus du sommet)
+    chk(o['inImg'], f'{tag} : drapeau dans l\'illustration')
 with sync_playwright() as p:
     b = p.chromium.launch()
     for W, H in ((320, 568), (360, 740), (390, 844), (412, 915)):
