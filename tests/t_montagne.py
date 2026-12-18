@@ -32,7 +32,7 @@ INFO = """()=>{const box=document.getElementById('mtnIn'),m=document.getElementB
   slots:[...box.querySelectorAll('.slot')].map(ctr),slotG:[...box.querySelectorAll('.evm[data-g]')].map(e=>+e.dataset.g),
   cur:document.getElementById('cur')?ctr(document.getElementById('cur')):null,
   cpf:box.querySelectorAll('.cpf').length,cairns:box.querySelectorAll('svg.scn g.cairn').length,ncpx:box.querySelectorAll('.cpx').length,
-  fog:fog?fog.getBoundingClientRect().height:null,fogC:box.querySelectorAll('.fogC').length,lamps:[...box.querySelectorAll('.fogLamp')].map(ctr),
+  fog:fog?fog.getBoundingClientRect().height:null,fogCss:fog?[getComputedStyle(fog).position,getComputedStyle(fog).backgroundImage.startsWith('linear-gradient')]:null,cCss:[...box.querySelectorAll('.fogC,.fogLamp')].every(e=>getComputedStyle(e).position==='absolute'&&getComputedStyle(e).backgroundImage.startsWith('radial-gradient')),fogC:box.querySelectorAll('.fogC').length,lamps:[...box.querySelectorAll('.fogLamp')].map(ctr),
   clab:[...box.querySelectorAll('.clab')].map(e=>[+e.dataset.camp,...ctr(e)]),
   flag:box.querySelector('.pkf')?ctr(box.querySelector('.pkf')):null,
   trail:pts,scrollTop:m.scrollTop,mh:m.clientHeight}}"""
@@ -93,6 +93,7 @@ with sync_playwright() as p:
             if vis < 50:
                 fb = e['pts'][vis][1] - 30
                 chk(i['fog'] is not None and abs(i['fog'] - fb) <= 2, f'{tag} g{g} : brume jusqu\'à la game {vis} ({i["fog"]} / {fb})')
+                chk(i['fogCss'] == ['absolute', True] and i['cCss'], f'{tag} g{g} : brume réellement dessinée (styles appliqués) {i["fogCss"]}')
                 chk(i['cur'][1] > fb + 20, f'{tag} g{g} : game en cours hors de la brume')
                 chk(0 < i['fogC'] <= 30, f'{tag} g{g} : {i["fogC"]} nappes de nuages')
                 el = [l for l in e['lamps'] if l[1] < fb]

@@ -218,6 +218,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 .tent .cm[aria-pressed=true] i{filter:none;border-color:var(--gold2)}
 .tent .cm span{font:500 11px Inter,sans-serif;color:var(--mute)}.tent .cm[aria-pressed=true] span{color:var(--gold2)}
 .cm.swp i{animation:pop .45s ease-out}
+.mimg{position:absolute;top:0;max-width:none;pointer-events:none;user-select:none}.fogL{position:absolute;top:0;pointer-events:none;background:linear-gradient(to bottom,rgba(150,164,188,.8) 0,rgba(150,164,188,.72) 35%,rgba(150,164,188,.72) calc(100% - 420px),rgba(150,164,188,0) 100%)}.fogC{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(196,206,224,.55),rgba(196,206,224,0));animation:fogd 20s ease-in-out infinite alternate}@keyframes fogd{from{transform:translateX(-40px)}to{transform:translateX(40px)}}@media (prefers-reduced-motion:reduce){.fogC{animation:none}}.fogLamp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,120,.6),rgba(255,206,120,0))}
 .mtn .ctent{position:absolute;pointer-events:none;z-index:1}
 .mtn .ctent svg{position:static;display:block;width:54px;height:46px;transform:translate(-50%,-70%)}
 .mtn .clab{position:absolute;transform:translate(-50%,0);font:700 11px Cinzel,serif;letter-spacing:.06em;color:var(--gold2);white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}
@@ -454,7 +455,7 @@ button.band{cursor:pointer}
   #pcSky{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}#pcSky svg{display:block;width:100%;height:100%}
   #mtn{background:transparent}
   .mtn-in{max-width:720px}
-  #mtnIn svg.scn{overflow:visible}.mimg{position:absolute;top:0;max-width:none;pointer-events:none;user-select:none}.fogL{position:absolute;top:0;pointer-events:none;background:linear-gradient(to bottom,rgba(150,164,188,.8) 0,rgba(150,164,188,.72) 35%,rgba(150,164,188,.72) calc(100% - 420px),rgba(150,164,188,0) 100%)}.fogC{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(196,206,224,.55),rgba(196,206,224,0));animation:fogd 20s ease-in-out infinite alternate}@keyframes fogd{from{transform:translateX(-40px)}to{transform:translateX(40px)}}@media (prefers-reduced-motion:reduce){.fogC{animation:none}}.fogLamp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,120,.6),rgba(255,206,120,0))}
+  #mtnIn svg.scn{overflow:visible}
   #mtnIn .nd{transition:box-shadow .15s}
   #mtnIn .nd:hover{box-shadow:0 0 0 3px var(--gold2),0 0 22px 4px rgba(230,203,134,.85);z-index:3}
   /* cordée M2 en bas à gauche */
