@@ -17,7 +17,13 @@ def run_one(pg,seed,vp):
         steps+=1
         ov=not pg.is_hidden('#ov')
         if ov:
-            if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(3)).click();pg.click('#pkOk');pg.wait_for_timeout(350);continue
+            if INV and pg.evaluate("document.getElementById('ovBody').classList.contains('ivon')"):  # invocation : passée d'un toucher ou attendue
+                stats['invocations']=stats.get('invocations',0)+1
+                if rnd.random()<.6:pg.mouse.click(5,5)
+                else:pg.wait_for_timeout(1500)
+                pg.wait_for_timeout(700);continue
+            if pg.locator('#shOk').count():stats['shiny']=stats.get('shiny',0)+1;pg.locator('.brw').nth(rnd.randrange(pg.locator('.brw').count())).click();pg.click('#shOk');pg.wait_for_timeout(300);continue
+            if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(pg.locator('.cw').count())).click();pg.click('#pkOk');pg.wait_for_timeout(350);continue
             if pg.locator('#duoGo').count():stats['departs_duo']=stats.get('departs_duo',0)+1;pg.click('#duoGo');pg.wait_for_timeout(100);continue
             if pg.locator('#cpOk').count():
                 if pg.locator('#cpRe').count() and rnd.random()<.3:pg.click('#cpRe');continue
@@ -195,10 +201,12 @@ def run_one(pg,seed,vp):
         if lv and lv[0].get('sulk'):stats['retrouvailles']=stats.get('retrouvailles',0)+1
     fails.append('run trop long seed %d'%seed)
 SND=os.environ.get('NZSND')=='1'
+INV=os.environ.get('NZINV')=='1'  # NZINV=1 : runs complets avec l'invocation (raretés, appâts, shiny)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     for vp in ([(1440,900)] if os.environ.get('NZVP')=='1440' else [(390,844),(360,640)]):  # NZVP=1440 : runs complets sur PC
-        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True)
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True,inv=INV)
+        if INV:ctx.add_init_script('window.__nzInvFast=1')
         if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
         else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
