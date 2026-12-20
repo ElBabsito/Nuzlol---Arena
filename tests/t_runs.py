@@ -23,6 +23,7 @@ def run_one(pg,seed,vp):
                 else:pg.wait_for_timeout(1500)
                 pg.wait_for_timeout(700);continue
             if pg.locator('#shOk').count():stats['shiny']=stats.get('shiny',0)+1;pg.locator('.brw').nth(rnd.randrange(pg.locator('.brw').count())).click();pg.click('#shOk');pg.wait_for_timeout(300);continue
+            if pg.locator('#shSk').count():stats['skin_shiny']=stats.get('skin_shiny',0)+1;pg.locator('.sgrid .st').nth(rnd.randrange(pg.locator('.sgrid .st').count())).click();pg.click('#shSk');pg.wait_for_timeout(300);continue
             if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(pg.locator('.cw').count())).click();pg.click('#pkOk');pg.wait_for_timeout(350);continue
             if pg.locator('#duoGo').count():stats['departs_duo']=stats.get('departs_duo',0)+1;pg.click('#duoGo');pg.wait_for_timeout(100);continue
             if pg.locator('#cpOk').count():
@@ -132,7 +133,7 @@ def run_one(pg,seed,vp):
             if rnd.random()<.5:
                 pg.click('.frow[data-k=build]');pg.wait_for_timeout(120)
                 used=(st(pg).get('bchg') or {}).get(c,0)
-                can=wp>=5 or (wp>=3 and not used)
+                can=wp>=5 or (wp>=3 and not used) or bool((st(pg).get('shiny') or {}).get(c))  # shiny : build à volonté dès l'arrivée (20/12)
                 if can!=(pg.locator('.bscr').count()==1):fails.append(f'palier {c} w={w} used={used}')
                 if can:
                     nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'])

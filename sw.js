@@ -2,10 +2,11 @@
    Page : réseau d'abord (pour recevoir les mises à jour), cache sinon.
    Fichiers de l'appli, polices, sons (snd/, mis en cache dès l'installation) : cache d'abord.
    Illustrations de skins (serveurs de Riot) : cache d'abord, 400 images gardées au maximum.
-   Skins rangés dans le jeu (skins/) : cache d'abord, dans nz-pack (rempli en arrière-plan par la page), jamais vidé. */
-const V='nz-v4',SK='nz-skins',PACK='nz-pack',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png','img/montagne-v1.webp',...SND];
+   Skins rangés dans le jeu (skins/) : cache d'abord, dans nz-pack (rempli en arrière-plan par la page), jamais vidé.
+   Vidéos d'invocation (vid/) : cache d'abord, dans nz-vid (rempli en arrière-plan par la page), jamais vidé. */
+const V='nz-v5',SK='nz-skins',PACK='nz-pack',VID='nz-vid',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png','img/montagne-v1.webp',...SND];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SK&&x!==PACK).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SK&&x!==PACK&&x!==VID).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 async function trim(){const c=await caches.open(SK),k=await c.keys();for(let i=0;i<k.length-MAX;i++)await c.delete(k[i])}
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
@@ -14,6 +15,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.open(SK).then(c=>c.match(r.url).then(m=>m||fetch(r.url,{mode:'cors'}).then(res=>{if(res.ok){c.put(r.url,res.clone()).then(trim)}return res}))));return}
   if(u.origin===location.origin&&u.pathname.includes('/skins/')&&!u.pathname.endsWith('liste.json')){
     e.respondWith(caches.open(PACK).then(c=>c.match(r.url).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r.url,res.clone());return res}))));return}
+  if(u.origin===location.origin&&u.pathname.includes('/vid/')&&!r.headers.has('range')){
+    e.respondWith(caches.open(VID).then(c=>c.match(r.url).then(m=>m||fetch(r).then(res=>{if(res.ok&&res.status===200)c.put(r.url,res.clone());return res}))));return}
   const page=r.mode==='navigate'||u.pathname.endsWith('/index.html')||u.pathname.endsWith('/skins.json');
   if(page){e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(V).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))));return}
   e.respondWith(caches.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const c=res.clone();caches.open(V).then(x=>x.put(r,c))}return res})));

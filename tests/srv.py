@@ -1,6 +1,13 @@
 # helpers partagés : serveur de fichiers + routes (police, images manquantes)
 import os,threading,http.server,functools,socketserver
 HERE=os.path.dirname(os.path.abspath(__file__))
+# NZCHROME=/usr/bin/google-chrome : lance ce Chrome au lieu du Chromium de Playwright (pratique quand playwright install est impossible)
+if os.environ.get('NZCHROME'):
+    from playwright.sync_api._generated import BrowserType
+    _launch=BrowserType.launch
+    def _l(self,*a,**k):
+        k.setdefault('executable_path',os.environ['NZCHROME']);return _launch(self,*a,**k)
+    BrowserType.launch=_l
 ROOT=os.environ.get('NZROOT',os.path.dirname(HERE))
 CACHE=os.path.join(HERE,'.cache')
 SHOTS=os.environ.get('NZSHOTS',os.path.join(HERE,'captures'));os.makedirs(SHOTS,exist_ok=True)
