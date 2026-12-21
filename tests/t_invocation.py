@@ -1,5 +1,5 @@
 # Invocation : rareté à chaque arrivée de champions (starters, captures, relances) ; depuis le 20/12, une VIDÉO par rareté
-# (vid/inv16-*.webm, 16:9 depuis le 21/12) remplace l'animation « étoiles + cercle » : éclair au bon moment, cartes en alternance gauche/droite par-dessus
+# (vid/inv16b-*.webm, 16:9 depuis le 21/12) remplace l'animation « étoiles + cercle » : éclair au bon moment, cartes en alternance gauche/droite par-dessus
 # la dernière image, cadres dorés, plus de bandeau de rareté, 4 cartes sans défiler ; shiny (build + skin au choix, notification,
 # build à volonté), pactes, toucher / touche = passer, rechargement, vidéo absente, animations réduites, sons ; 320 → 412 px et PC
 import os, json, time
@@ -81,7 +81,7 @@ with sync_playwright() as p:
         for tier in (['nor', 'med', 'epi', 'leg', 'epl', 'bt4', 'btl'] if W in (390, 393) else ['epl', 'epi', 'med', 'leg']):
             pg.vids.clear(); startOpen(pg, tier); pg.wait_for_timeout(250)
             chk(pg.evaluate(VID) and pg.locator('#ov .ivv video').count() == 1, f'{W} {tier} : vidéo lancée')
-            chk(f'inv16-{tier}.webm' in pg.vids and len(set(pg.vids)) == 1, f'{W} {tier} : bonne vidéo ({pg.vids})')
+            chk(f'inv16b-{tier}.webm' in pg.vids and len(set(pg.vids)) == 1, f'{W} {tier} : bonne vidéo ({pg.vids})')
             chk(not pg.evaluate(VIS) or not pg.evaluate("getComputedStyle(document.querySelector('#ovBody .cards')).visibility==='visible'"), f'{W} {tier} : cartes cachées pendant la vidéo')
             chk(pg.evaluate("(()=>{const v=document.querySelector('.ivv video');return !v.paused&&v.currentTime>0})()"), f'{W} {tier} : la vidéo joue')
             d = endanim(pg)
@@ -212,7 +212,7 @@ with sync_playwright() as p:
         ctx, pg, errs = newctx(b, W, H)
         for tier in ('epi', 'med', 'leg', 'bt4', 'btl', 'epl', 'nor'):
             pg.vids.clear(); put(pg, mk(2, team=('Ahri', 'Garen', 'Lux'), caps=0), tier); win(pg)
-            chk(pg.locator('#cpOk').count() == 1 and pg.evaluate(VID) and f'inv16-{tier}.webm' in pg.vids, f'{W} capture {tier} : vidéo au round gagné')
+            chk(pg.locator('#cpOk').count() == 1 and pg.evaluate(VID) and f'inv16b-{tier}.webm' in pg.vids, f'{W} capture {tier} : vidéo au round gagné')
             endanim(pg); chk(pg.locator('#ovBody .cw').count() == N[tier] and pg.evaluate(VIS) and pg.evaluate(GOLD) and pg.evaluate(FIT), f'{W} capture {tier} : {N[tier]} champions dorés, sans défiler')
             tag = ' '.join(pg.inner_text('#ovBody').split()); chk(not any(x in tag for x in ('Épique', 'Légendaire', 'Médiocre', 'champions')), f'{W} capture {tier} : pas de bandeau ({tag[:60]!r})')
             if W == 390 and tier in ('epi', 'epl'): pg.screenshot(path=os.path.join(srv.SHOTS, f'invocation_capture_{tier}.png'))
@@ -265,6 +265,7 @@ with sync_playwright() as p:
         if W == 1440: pg.screenshot(path=os.path.join(srv.SHOTS, 'invocation_pc_video.png'))
         pg.keyboard.press('Space'); pg.wait_for_timeout(700)
         chk(not pg.evaluate(ANIM) and pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} PC : Espace passe la vidéo sans quitter l\'écran')
+        chk(pg.locator('#ovBody .fc.dn').count() == 4, f'{W} PC : 4 cartes face cachée'); pg.wait_for_timeout(200); pg.click('#pkOk'); pg.wait_for_function("document.getElementById('pkOk').textContent==='Choisis un champion'"); pg.mouse.move(1, 1); pg.wait_for_timeout(600)
         ys = [round(pg.locator(f'#ovBody .cw >> nth={k}').bounding_box()['y']) for k in range(4)]
         chk(len(set(ys)) == 1 and pg.evaluate(OVER) == [] and pg.evaluate(GOLD) and pg.evaluate(SHYOV) and pg.evaluate(NAMES), f'{W} PC : 4 cartes dorées côte à côte, shiny lisible {ys}')
         pg.screenshot(path=os.path.join(srv.SHOTS, f'invocation_pc_{W}.png'))

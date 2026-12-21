@@ -20,7 +20,7 @@ chk(not miss, f'fichiers de la liste présents {miss[:3]}')
 tot = sum(os.path.getsize(os.path.join(ROOT, f)) for f in L['f'] if os.path.exists(os.path.join(ROOT, f)))
 chk(abs(tot - L['octets']) < 1000 and tot < 90e6, f'poids total {tot/1e6:.1f} Mo')
 bad = []
-SIZE = {'t': (160, 160), 'l': (308, 560), 'c': (720, 405)}
+SIZE = {'t': (160, 160), 'l': (308, 560), 'c': (720, 405), 'g': (760, 720)}
 for f in L['f']:
     try:
         im = Image.open(os.path.join(ROOT, f)); im.load()

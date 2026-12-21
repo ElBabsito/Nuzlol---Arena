@@ -24,6 +24,14 @@ def run_one(pg,seed,vp):
                 pg.wait_for_timeout(700);continue
             if pg.locator('#shOk').count():stats['shiny']=stats.get('shiny',0)+1;pg.locator('.brw').nth(rnd.randrange(pg.locator('.brw').count())).click();pg.click('#shOk');pg.wait_for_timeout(300);continue
             if pg.locator('#shSk').count():stats['skin_shiny']=stats.get('skin_shiny',0)+1;pg.locator('.sgrid .st').nth(rnd.randrange(pg.locator('.sgrid .st').count())).click();pg.click('#shSk');pg.wait_for_timeout(300);continue
+            if pg.locator('#ovBody .fc.dn').count():  # PC (21/12) : cartes à retourner, au clic une par une ou d'un coup
+                stats['retournees']=stats.get('retournees',0)+1
+                for q in range(6):
+                    if not pg.locator('#ovBody .fc.dn').count():break
+                    if rnd.random()<.5:pg.keyboard.press('Space')
+                    elif pg.locator('.big.all:not([disabled])').count():pg.locator('.big.all').click()
+                    pg.wait_for_timeout(700)
+                pg.wait_for_function("!document.querySelector('.big.all')",timeout=9000);continue
             if pg.locator('#pkOk').count():pg.locator('.cw').nth(rnd.randrange(pg.locator('.cw').count())).click();pg.click('#pkOk');pg.wait_for_timeout(350);continue
             if pg.locator('#duoGo').count():stats['departs_duo']=stats.get('departs_duo',0)+1;pg.click('#duoGo');pg.wait_for_timeout(100);continue
             if pg.locator('#cpOk').count():

@@ -3,6 +3,7 @@
    skins/t/<Champion>_<n>.webp  vignette ronde (160x160)       skins > 0
    skins/l/<Champion>_<n>.webp  image de la grille des skins (308x560), tous les skins
    skins/c/<Champion>_<n>.webp  illustration Équipe / fiche (720x405)  skins > 0
+   skins/g/<Champion>_0.webp    grande carte sur PC (760x720, centre de l'illustration), Classique seulement
    skins/liste.json             fichiers présents (le jeu les télécharge en arrière-plan)
 Quand Riot sort de nouveaux skins : mettre skins.json à jour, puis lancer `python3 tools/skins_pack.py`
 (seules les images manquantes sont téléchargées). Il faut Pillow : pip install pillow."""
@@ -12,7 +13,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DD = 'https://ddragon.leagueoflegends.com/cdn/img/champion/'
 ddk = lambda c: 'FiddleSticks' if c == 'Fiddlesticks' else c
-SETS = {'t': ('tiles', (160, 160), 72, False), 'l': ('loading', (308, 560), 65, True), 'c': ('centered', (720, 405), 62, False)}
+SETS = {'t': ('tiles', (160, 160), 72, False), 'l': ('loading', (308, 560), 65, True), 'c': ('centered', (720, 405), 62, False), 'g': ('centered', (1280, 720), 82, True)}
 ca = os.path.expanduser('~/.ccr/ca-bundle.crt')
 CTX = ssl.create_default_context(cafile=ca) if os.path.exists(ca) else ssl.create_default_context()
 def get(url):
@@ -32,12 +33,13 @@ def job(a):
     if not b: return (s, c, n, 'absent' if b is None else 'erreur')
     im = Image.open(io.BytesIO(b)).convert('RGB')
     if im.size != size: im = im.resize(size, Image.LANCZOS)
+    if s == 'g': im = im.crop((260, 0, 1020, 720))
     im.save(out, 'webp', quality=q, method=6)
     return (s, c, n, 'ok')
 def main():
     sk = json.load(open(os.path.join(ROOT, 'skins.json')))
     for s in SETS: os.makedirs(os.path.join(ROOT, 'skins', s), exist_ok=True)
-    jobs = [(s, c, n) for c, l in sk.items() for n, _ in l for s, v in SETS.items() if n or v[3]]
+    jobs = [(s, c, n) for c, l in sk.items() for n, _ in l for s, v in SETS.items() if (n == 0 if s == 'g' else n or v[3])]
     res = []; t0 = time.time()
     with ThreadPoolExecutor(8) as ex:
         for i, r in enumerate(ex.map(job, jobs)):

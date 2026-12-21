@@ -64,7 +64,7 @@ with sync_playwright() as p:
         for k in ('Tab', 'Escape', 'Space'): key(pg, k)
         chk(ovh(pg), f'{tag} touches sans effet sans run')
         # ---- starter : Espace/Tab/Échap ne ferment pas, Espace ne déclenche pas le bouton qui a le focus
-        pg.click('#start'); pg.wait_for_timeout(500)
+        pg.click('#start'); pg.mouse.move(1, 1); pg.wait_for_timeout(700)
         cards = pg.evaluate("[...document.querySelectorAll('.cards .cw')].map(c=>{const r=c.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})")
         chk(len(cards) == 3 and max(c[1] for c in cards) - min(c[1] for c in cards) < 3, f'{tag} starter : 3 cartes côte à côte {cards}')
         chk(all(c[3] > c[2] * 1.3 for c in cards), f'{tag} starter : cartes verticales')

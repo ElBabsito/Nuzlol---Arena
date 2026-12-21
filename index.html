@@ -491,14 +491,6 @@ button.band{cursor:pointer}
   .tlist .cd b::before,.tlist .cd b::after,.cards .cd b::before,.cards .cd b::after{display:none!important}
   .tlist .cd .nt,.cards .cd .nt{display:inline;max-width:none;overflow:visible}
   .tlist .cd .bp,.cards .cd .bp{right:auto;left:50%;transform:translateX(-50%);bottom:16px}
-  /* starter et capture : 3 cartes côte à côte */
-  .sel{max-width:1040px;gap:18px;overflow:visible}
-  .sel h2{font-size:30px}
-  .cards{flex-direction:row;justify-content:center;gap:22px;padding:10px 0}
-  .cards .cw{flex:0 1 300px}
-  .cards .cd{height:clamp(320px,calc(100vh - 330px),520px)}
-  .picked .cw[aria-pressed=true]{transform:scale(1.05)}
-  .selbar{width:100%;max-width:460px;margin:8px auto 0}
   /* résultat d'une game */
   .box:has(.col3){max-width:560px}
   .col3{flex-direction:row}.col3>button{flex:1}
@@ -537,8 +529,8 @@ button.band{cursor:pointer}
   .box.pv>.pof,.box.dv>.dfo{grid-column:auto}
   .box.pv>.pof .pt{flex:1;align-items:flex-start}
 }
-@media (min-width:1600px) and (min-height:950px){.cards .cw{flex-basis:360px}.cards .cd{height:clamp(320px,calc(100vh - 330px),600px)}.tlist .cw,.tlist .lgw{flex-basis:280px}.tlist .cd{height:clamp(300px,calc(100vh - 300px),520px)}.sel{max-width:1200px}}
-@media (min-width:1024px) and (max-height:700px){.tlist .cd{height:280px}.cards .cd{height:300px}}
+@media (min-width:1600px) and (min-height:950px){.tlist .cw,.tlist .lgw{flex-basis:280px}.tlist .cd{height:clamp(300px,calc(100vh - 300px),520px)}}
+@media (min-width:1024px) and (max-height:700px){.tlist .cd{height:280px}}
 </style>
 <style>
 /* INVOCATION (19/12) : animation, raretés, shiny */
@@ -585,6 +577,42 @@ button.band{cursor:pointer}
 .pteam img.shy{outline:2px solid #FF9A3D;outline-offset:-1px;box-shadow:0 0 8px rgba(255,150,50,.7)}
 .shd .ivshy{color:#FFB347}
 .ivmo{color:#FFB347;font-size:15px;width:18px;text-align:center;text-shadow:0 0 6px rgba(255,150,50,.8)}
+/* CARTES À RETOURNER (21/12, PC) : écran de choix en 16:9, cartes à écarts égaux, dos « L'inconnu » ; --u = 1 px d'un écran 1920×1080 */
+.fc{position:relative;display:block}.fc .fhov,.fc .fint{width:100%;height:100%;transform-style:preserve-3d}.fc .fint{position:relative}
+.fc .fdos,.fc .flum{position:absolute;inset:0;padding:0;border:0;border-radius:0;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut))}
+.fc .fdos{display:block;padding:2px;background:linear-gradient(135deg,#6B5A2C,#C8A85A 50%,#6B5A2C);transform:rotateY(180deg);backface-visibility:hidden;outline:none;-webkit-user-select:none;user-select:none}
+.fc .fdos svg{display:block;width:100%;height:100%;clip-path:inherit;pointer-events:none}
+.fc .fdos:focus-visible{background:linear-gradient(135deg,#C8A85A,#F8EBBE 50%,#C8A85A)}
+.fc .cw{backface-visibility:hidden}.fc.dn .cw,.fc:not(.dn) .fdos{pointer-events:none}.fc.dn .fint{transform:rotateY(180deg)}
+.fc .flum{background:#FFF6DC;opacity:0;pointer-events:none;transform:translateZ(1px)}.fc.sh .flum{background:#FFD9A0}
+.fc .fhalo{position:absolute;inset:-9%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,165,60,.95),rgba(255,140,40,.4) 66%,transparent);opacity:0;transform:translateZ(-1px)}
+.ivwv{position:fixed;z-index:3;border-radius:50%;border:26px solid rgba(255,190,100,.75);filter:blur(9px);mix-blend-mode:screen;pointer-events:none}
+.ivem{position:fixed;z-index:3;border-radius:50%;background:#FFC46B;box-shadow:0 0 14px 3px rgba(255,130,30,.8);pointer-events:none}
+@media (min-width:1024px){
+  .ov.mid:has(.sel){padding:0;overflow:hidden}
+  #ovBody.sel{--u:min(calc(100vw / 1920),calc(100vh / 1080));--n:3;--cw:540;--g:calc((100vw - var(--n) * var(--cw) * var(--u)) / (var(--n) + 1));
+    width:100vw;height:100vh;max-width:none;max-height:none;padding:0;overflow:hidden;display:grid;grid-template-columns:auto;justify-content:center;align-content:center;justify-items:center;align-items:center;gap:calc(22 * var(--u)) calc(28 * var(--u))}
+  #ovBody.sel:has(.stp){grid-template-columns:1fr max-content max-content 1fr}#ovBody.sel:has(.stp)>h2{grid-column:2}#ovBody.sel:has(.stp)>.stp{grid-column:3}
+  #ovBody.sel:has(.n1){--n:1;--cw:600}#ovBody.sel:has(.n2){--n:2;--cw:600}#ovBody.sel:has(.n4){--n:4;--cw:420}
+  .sel h2{font-size:max(22px,calc(38 * var(--u)));line-height:1.2;white-space:nowrap}.sel .stp{margin:0;white-space:nowrap;font-size:max(14px,calc(20 * var(--u)))}
+  .sel .cards{grid-column:1/-1;width:100vw;display:flex;flex-direction:row;justify-content:center;gap:var(--g);padding:0;perspective:1900px;overflow:visible}
+  .cards>.cw,.cards>.fc{flex:none;width:calc(var(--cw) * var(--u));height:calc(850 * var(--u))}
+  .cards .cw,.cards .fc{--cut:calc(26 * var(--u))}.cards .cw{padding:3px}.cards .fc .cw{width:100%;height:100%}.cards .cw.shiny{padding:4px}
+  .cards .cd{height:100%;background-position:center!important}
+  .cards .cd::after{background:linear-gradient(180deg,rgba(8,10,16,0) 55%,rgba(8,10,16,.92))}
+  .cards .cd b{font-size:max(20px,calc(40 * var(--u)));bottom:max(46px,calc(78 * var(--u)))}
+  .cards .cd .bp{font-size:max(11px,calc(17 * var(--u)));padding:max(5px,calc(9 * var(--u))) max(10px,calc(18 * var(--u))) max(4px,calc(7 * var(--u)));bottom:calc(30 * var(--u))}
+  .cards .ivbadge{left:calc(28 * var(--u));top:calc(22 * var(--u));font-size:max(11px,calc(18 * var(--u)));padding:calc(5 * var(--u)) calc(15 * var(--u)) calc(3 * var(--u))}
+  .cards .fc .fhov{transition:transform .28s cubic-bezier(.3,1.4,.5,1)}
+  .cards .fc:hover .fhov,.cards>.cw:hover{transform:translateY(calc(-14 * var(--u))) scale(1.012)}
+  .cards .fc:hover .fdos,.cards .cw:not(.shiny):hover{background:linear-gradient(135deg,#C8A85A,#F8EBBE 50%,#C8A85A)}
+  .picked .cards .cw[aria-pressed=true]{transform:scale(1.02)}.picked .cards .cw[aria-pressed=false]{transform:scale(.97)}
+  .sel .selbar{grid-column:1/-1;width:calc(100vw - 2 * var(--g));max-width:none;margin:0;padding:0;gap:calc(18 * var(--u))}
+  .sel .selbar>*{min-height:0;height:max(46px,calc(72 * var(--u)))}.sel .selbar>.big{font-size:max(17px,calc(26 * var(--u)))}
+  .sel .big.all{background:#1B2334;color:var(--gold2);box-shadow:inset 0 0 0 1px #6B5A2C}.sel .big.all:disabled{opacity:.5}
+  .sel .reroll{width:max(46px,calc(72 * var(--u)));font-size:0;background:#1B2334;border-color:#6B5A2C}.sel .reroll svg{width:max(22px,calc(34 * var(--u)));height:auto}.sel .reroll:disabled{opacity:.45;cursor:default}
+  #ovBody.ivdeal>h2,#ovBody.ivdeal>.stp,#ovBody.ivdeal .selbar{opacity:0}
+}
 @media (prefers-reduced-motion:reduce){.cw.shiny,.fcard.shiny,.cw.shiny .cd::after,.ivspk,.shynote{animation:none!important}}
 </style>
 <div id="pcSky" aria-hidden="true"></div><div class="pcteam" id="pcTeam" aria-label="Cordée"></div><div class="pctip" id="pcTip" hidden></div>
@@ -605,6 +633,7 @@ const skr=(r,c,l)=>l&&(l.r==='C'||l.r==='A')?0:l&&('sk' in l)?l.sk|0:(r&&r.skin&
 const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
 const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('skins/c/${esc(id)}_${n}.webp'),${a}`:a};
+const gdBg=id=>`url('skins/g/${esc(id)}_0.webp'),${vtBg(id,0)}`;/* grandes cartes de l'écran de choix sur PC */
 const vtBg=(id,n)=>`url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* illustration verticale (cartes sur PC) */
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
@@ -869,7 +898,7 @@ function evSettle(r,e,won){
 const chainQ=(Q,done)=>{const step=()=>{const f=Q.shift();if(f)setTimeout(()=>f(step),300);else done()};step()};
 
 /* sons : vrais enregistrements CC0 (snd/, voir snd/CREDITS.txt), joués avec Web Audio */
-const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu'];
+const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny'];
 const JING={win:1,top:1,lose:1,cap:1,start:1,camp:1,palier:1,over:1};
 const SNDA={legend:['top'],summit:['cap','top']};
 let AC=null,AG={},ABUF={},nappe=null,feuN=null,windT=null,campFire=false,jEnd=0,unlocked=false;
@@ -903,7 +932,7 @@ const buzz=ms=>{if(O.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}
 
 /* fenêtres */
 function close(){if(!$('ov').hidden&&$('jBody'))SFX.jclose();$('ov').hidden=true}
-$('ov').onclick=e=>{if(e.target===$('ov')&&$('ov').dataset.dismiss==='1')close()};
+$('ov').onclick=e=>{if((e.target===$('ov')||isPC()&&e.target===$('ovBody')&&e.target.classList.contains('sel'))&&$('ov').dataset.dismiss==='1')close()};
 function modal(k,id,title,text,btns,dismiss){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
   $('ovBody').className='box';
@@ -920,18 +949,18 @@ function sheet(title,html,bind){
 
 /* actions */
 function chooser(o){
-  let sel=null;
+  let sel=null;FL=null;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=o.dismiss?'1':'';$('ovBody').className='sel';
   const iv=o.inv||null;
-  const card=c=>{const sh=iv&&iv.sh===c;return `<button class="pk cw${sh?' shiny':''}" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${sh?', shiny, build et skin au choix':o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]||sh?' hb':''}" style="background-image:url('art/${esc(c)}.webp');--vt:${vtBg(c,0)}">${sh?'<span class="ivbadge">✦ Shiny</span><span class="ivspk" style="left:14%;top:30%"></span><span class="ivspk" style="left:78%;top:22%;animation-delay:.5s"></span><span class="ivspk" style="left:60%;top:62%;animation-delay:1s"></span>':''}<b><span class="nt">${esc(nm(c))}</span></b>${sh?'<em class="bp ivbp top">Build et skin au choix</em>':pill(o.builds&&o.builds[c])}</span></button>`};
+  const card=c=>{const sh=iv&&iv.sh===c;return `<button class="pk cw${sh?' shiny':''}" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${sh?', shiny, build et skin au choix':o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]||sh?' hb':''}" style="background-image:url('art/${esc(c)}.webp');--vt:${gdBg(c)}">${sh?'<span class="ivbadge">✦ Shiny</span><span class="ivspk" style="left:14%;top:30%"></span><span class="ivspk" style="left:78%;top:22%;animation-delay:.5s"></span><span class="ivspk" style="left:60%;top:62%;animation-delay:1s"></span>':''}<b><span class="nt">${esc(nm(c))}</span></b>${sh?'<em class="bp ivbp top">Build et skin au choix</em>':pill(o.builds&&o.builds[c])}</span></button>`};
   $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2>${o.head||''}<div class="cards n${o.ids.length}">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">${esc(o.cancelT||'Annuler')}</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
-  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{if(B.classList.contains('ivon'))return;sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));$(o.okId).disabled=false;SFX.card()});
+  B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{if(B.classList.contains('ivon')||FL&&!FL.all())return;sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));const k=$(o.okId);k.disabled=false;k.textContent=o.ok;if(FL)SFX.jopen();else SFX.card()});
   $(o.okId).onclick=()=>{if(!sel)return;if(iv&&iv.sh===sel&&o.builds){const s0=sel;invClean();shinyBuild(s0,b=>{o.builds[s0]=b;shinySkin(s0,k=>{close();o.onOk(s0,k)})});return}close();o.onOk(sel)};
   if(o.cancel)$(o.cancelId).onclick=o.onCancel||close;
   const re=$('cpRe');if(re&&o.onReroll)re.onclick=o.onReroll;
   ov.hidden=false;fitNames(B);
-  if(iv&&iv.anim)invPlay(iv.t,o.ids.indexOf(iv.sh),o.onShown);
+  if(iv&&iv.anim)invPlay(iv.t,o.ids.indexOf(iv.sh),o.onShown,o);
 }
 /* INVOCATION (19/12) : rareté tirée à chaque arrivée de champions (starters, captures, relances),
    animation « étoiles + cercle » avant l'écran de choix, shiny (build au choix).
@@ -1006,10 +1035,58 @@ function shyNote(c,camp){
   document.body.appendChild(e);IVS.p('shycard');buzz(30);
   setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400);
 }
+/* ---- cartes à retourner (21/12, PC) : après l'éclair, les cartes arrivent face cachée en éventail, s'écartent sur tout l'écran, et le joueur les retourne
+   (clic, Espace = la suivante, « Tout retourner » = le shiny en dernier) ; une fois toutes retournées, il en choisit une. Rechargement et animations réduites : cartes déjà face visible. ---- */
+let FL=null,flLast=0;
+const DOSW={1:600,2:600,3:540,4:420};
+/* dos « L'inconnu » : image peinte (img/dos-inconnu.webp) + contour doré tracé à la largeur de la carte */
+function dosSvg(w,h){
+  const oct=(m,c)=>`M${m+c} ${m}H${w-m-c}L${w-m} ${m+c}V${h-m-c}L${w-m-c} ${h-m}H${m+c}L${m} ${h-m-c}V${m+c}z`,id='dosP'+w,
+  metal=(d,l)=>`<path stroke="#120C04" stroke-width="${l+5}" d="${d}"/><path stroke="url(#${id})" stroke-width="${l}" d="${d}"/><path stroke="#FFF0C0" stroke-width="${Math.max(.8,l*.2)}" opacity=".6" transform="translate(-.8 -.8)" d="${d}"/>`,
+  gem=(x,y,a,b)=>`<g stroke="none"><path fill="#120C04" d="M${x} ${y-b-4}L${x+a+4} ${y}L${x} ${y+b+4}L${x-a-4} ${y}z"/><path fill="#E9CB82" d="M${x} ${y-b}L${x} ${y}L${x-a} ${y}z"/><path fill="#C39A4B" d="M${x} ${y-b}L${x+a} ${y}L${x} ${y}z"/><path fill="#A67E38" d="M${x-a} ${y}L${x} ${y}L${x} ${y+b}z"/><path fill="#7A5A25" d="M${x+a} ${y}L${x} ${y+b}L${x} ${y}z"/><path fill="#D9B566" d="M${x} ${y-b*.5}L${x+a*.5} ${y}L${x} ${y+b*.5}L${x-a*.5} ${y}z"/></g>`,
+  c4=f=>[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].map(q=>f(...q)).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}"><stop offset="0" stop-color="#E3C275"/><stop offset=".2" stop-color="#A9823D"/><stop offset=".42" stop-color="#D8B463"/><stop offset=".62" stop-color="#8F6B2F"/><stop offset=".82" stop-color="#C9A351"/><stop offset="1" stop-color="#84622A"/></linearGradient></defs><rect width="${w}" height="${h}" fill="#0A1122"/><image href="img/dos-inconnu.webp" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><path fill="#0A1122" fill-rule="evenodd" d="M0 0H${w}V${h}H0z${oct(22,30)}"/><path stroke="#000" stroke-width="16" opacity=".28" d="${oct(30,27)}"/>${metal(oct(20,29),5)}<path stroke="#C9A45A" stroke-width="1.2" opacity=".75" d="${oct(32,24)}"/>${metal(c4((x,y,a,b)=>`M${x+a*42} ${y+b*122}V${y+b*76}L${x+a*76} ${y+b*42}H${x+a*122}`),2.6)}${c4((x,y,a,b)=>gem(x+a*76,y+b*76,14,14))}${gem(w/2,20,13,17)}${gem(w/2,h-20,13,17)}</svg>`}
+function flipWrap(cards,shI,o,sp){
+  const ov=$('ov'),B=$('ovBody'),ok=$(o.okId),re=$('cpRe'),n=cards.length,an=(e,k,d,x)=>e.animate(k,{duration:d/sp,easing:'ease-out',fill:'both',...x});
+  const C=cards.map((e,i)=>{const f=document.createElement('div');f.className='fc dn'+(i===shI?' sh':'');
+    f.innerHTML=`<div class="fhov"><i class="fhalo"></i><div class="fint"><button class="fdos" type="button" aria-label="Carte ${i+1}, face cachée">${dosSvg(DOSW[n]||540,850)}</button><i class="flum"></i></div></div>`;
+    e.replaceWith(f);const fi=f.querySelector('.fint');fi.insertBefore(e,fi.firstChild);e.tabIndex=-1;
+    const c={f,e,fi,hv:f.querySelector('.fhov'),bk:f.querySelector('.fdos'),lit:f.querySelector('.flum'),halo:f.querySelector('.fhalo'),sh:i===shI,up:0};/* toute la carte réagit, même si le clic tombe pendant la fin du mouvement */
+    f.onclick=ev=>{if(!c.up)F.flip(c);else if(!e.contains(ev.target)&&F.all())e.click()};return c});
+  ok.textContent='Tout retourner';ok.classList.add('all');ok.disabled=true;if(re)re.disabled=true;
+  const live=()=>FL===F&&!ov.hidden&&B.contains(C[0].f),later=(f,ms)=>setTimeout(()=>{if(live())f()},ms/sp);
+  const F={ready:false,all:()=>C.every(c=>c.up===2),live,
+    /* arrivée : paquet en éventail au centre, puis chacune à sa place ; renvoie la durée */
+    deal(fast,push,lt){const W=innerWidth,u=Math.min(W/1920,innerHeight/1080),k=fast?.55:1;
+      C.forEach((c,i)=>{const q=c.f.getBoundingClientRect(),dx=W/2-q.left-q.width/2,r=(i-(n-1)/2)*7,m=`translate3d(${dx+r*9*u}px,0,${i*2}px) scale(.8) rotate(${r}deg)`;
+        push(an(c.f,[{transform:`translate3d(${dx}px,${220*u}px,${i-900}px) scale(.45)`,opacity:0},{transform:m,opacity:1,offset:.4},{transform:m,offset:.52,easing:'cubic-bezier(.3,1.2,.5,1)'},{transform:'none',opacity:1}],1200*k,{delay:120*k/sp,fill:'backwards'}))});
+      lt(()=>SFX.team(),750*k/sp);return 1330*k/sp},
+    go(){if(this.ready||!live())return;this.ready=true;ok.disabled=false},
+    next(){const c=C.find(c=>!c.up);if(this.ready&&c)this.flip(c)},
+    flipAll(){if(!this.ready)return;C.filter(c=>!c.up).sort((a,b)=>a.sh-b.sh).forEach((c,i)=>later(()=>c.up||this.flip(c),i*300))},
+    flip(c){if(!this.ready||c.up)return;c.up=1;const d=c.sh?890:0;
+      /* shiny : la carte tremble 0,9 s, le choc du son tombe à 1,1 s, au milieu du retournement */
+      if(c.sh){SFX.shiny();buzz(30);an(c.halo,[{opacity:0},{opacity:.55,offset:.6},{opacity:1}],d,{easing:'ease-in'});
+        an(c.hv,[...Array(25)].map((_,i)=>{const a=(i%2?1:-1)*i*.42;return{transform:`translateX(${a}px) rotate(${a*.09}deg)`}}),d,{fill:'none',easing:'linear'})}
+      later(()=>{if(!c.sh){let k;do k=1+Math.floor(Math.random()*6);while(k===flLast);flLast=k;snd('flip'+k)}
+        c.f.classList.remove('dn');c.bk.tabIndex=-1;c.e.tabIndex=0;
+        an(c.fi,[{transform:'rotateY(180deg)'},{transform:'translateZ(170px) rotateY(88deg)',offset:.45},{transform:'translateZ(60px) rotateY(-6deg)',offset:.8},{transform:'none'}],560,{easing:'cubic-bezier(.4,0,.3,1)',fill:'none'});
+        an(c.lit,[{opacity:0},{opacity:.9,offset:.42},{opacity:0}],720);if(c.sh)an(c.halo,[{opacity:1},{opacity:.55}],900);
+        later(()=>this.burst(c),210);
+        later(()=>{c.up=2;if(this.all()){ok.classList.remove('all');ok.textContent='Choisis un champion';ok.disabled=true;if(re)re.disabled=false;LG('flip:fin',0)}},565)},d)},
+    /* éclat au milieu du retournement ; shiny : onde, braises et secousse */
+    burst(c){const q=c.f.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,u=Math.min(innerWidth/1920,innerHeight/1080);
+      const mk=(cl,z,l,t)=>{const e=document.createElement('i');e.className=cl;e.style.cssText=`left:${l}px;top:${t}px;width:${z}px;height:${z}px`;ov.appendChild(e);return e},rm=a=>{a.onfinish=a.oncancel=()=>a.effect.target.remove()};
+      const z=(c.sh?1700:1150)*u;rm(an(mk('ivsp'+(c.sh?' o':''),z,x-z/2,y-z/2),[{transform:'scale(.2)',opacity:1},{transform:'scale(1)',opacity:0}],c.sh?900:650));
+      if(!c.sh)return;const w=600*u;rm(an(mk('ivwv',w,x-w/2,y-w/2),[{transform:'scale(.3)',opacity:1},{transform:'scale(4.2)',opacity:0}],1000,{easing:'cubic-bezier(.1,.7,.3,1)'}));
+      for(let i=0;i<34;i++){const a=Math.random()*6.28,d=(260+Math.random()*420)*u;rm(an(mk('ivem',(5+Math.random()*9)*u,x+Math.cos(a)*q.width*.42,y+Math.sin(a)*q.height*.42),[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.6-(160+Math.random()*160)*u}px) scale(.2)`,opacity:0}],1100+Math.random()*1100,{easing:'cubic-bezier(.1,.7,.4,1)'}))}
+      const K=[0,14,-11,8,-6,4,-2,0].map((v,i)=>({transform:`translate(${(i%2?1:-1)*v*.4*u}px,${v*u}px)`}));[B,ov.querySelector('.ivv')].forEach(e=>e&&an(e,K,520,{fill:'none',easing:'linear'}))}};
+  ok.addEventListener('click',e=>{if(live()&&!F.all()){e.stopImmediatePropagation();F.flipAll()}},true);
+  return FL=F}
 /* ---- vidéo d'invocation (20/12) : remplace l'animation « étoiles + cercle ».
-   Une vidéo par rareté, en 16:9 pour le PC depuis le 21/12 (vid/inv16-*.webm, 1920×1080, son compris) ; à l'éclair (IVV), le jeu prend le relais : flash, fond de l'écran de choix à 85 %
+   Une vidéo par rareté, en 16:9 pour le PC depuis le 21/12 (vid/inv16b-*.webm, 1920×1080, son compris) ; à l'éclair (IVV), le jeu prend le relais : flash, fond de l'écran de choix à 85 %
    par-dessus la dernière image, puis les cartes arrivent en alternance (gauche, droite, gauche, droite) avec leur son de carte. ---- */
-const IVV={nor:8.5,med:8.5,epi:11.541667,leg:11.5,epl:14.541667,bt4:14.541667,btl:11.5},IVVF=t=>'vid/inv16-'+t+'.webm';
+const IVV={nor:8.5,med:8.5,epi:11.541667,leg:11.5,epl:14.541667,bt4:14.541667,btl:11.5},IVVF=t=>'vid/inv16b-'+t+'.webm';
 const IVB={};
 const ivBlob=t=>IVB[t]?Promise.resolve(IVB[t]):fetch(IVVF(t)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>IVB[t]=URL.createObjectURL(b));
 /* vidéos gardées pour le hors connexion (cache nz-vid du service worker), en arrière-plan, une fois le jeu chargé */
@@ -1017,13 +1094,13 @@ function ivPrefetch(){if(!('caches' in window)||window.__nzNoVidPre)return;cache
 setTimeout(ivPrefetch,6000);
 const ivReduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 let IV=null;
-function invClean(only){if(!only)document.querySelectorAll('.ivsp').forEach(e=>e.remove());const l=only||document.querySelector('.ivv');if(!l||!l.isConnected)return;const v=l.querySelector('video');if(v){try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}}l.remove()}
+function invClean(only){if(!only)document.querySelectorAll('.ivsp,.ivwv,.ivem').forEach(e=>e.remove());const l=only||document.querySelector('.ivv');if(!l||!l.isConnected)return;const v=l.querySelector('video');if(v){try{v.pause()}catch(e){}v.removeAttribute('src');try{v.load()}catch(e){}}l.remove()}
 /* lance la vidéo sur l'écran de choix déjà affiché (#ovBody .cw) ; t = rareté, shI = index de la carte shiny (-1 sinon) */
-function invPlay(t,shI,done){
+function invPlay(t,shI,done,o){
   const B=$('ovBody'),ov=$('ov'),cards=[...B.querySelectorAll('.cw')];
   if(IV)invStop();invClean();
   if(!INVON()||ivReduced()||!cards.length||cards.length!==IVN[t]){done&&done();return}
-  const sp=window.__nzInvFast?8:1,T=IVV[t],dis=ov.dataset.dismiss;ov.dataset.dismiss='';B.classList.add('ivon');ov.classList.add('ivov');
+  const sp=window.__nzInvFast?8:1,T=IVV[t],dis=ov.dataset.dismiss,F=isPC()&&o?flipWrap(cards,shI,o,sp):null;ov.dataset.dismiss='';B.classList.add('ivon');ov.classList.add('ivov');
   const L=document.createElement('div');L.className='ivv';L.setAttribute('aria-hidden','true');
   L.innerHTML='<canvas class="ivamb" width="32" height="18"></canvas><video playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="ivdim"></div><div class="ivfx"></div>';
   ov.insertBefore(L,ov.firstChild);
@@ -1035,13 +1112,14 @@ function invPlay(t,shI,done){
   /* fin : cartes en place, retour de l'écran de choix normal (la dernière image reste derrière le fond) */
   const finish=()=>{if(st.done)return;st.done=true;cancelAnimationFrame(st.raf);st.timers.forEach(clearTimeout);st.anims.forEach(a=>{try{a.finish()}catch(e){}});
     ov.querySelectorAll('.ivtr,.ivsp').forEach(e=>e.remove());cards.forEach(e=>e.classList.remove('ivw'));
-    B.classList.remove('ivon','ivarr');ov.classList.remove('ivov');ov.dataset.dismiss=dis;L.classList.add('ivdone');
+    B.classList.remove('ivon','ivarr','ivdeal');ov.classList.remove('ivov');ov.dataset.dismiss=dis;if(F)F.go();L.classList.add('ivdone');
     IV=null;removeEventListener('keydown',key,true);ov.removeEventListener('click',tap,true);removeEventListener('resize',fit);document.removeEventListener('visibilitychange',vis);done&&done()};
   /* son de la vidéo coupé en douceur quand on passe */
   const hush=()=>{const v0=V.volume;let k=0;const f=()=>{k++;V.volume=Math.max(0,v0*(1-k/6));if(k<6)setTimeout(f,25);else V.pause()};f()};
   /* arrivée des cartes (validée le 20/12) : 1re de la gauche, 2e de la droite… ; 0,5 s, léger dépassement, traînée, décalage 0,28 s, petit éclat doré */
   const arrive=fast=>{
     B.classList.remove('ivon');B.classList.add('ivarr');ov.classList.remove('ivov');
+    if(F){B.classList.add('ivdeal');later(finish,F.deal(fast,a=>st.anims.push(a),later));return}
     const W=innerWidth,dur=(fast?260:500)/sp,gap=(fast?70:280)/sp,d0=(fast?0:180)/sp;
     cards.forEach((e,i)=>{
       const q=e.getBoundingClientRect(),dir=i%2?1:-1,dx=dir*(dir<0?q.right+30:W-q.left+30),sh=i===shI,dl=d0+i*gap;
@@ -1664,6 +1742,7 @@ const pcFree=()=>(!pcOv()&&!pcSouv())||pcClosable();
 function pcKey(k){
   if(k==='Tab'){if(pcOv()&&pcCls()==='tscr'){close();return}if(S.run&&pcFree()){pcCloseAll();openTeam()}return}
   if(k==='Escape'){if(pcIsOpts()){close();return}if(S.run&&pcFree()){pcCloseAll();openOpts()}return}
+  if(k===' '&&FL&&FL.live()&&!FL.all()){FL.next();return}
   if(k===' '){if(pcOv()||pcSouv()){if(pcClosable()){pcCloseAll();SFX.tap()}return}
     const c=$('cur'),m=$('mtn');if(c){m.style.scrollBehavior='smooth';m.scrollTop=Math.max(0,c.offsetTop-m.clientHeight*.55)}}
 }
