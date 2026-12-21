@@ -1,5 +1,5 @@
 # Invocation : rareté à chaque arrivée de champions (starters, captures, relances) ; depuis le 20/12, une VIDÉO par rareté
-# (vid/inv-*.webm) remplace l'animation « étoiles + cercle » : éclair au bon moment, cartes en alternance gauche/droite par-dessus
+# (vid/inv16-*.webm, 16:9 depuis le 21/12) remplace l'animation « étoiles + cercle » : éclair au bon moment, cartes en alternance gauche/droite par-dessus
 # la dernière image, cadres dorés, plus de bandeau de rareté, 4 cartes sans défiler ; shiny (build + skin au choix, notification,
 # build à volonté), pactes, toucher / touche = passer, rechargement, vidéo absente, animations réduites, sons ; 320 → 412 px et PC
 import os, json, time
@@ -17,7 +17,7 @@ st = lambda pg: pg.evaluate(f"JSON.parse(localStorage.getItem('{SK}')||'{{}}').r
 N = {'med': 2, 'nor': 3, 'bt4': 3, 'btl': 3, 'epi': 4, 'leg': 3, 'epl': 4}
 ANIM = "(()=>{const B=document.getElementById('ovBody');return B.classList.contains('ivon')||B.classList.contains('ivarr')})()"
 VID = "document.getElementById('ovBody').classList.contains('ivon')"
-IVV = {'nor': 8, 'med': 9.291667, 'epi': 11.041667, 'leg': 11.458333, 'epl': 13.958333, 'bt4': 14.583333, 'btl': 12.875}
+IVV = {'nor': 8.5, 'med': 8.5, 'epi': 11.541667, 'leg': 11.5, 'epl': 14.541667, 'bt4': 14.541667, 'btl': 11.5}
 GOLD = "[...document.querySelectorAll('#ovBody .cw:not(.shiny)')].every(e=>getComputedStyle(e).backgroundImage.includes('200, 168, 90'))"
 FIT = "(()=>{const B=document.getElementById('ovBody');const c=[...B.querySelectorAll('.cw')].map(e=>e.getBoundingClientRect());return B.scrollHeight<=B.clientHeight+1&&c.every(q=>q.top>=-1&&q.bottom<=innerHeight+1)&&document.getElementById(document.querySelector('.selbar .big').id).getBoundingClientRect().bottom<=innerHeight+1})()"
 NAMES = "[...document.querySelectorAll('#ovBody .cw.shiny .nt')].every(n=>n.scrollWidth<=n.clientWidth+1)&&[...document.querySelectorAll('#ovBody .cw.shiny .cd b')].every(b=>parseFloat(getComputedStyle(b).fontSize)>=20)"
@@ -81,7 +81,7 @@ with sync_playwright() as p:
         for tier in (['nor', 'med', 'epi', 'leg', 'epl', 'bt4', 'btl'] if W in (390, 393) else ['epl', 'epi', 'med', 'leg']):
             pg.vids.clear(); startOpen(pg, tier); pg.wait_for_timeout(250)
             chk(pg.evaluate(VID) and pg.locator('#ov .ivv video').count() == 1, f'{W} {tier} : vidéo lancée')
-            chk(f'inv-{tier}.webm' in pg.vids and len(set(pg.vids)) == 1, f'{W} {tier} : bonne vidéo ({pg.vids})')
+            chk(f'inv16-{tier}.webm' in pg.vids and len(set(pg.vids)) == 1, f'{W} {tier} : bonne vidéo ({pg.vids})')
             chk(not pg.evaluate(VIS) or not pg.evaluate("getComputedStyle(document.querySelector('#ovBody .cards')).visibility==='visible'"), f'{W} {tier} : cartes cachées pendant la vidéo')
             chk(pg.evaluate("(()=>{const v=document.querySelector('.ivv video');return !v.paused&&v.currentTime>0})()"), f'{W} {tier} : la vidéo joue')
             d = endanim(pg)
@@ -212,7 +212,7 @@ with sync_playwright() as p:
         ctx, pg, errs = newctx(b, W, H)
         for tier in ('epi', 'med', 'leg', 'bt4', 'btl', 'epl', 'nor'):
             pg.vids.clear(); put(pg, mk(2, team=('Ahri', 'Garen', 'Lux'), caps=0), tier); win(pg)
-            chk(pg.locator('#cpOk').count() == 1 and pg.evaluate(VID) and f'inv-{tier}.webm' in pg.vids, f'{W} capture {tier} : vidéo au round gagné')
+            chk(pg.locator('#cpOk').count() == 1 and pg.evaluate(VID) and f'inv16-{tier}.webm' in pg.vids, f'{W} capture {tier} : vidéo au round gagné')
             endanim(pg); chk(pg.locator('#ovBody .cw').count() == N[tier] and pg.evaluate(VIS) and pg.evaluate(GOLD) and pg.evaluate(FIT), f'{W} capture {tier} : {N[tier]} champions dorés, sans défiler')
             tag = ' '.join(pg.inner_text('#ovBody').split()); chk(not any(x in tag for x in ('Épique', 'Légendaire', 'Médiocre', 'champions')), f'{W} capture {tier} : pas de bandeau ({tag[:60]!r})')
             if W == 390 and tier in ('epi', 'epl'): pg.screenshot(path=os.path.join(srv.SHOTS, f'invocation_capture_{tier}.png'))

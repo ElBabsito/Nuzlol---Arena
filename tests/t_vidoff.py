@@ -1,5 +1,6 @@
 # Vidéos d'invocation hors connexion (20/12) : rangées en arrière-plan dans le cache nz-vid du service worker,
-# puis jouées sans réseau (starter et capture), page rechargée hors ligne ; ancien cache nz-v4 remplacé par nz-v5
+# puis jouées sans réseau (starter et capture), page rechargée hors ligne ; ancien cache nz-v5 remplacé par nz-v6 ;
+# 21/12 : vidéos 16:9 (vid/inv16-*.webm), les anciennes verticales (vid/inv-*.webm) sont retirées du cache nz-vid
 import srv
 from playwright.sync_api import sync_playwright
 ok = fail = 0
@@ -15,12 +16,14 @@ with sync_playwright() as p:
     srv.routes(ctx, inv=True)
     ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts',JSON.stringify({sfx:false,vib:false,vs:80,amb:false}));const f=localStorage.getItem('__inv');if(f)window.__nzInv=f;window.__nzInvFast=1")
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto('http://127.0.0.1:8765/rien.html'); pg.wait_for_timeout(200)
+    pg.evaluate("caches.open('nz-vid').then(c=>c.put('/vid/inv-nor.webm',new Response('ancienne')))")
     pg.goto('http://127.0.0.1:8765/index.html'); pg.wait_for_timeout(1500)
     chk(pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))"), 'service worker actif')
     pg.reload(); pg.wait_for_timeout(9000)
     got = pg.evaluate("caches.open('nz-vid').then(c=>c.keys()).then(k=>k.map(r=>r.url.split('/').pop()))")
-    chk(sorted(got) == sorted(f'inv-{k}.webm' for k in K), f'les 7 vidéos rangées en arrière-plan ({got})')
-    names = pg.evaluate("caches.keys()"); chk('nz-v5' in names and 'nz-v4' not in names and 'nz-vid' in names, f'caches {names}')
+    chk(sorted(got) == sorted(f'inv16-{k}.webm' for k in K), f'les 7 vidéos rangées en arrière-plan ({got})')
+    names = pg.evaluate("caches.keys()"); chk('nz-v6' in names and 'nz-v5' not in names and 'nz-vid' in names, f'caches {names}')
     ctx.set_offline(True)
     for k in ('epl', 'med'):
         pg.evaluate(f"localStorage.removeItem('nuzlocke-arena-v2');localStorage.setItem('__inv','{k}')"); pg.reload(); pg.wait_for_timeout(900)

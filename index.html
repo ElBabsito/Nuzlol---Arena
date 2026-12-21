@@ -1007,9 +1007,9 @@ function shyNote(c,camp){
   setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400);
 }
 /* ---- vidéo d'invocation (20/12) : remplace l'animation « étoiles + cercle ».
-   Une vidéo par rareté (vid/inv-*.webm, son compris) ; à l'éclair (IVV), le jeu prend le relais : flash, fond de l'écran de choix à 85 %
+   Une vidéo par rareté, en 16:9 pour le PC depuis le 21/12 (vid/inv16-*.webm, 1920×1080, son compris) ; à l'éclair (IVV), le jeu prend le relais : flash, fond de l'écran de choix à 85 %
    par-dessus la dernière image, puis les cartes arrivent en alternance (gauche, droite, gauche, droite) avec leur son de carte. ---- */
-const IVV={nor:8,med:9.291667,epi:11.041667,leg:11.458333,epl:13.958333,bt4:14.583333,btl:12.875},IVVF=t=>'vid/inv-'+t+'.webm';
+const IVV={nor:8.5,med:8.5,epi:11.541667,leg:11.5,epl:14.541667,bt4:14.541667,btl:11.5},IVVF=t=>'vid/inv16-'+t+'.webm';
 const IVB={};
 const ivBlob=t=>IVB[t]?Promise.resolve(IVB[t]):fetch(IVVF(t)).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>IVB[t]=URL.createObjectURL(b));
 /* vidéos gardées pour le hors connexion (cache nz-vid du service worker), en arrière-plan, une fois le jeu chargé */
@@ -1025,11 +1025,11 @@ function invPlay(t,shI,done){
   if(!INVON()||ivReduced()||!cards.length||cards.length!==IVN[t]){done&&done();return}
   const sp=window.__nzInvFast?8:1,T=IVV[t],dis=ov.dataset.dismiss;ov.dataset.dismiss='';B.classList.add('ivon');ov.classList.add('ivov');
   const L=document.createElement('div');L.className='ivv';L.setAttribute('aria-hidden','true');
-  L.innerHTML='<canvas class="ivamb" width="18" height="32"></canvas><video playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="ivdim"></div><div class="ivfx"></div>';
+  L.innerHTML='<canvas class="ivamb" width="32" height="18"></canvas><video playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="ivdim"></div><div class="ivfx"></div>';
   ov.insertBefore(L,ov.firstChild);
   const V=L.querySelector('video'),amb=L.querySelector('.ivamb'),ax=amb.getContext('2d'),fx=L.querySelector('.ivfx');
   const st={phase:'load',done:false,raf:0,anims:[],timers:[]};
-  const fit=()=>{const w=innerWidth,h=innerHeight,ct=Math.min(w/720,h/1280),cv=Math.max(w/720,h/1280),s=Math.min(cv,ct*1.15);V.style.width=720*s+'px';V.style.height=1280*s+'px'};fit();
+  const fit=()=>{const w=innerWidth,h=innerHeight,ct=Math.min(w/1920,h/1080),cv=Math.max(w/1920,h/1080),s=Math.min(cv,ct*1.15);V.style.width=1920*s+'px';V.style.height=1080*s+'px'};fit();
   const vol=()=>{V.volume=O.sfx?Math.min(1,vcurve(O.vs)*1.2):0;V.muted=!O.sfx||!O.vs};vol();
   const later=(f,ms)=>st.timers.push(setTimeout(f,ms));
   /* fin : cartes en place, retour de l'écran de choix normal (la dernière image reste derrière le fond) */
@@ -1062,7 +1062,7 @@ function invPlay(t,shI,done){
     st.anims.push(fx.animate([{opacity:0},{opacity:1,offset:.08},{opacity:0}],{duration:(fast?380:900)/sp,easing:'ease-out',fill:'forwards'}));
     L.classList.add('ivlit');arrive(fast)};
   const loop=()=>{if(st.done||st.phase==='cards')return;
-    if(V.videoWidth&&!document.hidden)try{ax.drawImage(V,0,0,18,32)}catch(e){}
+    if(V.videoWidth&&!document.hidden)try{ax.drawImage(V,0,0,32,18)}catch(e){}
     if(V.currentTime>=T-.02/sp||V.ended)return reveal(false);st.raf=requestAnimationFrame(loop)};
   const start=()=>{if(st.done||st.phase!=='load')return;st.phase='video';V.playbackRate=sp;vol();
     const p=V.play();LG('inv:video-'+t,0);window.__nzIvLast=t;
