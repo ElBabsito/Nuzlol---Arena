@@ -1391,21 +1391,23 @@ const evBul=(k,p3,al)=>`<button type="button" class="evt${al?' al':''}" aria-des
 const evTo=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('attente')),ms))]);
 const evNom=(c,n)=>{const e=SK&&SK[c]&&SK[c].find(x=>x[0]===n);return !n||!e?nm(c):e[1]};
 /* joue les évolutions en attente, l'une après l'autre, puis passe à la suite */
+let EVR1=0;/* une seule file à la fois ; une erreur d'affichage n'arrête jamais le jeu */
 async function evoRun(next){
+  const j=++EVR1;
   const r=S.run;if(!r||!r.evq||!r.evq.length){if(r)delete r.evq;return next()}
   let L=null;try{L=await evTo(loadLin(),6000)}catch(e){}
-  if(S.run!==r)return;if(!L)return next();/* lignées pas chargées : l'évolution reste en attente */
+  if(S.run!==r||j!==EVR1)return;if(!L)return next();/* lignées pas chargées : l'évolution reste en attente */
   const q=r.evq[0],c=q.c;if(!L[c]||!r.team.includes(c)&&!resv(r).includes(c)){r.evq.shift();save();return evoRun(next)}
   let l=(r.lin||{})[c];
   if(!l){const A=L[c].l;if(!q.b){q.b=A.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,q.ch?3:1);save()}
-    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B):B[0]||A[0];if(S.run!==r)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n}}
+    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B).catch(()=>pick(B)):B[0]||A[0];if(S.run!==r||j!==EVR1)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n}}
   let i=EVP.indexOf(q.p);while(i>0&&l.s[i]<0)i--;/* pas d'évolution à ce palier : le skin reste */
   const n=l.s[i],av=skinOf(c);r.evq.shift();if(!r.evq.length)delete r.evq;
   if(n===av||n<0){if(r.ux&&r.ux[c])delete r.ux[c][av];save();render(true);SFX[q.p===P3?'legend':'palier']();return evoRun(next)}
   const el=l.e[i]||'lumiere',x=q.p<P3&&q.x||0;(r.skin=r.skin||{})[c]=n;if(x)((r.ux=r.ux||{})[c]=r.ux[c]||{})[n]=[x,av,el,q.p];else if(r.ux&&r.ux[c])delete r.ux[c][n];
   const g=r.log.find(z=>z.h===q.h&&z.c===c&&z.r==='V');if(g)g.evo=[q.p,x,n];save();
-  await evPlay({c,av,ap:n,el,x,p:q.p,k:q.p===P3?'leg':x?'ins':shyOf(c)?'shy':'nor'});
-  if(S.run!==r)return;close();if(x){pSrc(c,n);img(c,n)}render(true);evoRun(next)}
+  await evPlay({c,av,ap:n,el,x,p:q.p,k:q.p===P3?'leg':x?'ins':shyOf(c)?'shy':'nor'}).catch(()=>{});
+  if(S.run!==r||j!==EVR1)return;close();if(x){pSrc(c,n);img(c,n)}render(true);evoRun(next)}
 function evScr(){const ov=$('ov'),B=$('ovBody');invClean();ov.className='ov evov';ov.dataset.dismiss='';B.className='escr'+(innerHeight>innerWidth?' ph':'');B.innerHTML='<div class="est"></div>';ov.hidden=false;return B.firstChild}
 const evCv=cv=>{const w=cv.clientWidth*(devicePixelRatio||1),W=Math.min(isPC()?1920:1280,Math.max(960,Math.round(w/160)*160));if(cv.width!==W){cv.width=W;cv.height=W*9/16}};
 /* l'animation plein écran, puis le nom du skin et la raison s'il est instable */

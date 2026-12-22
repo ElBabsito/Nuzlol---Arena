@@ -23,6 +23,7 @@ def run_one(pg,seed,vp):
                 else:pg.wait_for_timeout(1500)
                 pg.wait_for_timeout(700);continue
             if pg.locator('.escr').count():  # évolution (22/12) : arbre des lignées ou animation
+                pg.wait_for_selector('.li,.ecv[role=img]',timeout=20000)
                 if pg.locator('.li').count():
                     k=pg.locator('.li').nth(rnd.randrange(pg.locator('.li').count()));k.click()
                     pg.wait_for_timeout(120)
