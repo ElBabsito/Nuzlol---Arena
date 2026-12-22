@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.click('#ovBody .row2 button');w(pg,400)
     # 5) défaite : confirmation puis jingle
     clr(pg);pg.click('#cur');w(pg)
-    if pg.locator('#ovBody .pk').count():pg.locator('#ovBody .pk').first.click();w(pg)
+    if pg.locator('#ovBody .pk:not(.ko)').count():pg.locator('#ovBody .pk:not(.ko)').first.click();w(pg)
     pg.click('#gL');w(pg);chk('lose' not in names(pg),'pas de jingle avant confirmation')
     clr(pg);pg.click('#ovBody button.defeat');w(pg,500);chk(names(pg)==['lose'],'défaite : %s'%names(pg))
     pg.screenshot(path=SHOTS+'/s_montagne.png')
