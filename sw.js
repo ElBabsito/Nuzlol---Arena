@@ -4,7 +4,7 @@
    Illustrations de skins (serveurs de Riot) : cache d'abord, 400 images gardées au maximum.
    Skins rangés dans le jeu (skins/) : cache d'abord, dans nz-pack (rempli en arrière-plan par la page), jamais vidé.
    Vidéos d'invocation (vid/) : cache d'abord, dans nz-vid (rempli en arrière-plan par la page), jamais vidé. */
-const V='nz-v11',SK='nz-skins',PACK='nz-pack',VID='nz-vid',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png','img/montagne-v1.webp','img/dos-inconnu.webp','img/camp-v1.webp',...SND];
+const V='nz-v12',SK='nz-skins',PACK='nz-pack',VID='nz-vid',MAX=400,SND=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny'].map(n=>'snd/'+n+'.mp3'),SHELL=['./','index.html','manifest.webmanifest','skins.json','icon-192.png','icon-512.png','img/montagne-v1.webp','img/dos-inconnu.webp','img/camp-v1.webp',...SND];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==SK&&x!==PACK&&x!==VID).map(x=>caches.delete(x))))
   /* 21/12 : anciennes vidéos verticales (vid/inv-*.webm) retirées du cache, remplacées par les 16:9 ; vid/inv16b-*.webm = son coupé en fondu après l'éclair */

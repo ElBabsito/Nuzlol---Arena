@@ -33,7 +33,7 @@ INFO = """()=>{const box=document.getElementById('mtnIn'),m=document.getElementB
   cur:document.getElementById('cur')?ctr(document.getElementById('cur')):null,
   cpf:box.querySelectorAll('.cpf').length,cairns:box.querySelectorAll('svg.scn g.cairn').length,ncpx:box.querySelectorAll('.cpx').length,
   fog:fog?fog.getBoundingClientRect().height:null,fogCss:fog?[getComputedStyle(fog).position,getComputedStyle(fog).backgroundImage.startsWith('linear-gradient')]:null,cCss:[...box.querySelectorAll('.fogC,.fogLamp')].every(e=>getComputedStyle(e).position==='absolute'&&getComputedStyle(e).backgroundImage.startsWith('radial-gradient')),fogC:box.querySelectorAll('.fogC').length,lamps:[...box.querySelectorAll('.fogLamp')].map(ctr),
-  clab:[...box.querySelectorAll('.clab')].map(e=>[+e.dataset.camp,...ctr(e)]),
+  clab:[...box.querySelectorAll('.clab')].length,
   flag:box.querySelector('.pkf')?ctr(box.querySelector('.pkf')):null,
   trail:pts,scrollTop:m.scrollTop,mh:m.clientHeight}}"""
 EXP = """(g)=>{const box=document.getElementById('mtnIn'),m=document.getElementById('mtn'),W=box.clientWidth,PC=matchMedia('(min-width:1024px)').matches,BW=m.clientWidth;
@@ -101,7 +101,7 @@ with sync_playwright() as p:
             else:
                 chk(i['fog'] is None and i['fogC'] == 0, f'{tag} g{g} : plus de brume près du sommet')
             # camps : 4 noms sous les tentes de l'image
-            chk(len(i['clab']) == 4 and all(abs(c[1] - e['tents'][c[0] // 10 - 1][0]) < 2 and 0 < c[2] - e['tents'][c[0] // 10 - 1][1] < 45 for c in i['clab']), f'{tag} g{g} : noms des camps sous les tentes')
+            chk(not i['clab'], f'{tag} g{g} : plus de noms « Camp I… » sous les tentes')
             chk(i['flag'] is not None and abs(i['flag'][0] - e['sum'][0]) < 16 and e['sum'][1] - 50 < i['flag'][1] < e['sum'][1], f'{tag} g{g} : drapeau sur la pointe {i["flag"]} / {e["sum"]}')
             # la game en cours est à l'écran
             if i['cur']: chk(i['scrollTop'] <= i['cur'][1] <= i['scrollTop'] + i['mh'], f'{tag} g{g} : game en cours visible à l\'ouverture')
