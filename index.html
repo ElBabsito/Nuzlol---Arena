@@ -32,7 +32,8 @@ button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 </head>
 <body>
 <style>
-.mtn{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;background:linear-gradient(#070B14,#101A2E 30%,#0B111C)}
+.mtn::-webkit-scrollbar{display:none}
+.mtn{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:linear-gradient(#070B14,#101A2E 30%,#0B111C)}
 .mtn-in{position:relative;width:100%;max-width:520px;margin:0 auto}
 .mtn svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .nd{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px}
@@ -222,8 +223,6 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 .mimg{position:absolute;top:0;max-width:none;pointer-events:none;user-select:none}.fogL{position:absolute;top:0;pointer-events:none;background:linear-gradient(to bottom,rgba(150,164,188,.8) 0,rgba(150,164,188,.72) 35%,rgba(150,164,188,.72) calc(100% - 420px),rgba(150,164,188,0) 100%)}.fogC{position:absolute;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(196,206,224,.55),rgba(196,206,224,0));animation:fogd 20s ease-in-out infinite alternate}@keyframes fogd{from{transform:translateX(-40px)}to{transform:translateX(40px)}}@media (prefers-reduced-motion:reduce){.fogC{animation:none}}.fogLamp{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,206,120,.6),rgba(255,206,120,0))}
 .mtn .ctent{position:absolute;pointer-events:none;z-index:1}
 .mtn .ctent svg{position:static;display:block;width:54px;height:46px;transform:translate(-50%,-70%)}
-.mtn .clab{position:absolute;transform:translate(-50%,0);font:700 11px Cinzel,serif;letter-spacing:.06em;color:var(--gold2);white-space:nowrap;text-shadow:0 1px 4px #000;pointer-events:none}
-.mtn .clab.dim{color:rgba(230,203,134,.65)}
 .ov:has(.tscr){background:#070B13;align-items:stretch;padding:0}
 .tscr{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;gap:12px;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));animation:up .25s ease-out}
 .thead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1236,7 +1235,8 @@ function invPlay(t,shI,done,o){
   const start=()=>{if(st.done||st.phase!=='load')return;st.phase='video';V.playbackRate=sp;vol();
     const p=V.play();LG('inv:video-'+t,0);window.__nzIvLast=t;
     if(p&&p.catch)p.catch(()=>{V.muted=true;V.play().catch(()=>reveal(true))});st.raf=requestAnimationFrame(loop)};
-  const skip=()=>{if(st.phase==='cards')return finish();if(st.phase==='video')return reveal(true);st.phase='skip';reveal(true)};
+  /* 22/12 : la vidéo d'un premier tirage se regarde en entier ; seule celle d'une relance se passe (window.__nzPasse = tests) */
+  const skip=()=>{if(st.phase==='cards')return finish();if(!(o&&o.passe)&&!window.__nzPasse)return;if(st.phase==='video')return reveal(true);st.phase='skip';reveal(true)};
   const key=e=>{e.preventDefault();e.stopPropagation();skip()};
   const tap=e=>{if(st.done)return;e.stopPropagation();e.preventDefault();skip()};
   const vis=()=>{if(st.phase!=='video')return;if(document.hidden)V.pause();else V.play().catch(()=>{})};
@@ -1334,7 +1334,7 @@ function lose(){
     if(Q.length)chainQ(Q,afterGame);else afterGame();
   }}]);
 }
-function capture(){
+function capture(relance){
   const r=S.run;if(capLeft(r)<=0)return;
   const taken=new Set([...r.team,...resv(r),...r.dead.map(d=>d.c),...(r.left||[]).map(d=>d.c),...(r.voy||[])]);
   const pool=IDS.filter(n=>!taken.has(n));if(!pool.length){r.caps++;save();postCapture();return}
@@ -1345,8 +1345,8 @@ function capture(){
     if(r.inv){r.inv.sh=r.inv.l&&o.length?o[Math.floor(Math.random()*Math.min(3,o.length))]:null;if(o.length!==r.inv.n)r.inv.fresh=0}save()}
   if(!r.offerB||r.offer.some(c=>!r.offerB[c])){r.offerB=Object.fromEntries(r.offer.map(c=>[c,(r.offerB&&r.offerB[c])||drawBuild(c)]));save()}
   const iv=r.inv?{t:r.inv.t,sh:r.inv.sh,anim:!!r.inv.fresh}:null;if(r.inv&&r.inv.fresh){delete r.inv.fresh;save()}
-  chooser({title:'Choisis ta recrue',head:iv?invHead(iv.t,{maigre:r.ivM}):r.offerN&&r.offerN!==3?`<p class="stp" style="color:${r.offerN>3?'var(--gold2)':'#CDB9F4'}">${r.offerN>3?BON.choix[0]:'Capture maigre'} · ${r.offer.length} champions</p>`:'',ids:r.offer,builds:r.offerB,inv:iv,ok:'Capturer',okId:'cpOk',rerolls:r.rerolls||0,
-    onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;delete r.inv;save();SFX.reroll();capture()},
+  chooser({title:'Choisis ta recrue',head:iv?invHead(iv.t,{maigre:r.ivM}):r.offerN&&r.offerN!==3?`<p class="stp" style="color:${r.offerN>3?'var(--gold2)':'#CDB9F4'}">${r.offerN>3?BON.choix[0]:'Capture maigre'} · ${r.offer.length} champions</p>`:'',ids:r.offer,builds:r.offerB,inv:iv,passe:relance===true,ok:'Capturer',okId:'cpOk',rerolls:r.rerolls||0,
+    onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;delete r.inv;save();SFX.reroll();capture(true)},
     onOk:(sel,sk)=>{r.caps++;(r.build=r.build||{})[sel]=r.offerB&&r.offerB[sel]||drawBuild(sel);const wasShy=r.inv&&r.inv.sh===sel;if(wasShy){(r.shiny=r.shiny||{})[sel]=1;if(sk)(r.skin=r.skin||{})[sel]=sk}delete r.inv;delete r.ivM;const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;delete r.offerB;delete r.offer4;delete r.offerN;
       r.log.unshift({c:sel,r:'C',t:now(),h:games(r),camp:toCamp?1:undefined,shy:wasShy?1:undefined});save();render();SFX.cap();buzz(40);
       modal('Capture réussie',sel,nm(sel),toCamp?'Ta cordée est complète : '+nm(sel)+' t\'attend au camp de base.':nm(sel)+' rejoint ta cordée.',[{t:'Super',cls:'big',f:postCapture}]);if(wasShy)shyNote(sel,toCamp)}});
@@ -1906,7 +1906,6 @@ function mountain0(r,smooth,T){
   h+=`<span class="pkh" aria-hidden="true" style="left:${fx}px;top:${(fy-54).toFixed(0)}px"></span>`;
   h+=`<svg class="pkf" aria-hidden="true" style="left:${(fx-2.4).toFixed(1)}px;top:${(fy-36).toFixed(0)}px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
   const alive=!ro&&r&&r.team.length&&w<SUMMIT;
-  for(let g=CAMP;g<SUMMIT;g+=CAMP){const lit=r&&((r.camps||[]).includes(g)||w>g),t=M.tents[g/CAMP-1];h+=`<span class="clab ${lit?'':'dim'}" data-camp="${g}" style="left:${sx(t[0]).toFixed(1)}px;top:${((t[1]+13)*S).toFixed(0)}px">Camp ${ROMAN[g/CAMP]}</span>`}
   const evOn=!ro&&r&&EVON();
   for(let i=w+(alive?2:1);i<=Math.min(SUMMIT-1,vis);i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`;
     const ek=evOn&&evKind(i);if(ek)h+=`<span class="evm ${ek}" data-g="${i}" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px">${EVI[ek]}</span>`}

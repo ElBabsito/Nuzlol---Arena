@@ -12,7 +12,7 @@ srv.serve(); URL = 'http://127.0.0.1:8765/index.html'; SK = 'nuzlocke-arena-v2'
 N = {'nor': 3, 'med': 2, 'epi': 4, 'leg': 3, 'epl': 4, 'bt4': 3, 'btl': 3}
 def ctxt(b, W, H, fast=True, sfx=True, rm=False):
     c = b.new_context(service_workers='block', viewport={'width': W, 'height': H}, reduced_motion='reduce' if rm else 'no-preference', has_touch=W < 1024)
-    srv.routes(c, inv=True); c.add_init_script("window.__nzNoVidPre=1;window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts',JSON.stringify({sfx:%s,vib:false,vs:80,amb:false}));const f=localStorage.getItem('__inv');if(f)window.__nzInv=f;%s" % ('true' if sfx else 'false', 'window.__nzInvFast=1;' if fast else ''))
+    srv.routes(c, inv=True); c.add_init_script("window.__nzPasse=1;window.__nzNoVidPre=1;window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts',JSON.stringify({sfx:%s,vib:false,vs:80,amb:false}));const f=localStorage.getItem('__inv');if(f)window.__nzInv=f;%s" % ('true' if sfx else 'false', 'window.__nzInvFast=1;' if fast else ''))
     p = c.new_page(); p.errs = []; p.on('pageerror', lambda e: p.errs.append(str(e))); p.set_default_timeout(6000); p.goto(URL); p.wait_for_timeout(400); return c, p
 def start(p, t):
     p.evaluate(f"localStorage.removeItem('{SK}');localStorage.setItem('__inv','{t}')"); p.reload(); p.wait_for_timeout(400); p.click('#start'); p.wait_for_selector('#pkOk')

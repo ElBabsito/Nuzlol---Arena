@@ -1,7 +1,7 @@
 # Invocation : rareté à chaque arrivée de champions (starters, captures, relances) ; depuis le 20/12, une VIDÉO par rareté
 # (vid/inv16b-*.webm, 16:9 depuis le 21/12) remplace l'animation « étoiles + cercle » : éclair au bon moment, cartes en alternance gauche/droite par-dessus
 # la dernière image, cadres dorés, plus de bandeau de rareté, 4 cartes sans défiler ; shiny (build + skin au choix, notification,
-# build à volonté), pactes, toucher / touche = passer, rechargement, vidéo absente, animations réduites, sons ; 320 → 412 px et PC
+# build à volonté), pactes, premier tirage impossible à passer / relance passée d'un toucher, rechargement, vidéo absente, animations réduites, sons ; 320 → 412 px et PC
 import os, json, time
 from playwright.sync_api import sync_playwright
 import srv
@@ -102,13 +102,14 @@ with sync_playwright() as p:
             chk(pg.evaluate(FIT), f'{W} {tier} : tout tient sans défiler ({N[tier]} cartes)')
             chk(pg.is_disabled('#pkOk') and pg.evaluate(OVER) == [], f'{W} {tier} : « Suivant » grisé, pas de débordement {pg.evaluate(OVER)}')
             if W in (390, 320, 412): pg.screenshot(path=os.path.join(srv.SHOTS, f'invocation_{tier}_{W}.png'))
-        # toucher pendant la vidéo : passe sans choisir ni fermer (l'écran du 1er starter se ferme d'un toucher à côté d'habitude)
+        # toucher pendant la vidéo d'un premier tirage : rien ne se passe, elle va jusqu'au bout (22/12)
         for k in range(3):
             startOpen(pg, 'epl'); pg.wait_for_timeout(300)
             pg.mouse.click(W // 2, H // 2 + (k - 1) * 120); pg.wait_for_timeout(120)
-            rev = pg.evaluate('window.__nzIvRev'); chk(rev is not None and rev < IVV['epl'] - 2, f'{W} toucher {k} : vidéo passée ({rev})')
-            pg.wait_for_timeout(700)
-            chk(not pg.evaluate(ANIM) and pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} toucher {k} : fenêtre toujours ouverte')
+            pg.keyboard.press('Escape'); pg.keyboard.press('Space')
+            chk(pg.evaluate('window.__nzIvRev==null') and pg.evaluate(ANIM) and not pg.evaluate("document.querySelector('.ivv video').paused"), f'{W} toucher {k} : premier tirage, la vidéo continue')
+            endanim(pg); rev = pg.evaluate('window.__nzIvRev'); chk(rev is not None and rev > IVV['epl'] - .6, f'{W} toucher {k} : vidéo vue en entier ({rev})')
+            chk(pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} toucher {k} : fenêtre toujours ouverte')
             chk(pg.locator('#ovBody .cw[aria-pressed=true]').count() == 0 and pg.evaluate(VIS), f'{W} toucher {k} : aucun champion choisi, cartes visibles')
             chk(pg.evaluate("document.querySelector('.ivv video').paused"), f'{W} toucher {k} : son de la vidéo coupé')
         # le 1er starter choisi : la vidéo s'en va, la suivante démarre
@@ -257,20 +258,38 @@ with sync_playwright() as p:
         chk(not errs, f'{W} captures : erreurs {errs[:3]}')
         ctx.close()
 
+    # ---------- 5 bis) relance : sa vidéo se passe d'un toucher ou d'une touche ; premier tirage d'une capture : non ----------
+    for W, H, how in ((390, 844, 'tap'), (1440, 900, 'tap'), (1440, 900, 'Space'), (1440, 900, 'Escape')):
+        ctx, pg, errs = newctx(b, W, H)
+        def act(): pg.mouse.click(W // 2, H // 2) if how == 'tap' else pg.keyboard.press(how)
+        run = {'f2': 1, 'start': 'x', 'team': ['Ahri', 'Garen'], 'dead': [], 'active': 'Ahri', 'wins': 3, 'losses': 0, 'caps': 0, 'camps': [], 'reserve': [], 'log': [{'c': 'Ahri', 'r': 'V', 't': 'x', 'h': 3 - k} for k in range(3)], 'rerolls': 2, 'top1': 0, 'build': {'Ahri': 'AP', 'Garen': 'Tank'}}
+        pg.evaluate("r=>{localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}));localStorage.setItem('__inv','epl')}", run); pg.reload(); pg.wait_for_timeout(500)
+        pg.evaluate("window.__nzInv='epl';window.__nzIvRev=null")
+        if pg.locator('#cpOk').count() == 0: pg.evaluate('capture()')
+        pg.wait_for_timeout(300); act(); pg.wait_for_timeout(100); chk(pg.evaluate(ANIM) and pg.locator('#cpOk').count() == 1, f'{W} {how} capture : premier tirage, impossible à passer'); endanim(pg)
+        if W > 1000: pg.click('#cpOk'); pg.wait_for_function("document.getElementById('cpOk').textContent==='Choisis un champion'")
+        for k in range(2):
+            pg.evaluate('window.__nzIvRev=null'); pg.click('#cpRe'); pg.wait_for_timeout(300); act(); pg.wait_for_timeout(120); rev = pg.evaluate('window.__nzIvRev')
+            chk(rev is not None and rev < IVV['epl'] - 2, f'{W} {how} relance {k + 1} : vidéo passée ({rev})'); pg.wait_for_timeout(700)
+            chk(not pg.evaluate(ANIM) and pg.locator('#cpOk').count() == 1 and pg.locator('#ovBody .cw[aria-pressed=true]').count() == 0, f'{W} {how} relance {k + 1} : cartes en place, rien choisi')
+            chk(pg.evaluate("document.querySelector('.ivv video').paused"), f'{W} {how} relance {k + 1} : son de la vidéo coupé')
+            if W > 1000: pg.click('#cpOk'); pg.wait_for_function("document.getElementById('cpOk').textContent==='Choisis un champion'")
+        chk(not errs, f'{W} {how} relance : erreurs {errs[:3]}'); ctx.close()
+
     # ---------- 6) PC ----------
     for W, H in ((1440, 900), (1920, 1080), (1280, 720)):
         ctx, pg, errs = newctx(b, W, H)
         startOpen(pg, 'epl'); pg.wait_for_timeout(300); chk(pg.evaluate(VID), f'{W} PC : vidéo')
         q = pg.locator('.ivv video').bounding_box(); chk(q and q['height'] >= H - 1 and abs(q['x'] + q['width'] / 2 - W / 2) < 2, f'{W} PC : vidéo centrée, toute la hauteur {q}')
         if W == 1440: pg.screenshot(path=os.path.join(srv.SHOTS, 'invocation_pc_video.png'))
-        pg.keyboard.press('Space'); pg.wait_for_timeout(700)
-        chk(not pg.evaluate(ANIM) and pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} PC : Espace passe la vidéo sans quitter l\'écran')
+        pg.keyboard.press('Space'); pg.wait_for_timeout(100); chk(pg.evaluate(ANIM) and pg.evaluate('window.__nzIvRev==null'), f'{W} PC : Espace ne passe pas un premier tirage')
+        endanim(pg); chk(pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} PC : écran de choix à la fin')
         chk(pg.locator('#ovBody .fc.dn').count() == 4, f'{W} PC : 4 cartes face cachée'); pg.wait_for_timeout(200); pg.click('#pkOk'); pg.wait_for_function("document.getElementById('pkOk').textContent==='Choisis un champion'"); pg.mouse.move(1, 1); pg.wait_for_timeout(600)
         ys = [round(pg.locator(f'#ovBody .cw >> nth={k}').bounding_box()['y']) for k in range(4)]
         chk(len(set(ys)) == 1 and pg.evaluate(OVER) == [] and pg.evaluate(GOLD) and pg.evaluate(SHYOV) and pg.evaluate(NAMES), f'{W} PC : 4 cartes dorées côte à côte, shiny lisible {ys}')
         pg.screenshot(path=os.path.join(srv.SHOTS, f'invocation_pc_{W}.png'))
-        startOpen(pg, 'leg'); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
-        chk(not pg.evaluate(ANIM) and pg.locator('#pkOk').count() == 1 and pg.is_visible('#ov') and pg.locator('#oBody,.opts').count() == 0, f'{W} PC : Échap passe la vidéo sans ouvrir les Options')
+        startOpen(pg, 'leg'); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        chk(pg.evaluate(ANIM) and pg.locator('#pkOk').count() == 1 and pg.is_visible('#ov') and pg.locator('#oBody,.opts').count() == 0, f'{W} PC : Échap ne passe pas la vidéo et n\'ouvre pas les Options')
         chk(not errs, f'{W} PC : erreurs {errs[:3]}')
         ctx.close()
 

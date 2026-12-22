@@ -245,7 +245,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     for vp in ([(1440,900)] if os.environ.get('NZVP')=='1440' else [(390,844),(360,640)]):  # NZVP=1440 : runs complets sur PC
         ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True,inv=INV)
-        if INV:ctx.add_init_script('window.__nzInvFast=1')
+        if INV:ctx.add_init_script('window.__nzInvFast=1;window.__nzPasse=1')
         if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
         else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))

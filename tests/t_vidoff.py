@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(9000)
     got = pg.evaluate("caches.open('nz-vid').then(c=>c.keys()).then(k=>k.map(r=>r.url.split('/').pop()))")
     chk(sorted(got) == sorted(f'inv16b-{k}.webm' for k in K), f'les 7 vidéos rangées en arrière-plan ({got})')
-    names = pg.evaluate("caches.keys()"); chk('nz-v11' in names and 'nz-v9' not in names and 'nz-vid' in names, f'caches {names}')
+    names = pg.evaluate("caches.keys()"); chk('nz-v12' in names and 'nz-v9' not in names and 'nz-vid' in names, f'caches {names}')
     ctx.set_offline(True)
     for k in ('epl', 'med'):
         pg.evaluate(f"localStorage.removeItem('nuzlocke-arena-v2');localStorage.setItem('__inv','{k}')"); pg.reload(); pg.wait_for_timeout(900)
