@@ -2,7 +2,7 @@
 """Met les images des skins dans le jeu (dossier skins/), en version allégée WebP.
    skins/t/<Champion>_<n>.webp  vignette ronde (160x160)       skins > 0
    skins/l/<Champion>_<n>.webp  image de la grille des skins (308x560), tous les skins
-   skins/c/<Champion>_<n>.webp  illustration Équipe / fiche (720x405)  skins > 0
+   skins/p/<Champion>_<n>.webp  grande illustration (1280x720) : Équipe, fiche, évolutions ; tous les skins
    skins/g/<Champion>_0.webp    grande carte sur PC (760x720, centre de l'illustration), Classique seulement
    skins/liste.json             fichiers présents (le jeu les télécharge en arrière-plan)
 Quand Riot sort de nouveaux skins : mettre skins.json à jour, puis lancer `python3 tools/skins_pack.py`
@@ -13,7 +13,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DD = 'https://ddragon.leagueoflegends.com/cdn/img/champion/'
 ddk = lambda c: 'FiddleSticks' if c == 'Fiddlesticks' else c
-SETS = {'t': ('tiles', (160, 160), 72, False), 'l': ('loading', (308, 560), 65, True), 'c': ('centered', (720, 405), 62, False), 'g': ('centered', (1280, 720), 82, True)}
+SETS = {'t': ('tiles', (160, 160), 72, False), 'l': ('loading', (308, 560), 65, True), 'p': ('centered', (1280, 720), 68, True), 'g': ('centered', (1280, 720), 82, True)}
 ca = os.path.expanduser('~/.ccr/ca-bundle.crt')
 CTX = ssl.create_default_context(cafile=ca) if os.path.exists(ca) else ssl.create_default_context()
 def get(url):
@@ -29,7 +29,8 @@ def job(a):
     s, c, n = a; folder, size, q, _ = SETS[s]
     out = os.path.join(ROOT, 'skins', s, f'{c}_{n}.webp')
     if os.path.exists(out): return (s, c, n, 'ok')
-    b = get(f'{DD}{folder}/{ddk(c)}_{n}.jpg')
+    src = os.path.join(os.environ.get('NZRAW', '-'), f'{c}_{n}.jpg')  # NZRAW : dossier d'illustrations « centered » déjà téléchargées
+    b = open(src, 'rb').read() if folder == 'centered' and os.path.exists(src) else get(f'{DD}{folder}/{ddk(c)}_{n}.jpg')
     if not b: return (s, c, n, 'absent' if b is None else 'erreur')
     im = Image.open(io.BytesIO(b)).convert('RGB')
     if im.size != size: im = im.resize(size, Image.LANCZOS)

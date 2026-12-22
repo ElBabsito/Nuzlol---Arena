@@ -632,9 +632,11 @@ let SK=null;const loadSkins=()=>SK?Promise.resolve(SK):fetch('skins.json').then(
 const skr=(r,c,l)=>l&&(l.r==='C'||l.r==='A')?0:l&&('sk' in l)?l.sk|0:(r&&r.skin&&r.skin[c]|0)||0;
 const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
-const artBg=id=>{const n=skinOf(id),a=`url('art/${esc(id)}.webp')`;return n?`url('skins/c/${esc(id)}_${n}.webp'),${a}`:a};
-const gdBg=id=>`url('skins/g/${esc(id)}_0.webp'),${vtBg(id,0)}`;/* grandes cartes de l'écran de choix sur PC */
-const vtBg=(id,n)=>`url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* illustration verticale (cartes sur PC) */
+/* 22/12 : grandes illustrations 1280×720 de tous les skins (skins/p, remplace skins/c) ; dessous, l'image de base le temps du chargement */
+const pUrl=(id,n)=>`skins/p/${esc(id)}_${n|0}.webp`;
+const artBg=id=>`url('${pUrl(id,skinOf(id))}'),url('art/${esc(id)}.webp')`;
+const gdBg=id=>`url('skins/g/${esc(id)}_0.webp'),url('skins/l/${esc(id)}_0.webp'),url('art/${esc(id)}.webp')`;/* grandes cartes de l'écran de choix sur PC */
+const vtBg=(id,n)=>`url('${pUrl(id,n)}'),url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* cartes et fiche sur PC : grande illustration, sinon la verticale */
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};

@@ -43,12 +43,12 @@ with sync_playwright() as p:
         pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.locator('.st[data-n="4"]').click();pg.click('#sOk');pg.wait_for_timeout(500)
         nm4=dict(SK['Ahri'])[4]
         check(pg.inner_text('#fSkin')==nm4,'nom du skin dans la fiche: '+pg.inner_text('#fSkin'))
-        check('skins/c/Ahri_4.webp' in pg.get_attribute('.fpic','style'),'illustration fiche = skin')
+        check('skins/p/Ahri_4.webp' in pg.get_attribute('.fpic','style'),'illustration fiche = skin')
         check(run(pg)['skin']['Ahri']==4,'skin enregistré')
         pg.wait_for_timeout(700)
         if big:pg.screenshot(path=SHOTS+'/s3_fiche_skin.png')
         pg.click('#fBack');pg.wait_for_timeout(500)
-        check('skins/c/Ahri_4.webp' in pg.locator('.cw[data-c=Ahri] .cd').get_attribute('style'),'cadre Équipe = skin')
+        check('skins/p/Ahri_4.webp' in pg.locator('.cw[data-c=Ahri] .cd').get_attribute('style'),'cadre Équipe = skin')
         if big:pg.wait_for_timeout(500);pg.screenshot(path=SHOTS+'/s4_equipe_skin.png')
         # rechargement
         pg.reload();pg.wait_for_timeout(600);pg.click('.fb[data-p=team]');pg.wait_for_timeout(300);pg.locator('.cw[data-c=Ahri]').click();pg.wait_for_timeout(600)
@@ -58,7 +58,7 @@ with sync_playwright() as p:
         # retour au classique
         pg.locator('.st[data-n="0"]').click();pg.click('#sOk');pg.wait_for_timeout(400)
         check(pg.inner_text('#fSkin')=='Classique' and 'Ahri' not in (run(pg).get('skin') or {}),'retour au Classique')
-        check('skins/' not in pg.evaluate("getComputedStyle(document.querySelector('.fpic')).backgroundImage"),'illustration locale pour Classique')  # l'image affichée (le style porte aussi --vt, l'illustration verticale du PC)
+        check('skins/p/Ahri_0.webp' in pg.evaluate("getComputedStyle(document.querySelector('.fpic')).backgroundImage"),'grande illustration du Classique')
         # Fiddlesticks : bonne casse d'URL
         pg.click('#fBack');pg.wait_for_timeout(300);pg.locator('.cw[data-c=Fiddlesticks]').click();pg.wait_for_timeout(300)
         pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');pg.wait_for_timeout(800)

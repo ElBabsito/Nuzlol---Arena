@@ -73,7 +73,7 @@ with sync_playwright() as p:
         # ---------- Équipe : illustration du skin (déjà en place) ----------
         pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300)
         for c in R['team']:
-            chk(f'skins/c/{c}_{SKIN[c]}.webp' in pg.locator(f'.cw[data-c={c}] .cd').get_attribute('style'), f'{tag} Équipe {c} en skin')
+            chk(f'skins/p/{c}_{SKIN[c]}.webp' in pg.locator(f'.cw[data-c={c}] .cd').get_attribute('style'), f'{tag} Équipe {c} en skin')
         pg.click('.thead .close') if pg.locator('.thead .close').count() else None
         pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.hidden=true)")
         # ---------- Journal : carnet + cimetière ----------

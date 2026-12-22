@@ -108,7 +108,7 @@ with sync_playwright() as p:
         fb = pg.evaluate("(()=>{const a=document.querySelector('.fscr .fcard').getBoundingClientRect(),b=document.querySelector('.fscr .frows').getBoundingClientRect();return [a.right,b.left,a.top,b.top]})()")
         chk(fb[0] < fb[1], f'{tag} fiche en colonnes {fb}')
         chk(inside(pg, W, H), f'{tag} fiche dans l’écran')
-        chk('skins/l/' in pg.evaluate("getComputedStyle(document.querySelector('.fpic')).backgroundImage"), f'{tag} fiche : illustration verticale')
+        chk(pg.evaluate("getComputedStyle(document.querySelector('.fpic')).backgroundImage").split(',')[0].count('skins/p/') == 1, f'{tag} fiche : grande illustration')
         shot(pg, f'fiche_{W}')
         # surnom : la barre d'espace et Échap restent au champ de saisie
         pg.click('#fName'); pg.wait_for_timeout(300); inp = pg.locator('.nkbox input')
@@ -124,7 +124,7 @@ with sync_playwright() as p:
         chk(len(tc) == 5 and max(c[1] for c in tc) - min(c[1] for c in tc) < 6 and all(c[3] > c[2] * 1.3 for c in tc), f'{tag} Équipe : rangée de 5 cartes verticales {tc}')
         chk(all(tc[i][0] + tc[i][2] <= tc[i + 1][0] for i in range(4)), f'{tag} Équipe : cartes sans chevauchement')
         chk(inside(pg, W, H) and all(c[0] >= 0 and c[0] + c[2] <= W and c[1] + c[3] <= H for c in tc), f'{tag} Équipe dans l’écran')
-        chk('skins/l/' in pg.evaluate("getComputedStyle(document.querySelector('.tlist .cd')).backgroundImage"), f'{tag} Équipe : illustration verticale')
+        chk(pg.evaluate("getComputedStyle(document.querySelector('.tlist .cd')).backgroundImage").split(',')[0].count('skins/p/') == 1, f'{tag} Équipe : grande illustration')
         chk(pg.locator('.pchint').is_visible(), f'{tag} Équipe : « Clic sur un champion : sa fiche »')
         nb = pg.evaluate("[...document.querySelectorAll('.tlist .cd')].map(d=>{const b=d.querySelector('b').getBoundingClientRect(),p=d.querySelector('.bp').getBoundingClientRect(),c=d.getBoundingClientRect();return [b.bottom<=p.top+1,b.left>=c.left-1&&b.right<=c.right+1,Math.abs((p.left+p.right)/2-(c.left+c.right)/2)<3]})")
         chk(all(all(x) for x in nb), f'{tag} Équipe : nom au-dessus de la pastille, centrés {nb}')

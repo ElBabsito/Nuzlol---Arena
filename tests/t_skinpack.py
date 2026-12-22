@@ -18,9 +18,9 @@ chk(L['n'] == len(L['f']) and len(F) == len(L['f']), 'liste.json cohérente')
 miss = [f for f in L['f'] if not os.path.exists(os.path.join(ROOT, f))]
 chk(not miss, f'fichiers de la liste présents {miss[:3]}')
 tot = sum(os.path.getsize(os.path.join(ROOT, f)) for f in L['f'] if os.path.exists(os.path.join(ROOT, f)))
-chk(abs(tot - L['octets']) < 1000 and tot < 90e6, f'poids total {tot/1e6:.1f} Mo')
+chk(abs(tot - L['octets']) < 1000 and tot < 130e6, f'poids total {tot/1e6:.1f} Mo')
 bad = []
-SIZE = {'t': (160, 160), 'l': (308, 560), 'c': (720, 405), 'g': (760, 720)}
+SIZE = {'t': (160, 160), 'l': (308, 560), 'p': (1280, 720), 'g': (760, 720)}
 for f in L['f']:
     try:
         im = Image.open(os.path.join(ROOT, f)); im.load()
@@ -83,7 +83,7 @@ with sync_playwright() as p:
     print(f'  grille de {len(srcs)} skins affichée en {dt:.0f} ms (hors connexion)')
     pg.wait_for_timeout(300); pg.screenshot(path=srv.SHOTS + '/sp_grille.png')
     # un autre champion, jamais affiché avant, hors connexion
-    ok_other = pg.evaluate("Promise.all(['skins/l/Zed_1.webp','skins/t/Zed_1.webp','skins/c/Zed_1.webp'].map(u=>fetch(u).then(r=>r.ok).catch(()=>false)))")
+    ok_other = pg.evaluate("Promise.all(['skins/l/Zed_1.webp','skins/t/Zed_1.webp','skins/p/Zed_1.webp'].map(u=>fetch(u).then(r=>r.ok).catch(()=>false)))")
     chk(all(ok_other), f'hors connexion : skins de champions jamais affichés disponibles {ok_other}')
     ctx.set_offline(False)
     chk(len(errs) == 0, f'erreurs JS {errs[:2]}')
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     def cut(rt):
         cnt['n'] += 1
         rt.abort() if cnt['n'] > 30 else rt.continue_()
-    PAT = re.compile(r'/skins/[tlc]/'); ctx.route(PAT, cut)
+    PAT = re.compile(r'/skins/[tlp]/'); ctx.route(PAT, cut)
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(600)
     pg.wait_for_function("NZPK.st==='pause'", timeout=60000)
