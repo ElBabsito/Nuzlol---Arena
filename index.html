@@ -353,6 +353,12 @@ button.frow:active{background:#26304A}
 .legal{font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
 .insp{margin-top:16px;padding:12px 14px;border:1px solid #C8A85A55;border-radius:12px;background:#C8A85A10}.insp h4{font-family:Cinzel,serif;font-weight:700;color:#E6CB86;font-size:14px;margin:0 0 4px}.insp p{font-size:12.5px;color:#C9C2B2;line-height:1.45;margin:0}.insp b{color:#E6CB86}
 .opt.ovl{border:0;padding-bottom:0}.vol{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid #222A3A}.vol output{width:52px;text-align:right;font-size:13px;color:var(--mute)}.ico{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card2);padding:0;color:var(--gold2);display:grid;place-items:center}.ico[aria-pressed=false]{color:#6b6658}.vol input{flex:1;accent-color:var(--gold);height:32px;margin:0}
+/* les 2 flammes : éteintes = contour, allumées = orange, surmené = rouge ; la taille suit le texte */
+.flm{display:inline-flex;gap:.06em;line-height:0;vertical-align:middle}.flm svg{position:static;width:1.25em!important;height:1.25em!important;overflow:visible}.flm .fo{fill:rgba(10,14,24,.55);stroke:#8C8877;stroke-width:1.7}.flm .fi{fill:none}
+.flm .on .fo{fill:#F4712B;stroke:#FFB066;stroke-width:1.1}.flm .on .fi{fill:#FFE08A}.flm .on{filter:drop-shadow(0 0 .22em rgba(255,110,40,.85))}
+.flm.k .on .fo{fill:#C3241B;stroke:#FF7A6B}.flm.k .on .fi{fill:#FF9A7A}.flm.k .on{filter:drop-shadow(0 0 .22em rgba(255,50,30,.8))}
+.fwarn{display:flex;align-items:center;justify-content:center;gap:10px;margin:-2px 0 0;min-height:36px;padding:6px 12px;font-size:13px;color:#FFD0A8;background:rgba(224,100,40,.14);border:1px solid rgba(244,113,43,.5);border-radius:10px;text-align:left}.fwarn:empty{display:none}.fwarn .flm{font-size:18px;flex:none}
+.pk .flm{font-size:14px}.kot .flm{font-size:22px;margin:4px 0}.hp .flm{font-size:14px}.fzrow .flm{font-size:22px}
 /* fatigue (surchauffe, B) et délaissement (D2) */
 .heat{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgba(230,60,30,calc(var(--h)*.9)) 0%,rgba(230,60,30,calc(var(--h)*.4)) 40%,transparent 80%);box-shadow:inset 0 0 calc(var(--h)*46px) rgba(255,70,40,calc(var(--h)*1.2));mix-blend-mode:screen}
 .hp{position:absolute;top:11px;right:11px;z-index:3;display:flex;align-items:center;gap:4px;font:700 12px/1 Cinzel,serif;color:#FF9A85;background:rgba(8,10,16,.75);border:1px solid rgba(224,103,94,.7);border-radius:999px;padding:4px 9px 3px 7px;box-shadow:0 0 calc(var(--h)*14px) rgba(224,60,40,.8)}
@@ -467,7 +473,7 @@ button.band{cursor:pointer}
   .pcm.hot .med{border-color:#E0675E;box-shadow:0 0 0 2px rgba(224,80,58,var(--h)),0 0 calc(var(--h)*22px) rgba(224,60,40,.95)}
   .pcm.ko .med{filter:grayscale(1) brightness(.5);border-color:#B3261E}
   .pcm.sulk .med{filter:saturate(.4)}
-  .pcf{position:absolute;right:-6px;bottom:-4px;z-index:1;font:700 11px/1 Cinzel,serif;color:#fff;background:#B3261E;border:2px solid #0B111C;border-radius:999px;padding:4px 6px 3px}
+  .pcf{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1;font-size:14px;line-height:0;background:#0E1420;border:1px solid #6B5A2C;border-radius:999px;padding:2px 6px}.pcm.ko .pcf{border-color:#B3261E}
   .pcdl{position:absolute;left:72px;top:50%;transform:translateY(-50%);font:700 11px/1 Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#FF7A6B;background:rgba(8,10,16,.82);border:1px solid #E0675E;padding:5px 9px 4px;border-radius:4px;white-space:nowrap;pointer-events:none}
   .pctt{position:absolute;left:72px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:flex-start;gap:5px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
   .pctt b{font:700 15px Cinzel,serif;color:var(--gold2)}
@@ -606,7 +612,7 @@ body:has(.ov:not([hidden]) .pns) .fogC{animation-play-state:paused}
 .pscr .pnn{display:flex;align-items:center;justify-content:center;gap:calc(26 * var(--u));width:100%;min-height:calc(104 * var(--u));font:700 calc(92 * var(--u))/1.1 Cinzel,serif;letter-spacing:.03em;color:var(--gold2);white-space:nowrap;text-shadow:0 3px 14px #000,0 0 30px rgba(0,0,0,.8)}
 .pnn::before,.pnn::after{content:"";flex:0 1 calc(170 * var(--u));min-width:calc(14 * var(--u));height:max(1px,calc(2 * var(--u)));background:linear-gradient(90deg,transparent,var(--gold))}.pnn::after{transform:scaleX(-1)}.pnn:hover{filter:brightness(1.2)}
 .pntx{display:block;flex:none;line-height:1.12}
-.pne{display:flex;justify-content:center;align-items:center;gap:calc(18 * var(--u));width:max-content;margin:0 auto;padding:calc(9 * var(--u)) calc(20 * var(--u));border-radius:99px;background:rgba(8,12,22,.72);font:700 max(12px,calc(26 * var(--u)))/1 Cinzel,serif;color:#C9C4B2}.pne span{display:flex;align-items:center;gap:calc(8 * var(--u))}.pne svg{width:max(14px,calc(32 * var(--u)));height:auto}.pne .h{color:#FFB199}.pne .h svg{color:#FF6A3D;filter:drop-shadow(0 0 5px rgba(255,90,40,.9))}.pne .r{color:#FF7A6B}
+.pne{display:flex;justify-content:center;align-items:center;gap:calc(18 * var(--u));width:max-content;margin:0 auto;padding:calc(9 * var(--u)) calc(20 * var(--u));border-radius:99px;background:rgba(8,12,22,.72);font:700 max(12px,calc(26 * var(--u)))/1 Cinzel,serif;color:#C9C4B2}.pne span{display:flex;align-items:center;gap:calc(8 * var(--u))}.pne>span>svg{width:max(14px,calc(32 * var(--u)));height:auto}.pne .h{color:#FFB199}.pne .h>svg{color:#FF6A3D;filter:drop-shadow(0 0 5px rgba(255,90,40,.9))}.pne .r{color:#FF7A6B}
 .pnv{position:absolute;left:calc(76 * var(--u));top:calc(44 * var(--u));height:calc(92 * var(--u));display:flex;align-items:center;gap:calc(56 * var(--u));filter:drop-shadow(0 2px 6px #000)}
 .pnv span{position:relative;display:flex;align-items:center;gap:calc(14 * var(--u));font:700 calc(84 * var(--u))/1 Cinzel,serif;color:var(--gold2);cursor:default}.pnv svg{height:calc(68 * var(--u));width:auto}.pnv span+span svg{height:calc(46 * var(--u))}
 .pnv u{position:absolute;left:0;top:calc(100% + 16 * var(--u));transform:translateY(-6px);white-space:nowrap;text-decoration:none;font:600 max(13px,calc(24 * var(--u)))/1.3 Inter,sans-serif;color:var(--ink);background:rgba(12,18,32,.98);border:1px solid var(--gold);border-radius:calc(10 * var(--u));padding:calc(12 * var(--u)) calc(18 * var(--u));opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}.pnv span:hover u,.pnv span:focus-visible u{opacity:1;transform:none}
@@ -636,8 +642,8 @@ body:has(.ov:not([hidden]) .pns) .fogC{animation-play-state:paused}
 .pnh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(230,60,30,.55),rgba(230,60,30,.22) 40%,transparent 80%);box-shadow:inset 0 0 calc(50 * var(--u)) rgba(255,70,40,.7);mix-blend-mode:screen;opacity:calc(.35 + var(--h) * .65)}
 .pnr{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.pnw.shy .pnr{filter:drop-shadow(0 0 4px rgba(255,150,50,.7))}.pnw.leg .pnr{filter:drop-shadow(0 0 6px rgba(240,205,120,.55))}
 .pnw .nn{position:absolute;z-index:2;left:0;right:0;bottom:calc(40 * var(--u));display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--u));padding:0 calc(22 * var(--u));font:700 calc(28 * var(--u))/1.1 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 8px #000;white-space:nowrap}.pnw .nn::before,.pnw .nn::after{content:"";flex:0 1 calc(18 * var(--u));min-width:0;height:1px;background:var(--gold)}.pnw.shy .nn{color:#FFE3A6;text-shadow:0 0 12px rgba(255,150,40,.9),0 2px 6px #000}.pnw.ko .nn{color:#A79F8A}
-.png{position:absolute;z-index:3;top:calc(28 * var(--u));display:flex;align-items:center;gap:3px;width:max-content;font:700 max(10px,calc(17 * var(--u)))/1 Cinzel,serif;padding:calc(8 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));white-space:nowrap;background:rgba(8,10,16,.85);border:1px solid #E0675E}.png svg{width:max(10px,calc(16 * var(--u)));height:auto}.png.f{right:calc(26 * var(--u));color:#FF9A85;border-radius:99px}.png.d{left:0;right:0;margin:auto;color:#FF7A6B;border-radius:4px;letter-spacing:.08em}.png.d+.png.f{top:calc(72 * var(--u))}
-.pnw .kk{position:absolute;z-index:3;left:0;right:0;top:44%;font:700 calc(29 * var(--u))/1.2 Cinzel,serif;letter-spacing:.06em;color:#FF6B5A;text-shadow:0 0 12px rgba(255,60,40,.7),0 2px 6px #000}
+.png{position:absolute;z-index:3;top:calc(28 * var(--u));display:flex;align-items:center;gap:3px;width:max-content;font:700 max(10px,calc(17 * var(--u)))/1 Cinzel,serif;padding:calc(8 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));white-space:nowrap;background:rgba(8,10,16,.85);border:1px solid #E0675E}.png>svg{width:max(10px,calc(16 * var(--u)));height:auto}.png.f{right:calc(26 * var(--u));color:#FF9A85;border-radius:99px}.png.d{left:0;right:0;margin:auto;color:#FF7A6B;border-radius:4px;letter-spacing:.08em}.png.f{padding:calc(7 * var(--u)) calc(11 * var(--u));border-color:rgba(244,140,70,.75);font-size:max(11px,calc(26 * var(--u)));line-height:0}.png.f.z{border-color:rgba(160,155,140,.35);background:rgba(8,10,16,.6)}.pnw .kk .flm{display:flex;justify-content:center;margin:calc(12 * var(--u)) 0;font-size:calc(44 * var(--u))}.pnw .kk small{display:block;font:600 max(10px,calc(20 * var(--u)))/1.2 Inter,sans-serif;letter-spacing:0;color:#F2D4CF}.pne .flm{font-size:calc(34 * var(--u));margin-right:calc(6 * var(--u))}.png.d+.png.f{top:calc(72 * var(--u))}
+.pnw .kk{position:absolute;z-index:3;left:0;right:0;top:33%;font:700 calc(29 * var(--u))/1.2 Cinzel,serif;letter-spacing:.06em;color:#FF6B5A;text-shadow:0 0 12px rgba(255,60,40,.7),0 2px 6px #000}
 /* shiny : reflet seul, derrière la montagne */
 .pno{position:absolute;inset:calc(540 * var(--u) - 50vh) 0 0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%)}
 .pno::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 28%,transparent 30%,rgba(255,140,40,.42) 78%);mix-blend-mode:screen}
@@ -721,8 +727,10 @@ const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
 // portrait d'un champion : n = numéro du skin (0 = Classique) → vignette du skin rangée dans le jeu (skins/t), en fondu ; portrait de base si elle manque
 const img=(id,n)=>!id?'':n?`<img class="skt${shyMap()[id]?' shy':''}" src="skins/t/${esc(id)}_${n|0}.webp" alt="" onload="this.classList.add('skl')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img${shyMap()[id]?' class="shy"':''} src="img/${esc(id)}.webp" alt="" loading="lazy">`;
+const flOld=r=>{if(!r||r.f2)return;r.f2=1;r.fz={};r.ko={};r.ot={};const n=r.team.length>2?2:1;if(r.team.length<2)return;r.log.slice().reverse().filter(l=>l.r==='V'||l.r==='D').forEach(l=>r.team.forEach(x=>{if(x===l.c){r.fz[x]=Math.min(2,(r.fz[x]|0)+1);r.ot[x]=[]}else if(r.fz[x]){if(!r.ot[x].includes(l.c))r.ot[x].push(l.c);if(r.ot[x].length>=n){delete r.fz[x];delete r.ot[x]}}}))};
 let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
+if(S.run&&!S.run.f2){flOld(S.run);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
 if(S.run){let g=0;S.run.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D')g++;l.h=g})}
 if(S.run&&S.run.caps+(S.run.capMiss|0)>Math.floor((S.run.wins+S.run.losses)/3))S.run.caps=Math.max(0,Math.floor((S.run.wins+S.run.losses)/3)-(S.run.capMiss|0));
@@ -740,27 +748,38 @@ const MAXT=5,CAMP=10,ROMAN=['','I','II','III','IV','V'];
 const resv=r=>r.reserve||(r.reserve=[]);
 const campDue=r=>{const g=games(r);return g>0&&g%CAMP===0&&g<SUMMIT&&r.team.length>0&&!(r.camps||[]).includes(g)};
 
-/* fatigue et délaissement (règles validées le 12/12) */
-const FMAX=5,FREST=2,DLS=8,DLGO=10;
+/* fatigue « les 2 flammes » (22/12, remplace la jauge sur 5) : une game jouée = une flamme, 2 au maximum ; elles s'éteignent quand 2 AUTRES champions différents ont joué depuis (1 seul s'ils ne sont plus que 2).
+   Rejouer avec 2 flammes = surmené : injouable jusqu'à ce que ces 2 autres aient joué. r.fz = flammes, r.ot = autres ayant joué depuis, r.ko = surmené, r.sur = nombre de fois surmené (pour les évolutions)
+   délaissement (12/12) : boude à 8 games sans jouer, part à 10 */
+const FMAX=2,DLS=8,DLGO=10;
 const FLAME='<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/></svg>';
 const fOn=r=>!!r&&r.team.length>=2;
 const fat=c=>{const r=S.run;return fOn(r)&&r.fz?(r.fz[c]|0):0};
 const ko=c=>{const r=S.run;return fOn(r)&&!!(r.ko&&r.ko[c])};
 const allKo=r=>fOn(r)&&r.team.every(c=>r.ko&&r.ko[c]);
 const playable=c=>!ko(c)||allKo(S.run);
-const rest=c=>Math.max(1,fat(c)-FREST);
+const need=r=>r.team.length>2?2:1;
+const rest=c=>{const r=S.run;return Math.max(1,need(r)-((r.ot&&r.ot[c]||[]).length))};
+const restT=c=>{const n=rest(c);return `après ${n} autre${n>1?'s':''}`};
+const FL1='<path class="fo" d="M12 1.5c.8 4.200 6.500 6.300 6.500 12.300a6.500 6.500 0 0 1-13 0c0-2.700 1.300-4.600 2.700-6 .1 2.200 1 3.400 2.200 3.700C9.700 7.800 10.500 4 12 1.500z"/><path class="fi" d="M12.200 11.500c.5 2 2.500 2.900 2.500 5.100a2.700 2.700 0 0 1-5.400 0c0-1.300.6-2.200 1.200-2.800.2.800.6 1.200 1 1.300-.1-1.300.1-2.500.7-3.600z"/>';
+const flm=(n,k)=>`<span class="flm${k?' k':''}" data-n="${n}">${[1,2].map(i=>`<svg aria-hidden="true" viewBox="0 0 24 24"${i<=n?' class="on"':''}>${FL1}</svg>`).join('')}</span>`;
+const flT=n=>n?`${n} flamme${n>1?'s':''} sur 2`:'reposé';
 const idle=c=>{const r=S.run;return r&&r.idle?(r.idle[c]|0):0};
 const sulky=c=>{const r=S.run;return !!r&&r.team.includes(c)&&idle(c)>=DLS};
 const leaveIn=c=>DLGO-idle(c);
-const resetC=(r,c)=>{[r.fz,r.idle,r.ko].forEach(o=>o&&delete o[c])};
+const resetC=(r,c)=>{[r.fz,r.idle,r.ko,r.ot].forEach(o=>o&&delete o[c])};
 const nSulk=r=>r?r.team.filter(c=>r.idle&&(r.idle[c]|0)>=DLS).length:0;
+/* éteint les flammes de ceux qui ont assez soufflé (à refaire quand l'équipe change) */
+function cool(r){const F=r.fz||{},O=r.ot||{},n=need(r);r.team.forEach(x=>{if((F[x]|0)&&(O[x]||[]).length>=n){delete F[x];delete O[x];if(r.ko)delete r.ko[x]}})}
 function tick(r,c){/* après une game jouée avec c (avant un éventuel départ au cimetière) */
   const T=r.team.slice();if(T.length<2)return;
-  const F=r.fz||(r.fz={}),K=r.ko||(r.ko={}),I=r.idle||(r.idle={}),was=Object.assign({},K);
-  T.forEach(x=>{if(x===c){F[x]=Math.min(FMAX,(F[x]|0)+1);if(F[x]>=FMAX)K[x]=1;I[x]=0}
-    else{F[x]=Math.max(0,(F[x]|0)-1);if(K[x]&&F[x]<=FREST)delete K[x];if(!was[x])I[x]=(I[x]|0)+1}});
+  const F=r.fz||(r.fz={}),K=r.ko||(r.ko={}),O=r.ot||(r.ot={}),I=r.idle||(r.idle={}),was=Object.assign({},K);
+  T.forEach(x=>{if(x===c){if((F[x]|0)>=FMAX&&!was[x]){K[x]=1;(r.sur=r.sur||{})[x]=(r.sur[x]|0)+1}F[x]=Math.min(FMAX,(F[x]|0)+1);O[x]=[];I[x]=0}
+    else{if(F[x]&&!(O[x]=O[x]||[]).includes(c))O[x].push(c);if(!was[x])I[x]=(I[x]|0)+1}});
+  cool(r);
   T.filter(x=>x!==c&&(I[x]|0)>=DLGO).forEach(x=>{r.team=r.team.filter(n=>n!==x);resetC(r,x);(r.left=r.left||[]).unshift({c:x,t:now(),h:games(r)});
     r.log.unshift({c:x,r:'P',t:now(),h:games(r),sk:skr(r,x)});(r.gone=r.gone||[]).push(x)});
+  cool(r);
 }
 const BYE=['« Toutes ces games sans me jouer… Je redescends la montagne. »','« Tu as trouvé mieux que moi, on dirait. Bonne ascension quand même. »','« J\'ai attendu au pied de la paroi. Assez attendu. »','« Je pars chercher une cordée qui a besoin de moi. »','« Même pas une petite Arena ensemble… Adieu. »','« Le camp était froid sans toi. Je rentre au village. »'];
 function goneMsg(){
@@ -795,6 +814,8 @@ const bonN=(r,k)=>!r?0:k==='relance'?(r.rerolls|0):((r.bon||{})[k]|0);
 const bonAdd=(r,k,d)=>{if(k==='relance')r.rerolls=(r.rerolls|0)+d;else{r.bon=r.bon||{};r.bon[k]=(r.bon[k]|0)+d;if(!r.bon[k])delete r.bon[k]}};
 const bonKinds=r=>BK.filter(k=>bonN(r,k)!==0);
 const BMAX=3;
+/* choix du jeu (brouillard, pacte « imposé ») : jamais quelqu'un qui a déjà ses 2 flammes, sauf s'il n'y a personne d'autre */
+const cool2=r=>{const P=r.team.filter(playable),L=P.filter(c=>fat(c)<FMAX);return L.length?L:P};
 const nPlayed=(r,c)=>r.log.filter(l=>l.c===c&&(l.r==='V'||l.r==='D')).length;
 const evCur=r=>r&&r.ev&&r.ev.g===games(r)+1?r.ev:null;
 const gbCur=r=>r&&r.gb&&r.gb.g===games(r)+1?r.gb:null;
@@ -823,7 +844,7 @@ function evRun(r){
       const ap=['mentor'];if(r.team.filter(playable).length>=2)ap.push('brouillard');if(voyPool(r).length>=3)ap.push('voyageur');
       const fs=window.__nzSurp&&window.__nzSurp();/* page de test : surprise forcée */
       e.s=fs&&ap.includes(fs)?fs:Math.random()<.5?pick(ap):null;
-      if(e.s==='brouillard')e.fog=pick(r.team.filter(playable));
+      if(e.s==='brouillard')e.fog=pick(cool2(r));
       if(e.s!=='voyageur')e.st=1;save();render();
     }
     if(e.s==='voyageur'&&!e.st)return openVoy(),true;
@@ -833,15 +854,15 @@ function evRun(r){
 /* pacte (games 2, 8, 14…) : un bonus contre un prix payé tout de suite ; bonus forts = prix lourds, bonus légers = prix légers */
 const BFORT=['bouclier','grace','choix'];
 const PRIX={
- epuis:['Épuisement',esv('<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4.5C11 8 12 6 12 3z"/><path d="M5 20.5h14"/>','0 0.25'),1,r=>{if(r.team.length<2)return null;const T=r.team.filter(c=>!(r.ko&&r.ko[c]));if(T.length<2)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
-   x=>`${dn(x.c)}, ton champion le plus joué, devient épuisé.`,x=>`l'épuisement de ${dn(x.c)}`],
+ epuis:['Surchauffe',esv('<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4.5C11 8 12 6 12 3z"/><path d="M5 20.5h14"/>','0 0.25'),1,r=>{if(!fOn(r))return null;const T=r.team.filter(c=>fat(c)<FMAX&&!ko(c));if(!T.length)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
+   x=>`Les 2 flammes de ${dn(x.c)} s'allument : le jouer tout de suite le surmène.`,x=>`les 2 flammes de ${dn(x.c)}`],
  maigre:['Capture maigre',esv('<rect x="3.5" y="5.5" width="7" height="11" rx="1.5"/><rect x="13.5" y="5.5" width="7" height="11" rx="1.5"/><path d="M15.5 8.5l3 5M18.5 8.5l-3 5"/><path d="M6.5 19.5h11"/>','0 -0.5'),1,()=>({}),
    ()=>'La prochaine capture ne propose que 2 champions.',()=>'une capture maigre'],
  dette:['Dette',esv('<path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/><path d="M9 12h6"/>','-0 1.01'),0,()=>({}),
    ()=>'−1 relance (tu peux passer en négatif).',()=>'une relance'],
- fatigue:['Fatigue',esv('<path d="M10 14.6V5a2 2 0 0 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>','0 -0.53'),0,r=>fOn(r)?{}:null,
-   ()=>'+2 de fatigue pour toute la cordée.',()=>'2 de fatigue pour la cordée'],
- impose:['Champion imposé',esv('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','0 -0.25'),0,r=>{if(r.team.length<2)return null;const T=r.team.filter(playable);if(T.length<2)return null;const m=Math.min(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
+ fatigue:['Fatigue',esv('<path d="M10 14.6V5a2 2 0 0 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>','0 -0.53'),0,r=>fOn(r)&&r.team.some(c=>fat(c)<FMAX)?{}:null,
+   ()=>'+1 flamme pour toute la cordée (2 au maximum).',()=>'1 flamme pour toute la cordée'],
+ impose:['Champion imposé',esv('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','0 -0.25'),0,r=>{if(r.team.length<2)return null;const T=cool2(r);if(r.team.filter(playable).length<2)return null;const m=Math.min(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
    x=>`Cette game se joue avec ${dn(x.c)}, ton champion le moins joué.`,x=>`une game imposée avec ${dn(x.c)}`]};
 const PCONF={relance:'dette',choix:'maigre'};
 function pactOffers(r){
@@ -853,11 +874,12 @@ function pactOffers(r){
     const id=pick(L);o.push(Object.assign({k,p:id},PRIX[id][3](r)))}
   return o;
 }
-function payPact(r,x){
-  if(x.p==='epuis'){r.fz=r.fz||{};r.ko=r.ko||{};r.fz[x.c]=FMAX;r.ko[x.c]=1;if(r.active===x.c)r.active=r.team.find(playable)||r.active}
+function payPact(r,x){/* un pacte allume des flammes, il ne surmène jamais directement */
+  const hot=(c,n)=>{if(r.ko&&r.ko[c])return;(r.fz=r.fz||{})[c]=Math.min(FMAX,(r.fz[c]|0)+n);(r.ot=r.ot||{})[c]=[]};
+  if(x.p==='epuis')hot(x.c,FMAX);
   else if(x.p==='maigre')r.maigre=1;
   else if(x.p==='dette')bonAdd(r,'relance',-1);
-  else if(x.p==='fatigue'){r.fz=r.fz||{};r.ko=r.ko||{};r.team.forEach(c=>{r.fz[c]=Math.min(FMAX,(r.fz[c]|0)+2);if(r.fz[c]>=FMAX)r.ko[c]=1})}
+  else if(x.p==='fatigue')r.team.forEach(c=>hot(c,1));
   else if(x.p==='impose')r.active=x.c;
 }
 function openPact(){
@@ -1235,7 +1257,7 @@ function startRun(){
   const draw=(ex,n)=>{const t=[];while(t.length<(n||3)){const c=pick(IDS);if(!t.includes(c)&&!ex.includes(c))t.push(c)}return t};
   const roll=ids=>{if(!INVON())return null;const v=invRoll();return{t:v.t,n:v.n,sh:null,l:v.l,anim:true}},shy={},shk={};
   const v1=roll(),t1=draw([],v1&&v1.n),b1=Object.fromEntries(t1.map(c=>[c,drawBuild(c)]));if(v1&&v1.l)v1.sh=t1[Math.floor(Math.random()*3)];
-  const go=(a,b,bd)=>{S.run={n:PN.next++,start:now(),team:[a,b],dead:[],active:a,wins:0,losses:0,caps:0,log:[],build:{[a]:bd[a],[b]:bd[b]}};const sh=Object.fromEntries([a,b].filter(c=>shy[c]).map(c=>[c,1]));if(Object.keys(sh).length)S.run.shiny=sh;const sk=Object.fromEntries([a,b].filter(c=>shk[c]).map(c=>[c,shk[c]]));if(Object.keys(sk).length)S.run.skin=sk;savePN();save();render(true);SFX.start();[a,b].filter(c=>shy[c]).forEach((c,i)=>setTimeout(()=>shyNote(c),400+i*4300))};
+  const go=(a,b,bd)=>{S.run={f2:1,n:PN.next++,start:now(),team:[a,b],dead:[],active:a,wins:0,losses:0,caps:0,log:[],build:{[a]:bd[a],[b]:bd[b]}};const sh=Object.fromEntries([a,b].filter(c=>shy[c]).map(c=>[c,1]));if(Object.keys(sh).length)S.run.shiny=sh;const sk=Object.fromEntries([a,b].filter(c=>shk[c]).map(c=>[c,shk[c]]));if(Object.keys(sk).length)S.run.skin=sk;savePN();save();render(true);SFX.start();[a,b].filter(c=>shy[c]).forEach((c,i)=>setTimeout(()=>shyNote(c),400+i*4300))};
   chooser({title:'Choisis ton 1er starter',head:'<p class="stp"><b>1</b> sur 2</p>'+(v1?invHead(v1.t):''),ids:t1,builds:b1,inv:v1,ok:'Suivant',okId:'pkOk',dismiss:true,onOk:(s1,k1)=>{
     if(v1&&v1.sh===s1){shy[s1]=1;if(k1)shk[s1]=k1}
     const v2=roll(),t2=draw(t1,v2&&v2.n),b2=Object.fromEntries(t2.map(c=>[c,drawBuild(c)])),bd={...b1,...b2};if(v2&&v2.l)v2.sh=t2[Math.floor(Math.random()*3)];
@@ -1246,7 +1268,8 @@ function startRun(){
         $('duoGo').onclick=()=>{close();go(s1,s2,bd)};ov.hidden=false},250)}}),250)}});
 }
 function pkH(c,LK,fogC,gb){const r=S.run,K=ko(c)&&!allKo(r),f=fat(c),D=sulky(c),X=LK&&!LK.includes(c),Y=LK&&LK.includes(c)?(fogC?' drawn':' lockd'):'';
-  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}${X?' fog':''}${Y}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K||X?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', épuisé, repos '+rest(c)+' game'+(rest(c)>1?'s':''):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&f?', fatigue '+f+' sur 5':''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${K?`<span class="pr">repos : ${rest(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(gb?gb.b:bld(c))}</button>`}
+  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}${X?' fog':''}${Y}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K||X?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', surmené, revient '+restT(c):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&fOn(r)?', '+flT(f):''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${fOn(r)?flm(K?2:f,K):''}${K?`<span class="pr">${restT(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(gb?gb.b:bld(c))}</button>`}
+const warnH=()=>{const c=S.run.active;return !ko(c)&&fat(c)>=FMAX?`${flm(2)}<span><b>${esc(dn(c))}</b> a déjà ses 2 flammes : une game de plus et c'est le surmenage.</span>`:''};
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
   if(capLeft(r)>0)return capture();
@@ -1266,10 +1289,10 @@ function gameMenu(){
   const solo=r.team.length===1;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
   const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active,skr(r,r.active))}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pb(r.active)}`
-    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>pkH(c,LK,fogC,gb)).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est épuisée : la fatigue est ignorée pour cette game.</p>':''}`;
+    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>pkH(c,LK,fogC,gb)).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est surmenée : la fatigue est ignorée pour cette game.</p>':''}<p class="fwarn" id="fWarn" role="status">${warnH()}</p>`;
   $('ovBody').innerHTML=`${evBands(r)}${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1re place</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
   const st=$('evStr');if(st)st.onclick=()=>{close();SFX.tap();openStratege()};
-  $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{if(!playable(b.dataset.c)||(LK&&!LK.includes(b.dataset.c))){SFX.tap();return}r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.tap()});
+  $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{if(!playable(b.dataset.c)||(LK&&!LK.includes(b.dataset.c))){SFX.tap();return}r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fWarn').innerHTML=warnH();SFX.tap()});
   $('gW').onclick=()=>{close();win()};$('gT').onclick=()=>{close();win(true)};$('gL').onclick=()=>{close();lose()};
   ov.hidden=false;
 }
@@ -1306,7 +1329,7 @@ function lose(){
     if(games(r)%3===0&&capLeft(r)>0){if(gr){bonAdd(r,'grace',-1);e.gr=1}else r.capMiss=(r.capMiss|0)+1}
     if(sh){bonAdd(r,'bouclier',-1);e.sh=1}
     const Q=evSettle(r,e,false);tick(r,c);
-    if(!sh){resetC(r,c);r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});r.active=r.team.find(playable)||r.team[0]||null}
+    if(!sh){resetC(r,c);r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});cool(r);r.active=r.team.find(playable)||r.team[0]||null}
     save();render(true);SFX.lose();buzz([60,40,60]);
     if(Q.length)chainQ(Q,afterGame);else afterGame();
   }}]);
@@ -1481,8 +1504,8 @@ function openCamp(quiet){
 function openTeam(){
   const r=S.run;if(!r)return;if(isPC()&&r.team.length){openPano();SFX.team();return}
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
-  const card=c=>{const L=legend(c),K=ko(c),f=K?0:fat(c),D=sulky(c),st=K?`, épuisé, repos ${rest(c)} game${rest(c)>1?'s':''}`:(f?`, fatigue ${f} sur 5`:'')+(D?`, délaissé, part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}`:''),
-    h=`<button class="cw${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${shyOf(c)?', shiny':''}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">Épuisé</span><span class="kr">repos : ${rest(c)} game${rest(c)>1?'s':''}</span></span>`:''}${f?`<span class="hp" style="--h:${f/FMAX}">${FLAME}${f}/5</span>`:''}${D&&!K?`<span class="dl">Délaissé</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
+  const card=c=>{const L=legend(c),K=ko(c),f=K?0:fat(c),D=sulky(c),st=K?`, surmené, revient ${restT(c)}`:(f?`, ${flT(f)}`:'')+(D?`, délaissé, part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}`:''),
+    h=`<button class="cw${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${shyOf(c)?', shiny':''}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">Surmené</span>${flm(2,true)}<span class="kr">revient ${restT(c)}</span></span>`:''}${fOn(r)&&!K?`<span class="hp" style="--h:${f/FMAX}">${flm(f)}</span>`:''}${D&&!K?`<span class="dl">Délaissé</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div><p class="pchint">Clic sur un champion : sa fiche</p>`:'<p class="tempty">Plus personne debout.</p>'}`;
   const B=$('ovBody');B.querySelector('.close').onclick=close;
@@ -1495,8 +1518,8 @@ function openFiche(c){
   const wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length;
   const pen='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K,hc=['#E8A23A','#E8A23A','#E8833A','#E0603A','#D33A2A','#B3261E'][f];
-  const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz"><i>${FLAME.replace('width="12" height="12"','width="18" height="18"')}</i><b>${K?'Épuisé':'Fatigue'}</b><span class="fzg">${[1,2,3,4,5].map(i=>`<span class="sg${i<=f?' on':''}" style="--hc:${hc}"></span>`).join('')}</span><em>${K?`repos : ${rest(c)} game${rest(c)>1?'s':''}`:f+' / 5'}</em></div>`:'';
+  const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K;
+  const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz">${flm(K?2:f,K)}<b>${K?'Surmené':'Fatigue'}</b><em>${K?'revient '+restT(c):f?(f>1?'s\u2019éteignent ':'s\u2019éteint ')+restT(c):'reposé'}</em></div>`:'';
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
   ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}"><div class="fin">${shyOf(c)?'<span class="ivbadge ivfb">✦ Shiny</span>':''}${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>${D?`<div class="fdl" id="fDl"><b>Part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}</b> sans être joué</div>`:''}
@@ -1587,14 +1610,14 @@ const pnCls=c=>(ko(c)?' ko':sulky(c)?' sul':'')+(shyOf(c)?' shy':'')+(legend(c)?
 const pnGames=n=>`${n} game${n>1?'s':''}`;
 function pnCard(c){
   const K=ko(c),f=K?0:fat(c),D=sulky(c)&&!K,L=legend(c),S1=shyOf(c);
-  return `<button class="pnw${pnCls(c)}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${S1?', shiny':''}${L?', légende':''}${K?`, épuisé, repos ${pnGames(rest(c))}`:f?`, fatigue ${f} sur 5`:''}${D?`, délaissé, part dans ${pnGames(leaveIn(c))}`:''}"><i><u><span class="pni" style="background-image:${vtBg(c,skinOf(c))}"></span>${f?'<span class="pnh"></span>':''}${K?'<span class="kk">Épuisé</span>':''}${D?'<span class="png d">Délaissé</span>':''}${f?`<span class="png f">${FLAME}${f}/5</span>`:''}${pnFrame(230,356,.6,K?'ko':S1?'shy':L?'leg':'or')}<span class="nn"><span class="pntx">${esc(dn(c))}</span></span></u></i></button>`;
+  return `<button class="pnw${pnCls(c)}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${S1?', shiny':''}${L?', légende':''}${K?`, surmené, revient ${restT(c)}`:f?`, ${flT(f)}`:''}${D?`, délaissé, part dans ${pnGames(leaveIn(c))}`:''}"><i><u><span class="pni" style="background-image:${vtBg(c,skinOf(c))}"></span>${f?'<span class="pnh"></span>':''}${K?`<span class="kk">Surmené${flm(2,true)}<small>${restT(c)}</small></span>`:''}${D?'<span class="png d">Délaissé</span>':''}${fOn(S.run)&&S.run.team.includes(c)&&!K?`<span class="png f${f?'':' z'}">${flm(f)}</span>`:''}${pnFrame(230,356,.6,K?'ko':S1?'shy':L?'leg':'or')}<span class="nn"><span class="pntx">${esc(dn(c))}</span></span></u></i></button>`;
 }
 function pnTop(c){
   const r=S.run,w=cwins(c),wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length,K=ko(c),f=fat(c),D=sulky(c)&&!K,S1=shyOf(c),free=canForge(c),b=bld(c),k=pnK();
   const d='M'+PNX.map((x,i)=>(x*k).toFixed(1)+' '+PNY[i]).join('L');
   const rk=PNR.map(([v,n],i)=>{const on=w>=v,cur=on&&(i===PNR.length-1||w<PNR[i+1][0]);return `<button class="pnk${on?' y':''}${cur?' z':''}" data-r="${i}" aria-expanded="false" aria-label="${n}${v?`, ${v} victoires`:''}${on?', atteint':''}" style="left:${PNX[i]/19.2}%;top:calc(${PNY[i]-54} * var(--u))">${v?`<em>${v}</em>`:''}${pnMed(v,on)}<b>${n}</b></button>`}).join('');
   const ho=S1?`<div class="pno" aria-hidden="true">${[[22,20],[31,38],[40,12],[63,17],[70,34],[57,40],[78,22],[35,27]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${(i*.37).toFixed(2)}s"></i>`).join('')}</div>`:'';
-  const st=(K?`<span class="r">Épuisé · repos ${pnGames(rest(c))}</span>`:D?`<span class="r">Délaissé · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)&&!K?`<span${f?' class="h"':''} id="fFz" role="img" aria-label="Fatigue ${f} sur 5">${FLAME}${f}/5</span>`:'');
+  const st=(K?`<span class="r" id="fFz">${flm(2,true)}Surmené · revient ${restT(c)} champion${rest(c)>1?'s':''}</span>`:D?`<span class="r">Délaissé · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)&&!K?`<span${f?' class="h"':''} id="fFz">${flm(f)}${f?`${f>1?'s\u2019éteignent':'s\u2019éteint'} ${restT(c)} champion${rest(c)>1?'s':''}`:'Reposé'}</span>`:'');
   return `<div class="pnf${K?' ko':D?' sul':''}" style="background-image:${artBg(c)}"></div>${ho}
   <svg class="pnm" viewBox="0 0 ${(1920*k).toFixed(1)} 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pnga" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="1000"><stop offset="0" stop-color="#4A5C84" stop-opacity=".94"/><stop offset=".45" stop-color="#1A2540" stop-opacity=".74"/><stop offset="1" stop-color="#0A0F1B" stop-opacity=".95"/></linearGradient><linearGradient id="pngb" gradientUnits="userSpaceOnUse" x1="0" y1="260" x2="0" y2="900"><stop offset="0" stop-color="#2B3857" stop-opacity=".55"/><stop offset="1" stop-color="#0E1524" stop-opacity=".2"/></linearGradient><linearGradient id="pnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEDBE"/><stop offset=".5" stop-color="#D5AF55"/><stop offset="1" stop-color="#8A6628"/></linearGradient></defs>
   <g transform="scale(${k.toFixed(4)} 1)"><path fill="url(#pngb)" d="M0 500L90 430 170 470 290 380 400 460 470 440 620 540 690 640 760 1080H1290L1400 620 1500 420 1580 380 1700 340 1840 300 1920 340V1080H0z"/>
@@ -1938,7 +1961,7 @@ ${chain(11,H*.72,H*.2,7,'#141D30')}${chain(57,H*.86,H*.15,9,'#0F1726')}</svg>`;
 function pcTeamR(){
   const el=$('pcTeam'),r=S.run;if(!r||!r.team.length||!isPC()){el.innerHTML='';return}
   el.innerHTML=r.team.map(c=>{const K=ko(c),f=K?FMAX:fat(c),D=sulky(c)&&!K;
-    return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?', épuisé':f?', fatigue '+f+' sur 5':''}${D?', délaissé':''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${f}/5</span>`:''}</button>${D?'<span class="pcdl">Délaissé</span>':''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
+    return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?', surmené':f?', '+flT(f):''}${D?', délaissé':''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${flm(f,K)}</span>`:''}</button>${D?'<span class="pcdl">Délaissé</span>':''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
   el.querySelectorAll('.pcm').forEach(b=>b.onclick=()=>{if(!$('ov').hidden&&!pcClosable())return;pcCloseAll();SFX.team();openFiche(b.dataset.c)});
 }
 /* survol d'une game du sentier : bulle */
