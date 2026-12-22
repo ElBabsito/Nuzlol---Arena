@@ -20,7 +20,7 @@ def mk(g, team=('Ahri', 'Garen', 'Jinx'), **kw):
         log.append({'c': team[i % len(team)], 'r': 'V', 't': '16/12 18:%02d' % (i % 60), 'h': i, 'sk': 0})
         if i % 3 == 0: log.append({'c': team[(i // 3) % len(team)], 'r': 'C', 't': 'x', 'h': i})
     log.reverse()
-    r = {'n': 3, 'start': '16/12 18:00', 'team': list(team), 'dead': [], 'active': team[0], 'wins': g, 'losses': 0,
+    r = {'f2': 1, 'n': 3, 'start': '16/12 18:00', 'team': list(team), 'dead': [], 'active': team[0], 'wins': g, 'losses': 0,
          'caps': g // 3, 'log': log, 'build': {c: 'AP' for c in team}, 'rerolls': 0, 'top1': 0}
     r.update(kw); return r
 def put(pg, r):
@@ -107,8 +107,8 @@ with sync_playwright() as p:
             k = pg.locator('.pof').nth(i).get_attribute('data-k'); tgt = st(pg)['ev']['o'][i]['c']
             chk(tgt in pg.locator('.pof').nth(i).inner_text(), f'{P} nom du champion épuisé affiché')
             pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(pg)
-            chk(r['ko'].get(tgt) == 1 and r['fz'].get(tgt) == 5 and bon(pg, k) == 1 and r['active'] != tgt, f'{P} épuisement payé')
-            chk(pg.locator(f'.pk.ko[data-c={tgt}]').count() == 1 and 'Pacte scellé' in pg.inner_text('.band.bandP'), f'{P} épuisé grisé + bandeau du pacte')
+            chk(not (r.get('ko') or {}).get(tgt) and r['fz'].get(tgt) == 2 and bon(pg, k) == 1, f'{P} épuisement payé')
+            chk(pg.locator(f'.pk[data-c={tgt}] .flm .on').count() == 2 and pg.locator('.pk.ko').count() == 0 and 'Pacte scellé' in pg.inner_text('.band.bandP'), f'{P} 2 flammes, jouable + bandeau du pacte')
             res(pg, 'V'); chk(st(pg)['log'][0].get('pa', {}).get('p') == 'epuis', f'{P} pacte noté dans la game')
             ovclose(pg); pg.click('#mtnIn .nd[data-g="2"]'); pg.wait_for_timeout(200); chk('Pacte' in pg.inner_text('#ovBody'), f'{P} fiche de la game : pacte'); ovclose(pg)
         i = pact_with('dette')
@@ -116,10 +116,10 @@ with sync_playwright() as p:
             pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500)
             chk(bon(pg, 'relance') == -1 and pg.locator('#bres .bk.neg[data-k=relance]').count() == 1, f'{P} dette : relance à −1'); ovclose(pg)
         else: chk(False, f'{P} prix Dette trouvé')
-        i = pact_with('fatigue', fz={'Garen': 4})
+        i = pact_with('fatigue', fz={'Garen': 1})
         if i is not None:
             pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(pg)
-            chk(r['fz'] == {'Ahri': 2, 'Garen': 5, 'Jinx': 2} and r['ko'].get('Garen') == 1, f'{P} fatigue +2 pour la cordée {r.get("fz")}'); ovclose(pg)
+            chk(r['fz'] == {'Ahri': 1, 'Garen': 2, 'Jinx': 1} and not (r.get('ko') or {}).get('Garen'), f'{P} +1 flamme pour la cordée {r.get("fz")}'); ovclose(pg)
         else: chk(False, f'{P} prix Fatigue trouvé')
         i = pact_with('impose')
         if i is not None:
@@ -154,7 +154,7 @@ with sync_playwright() as p:
         chk(bcen and max(bcen) < 0.6, f'{P} icônes des pastilles centrées')
 
         # 4. défis
-        put(pg, mk(4, fz={'Garen': 3, 'Ahri': 1}))
+        put(pg, mk(4, fz={'Garen': 2, 'Ahri': 1}))
         cur(pg)
         chk(pg.locator('.dfo').count() == 2 and pg.locator('.dfo .lv.f').count() == 1, f'{P} un défi facile et un difficile')
         t = pg.inner_text('#ovBody').upper(); chk('DÉFI · GAME 5' in t and 'RELÈVE UN DÉFI' in t and 'VICTOIRE' in t and 'DÉFAITE' in t, f'{P} écran du défi')
@@ -200,7 +200,7 @@ with sync_playwright() as p:
         chk(st(pg)['build']['Ahri'] == 'AP', f'{P} le build tiré ne change pas le build du champion')
         # défi « plus fatigué » + inapplicable
         for tr in range(30):
-            put(pg, mk(4, fz={'Garen': 3, 'Ahri': 1})); cur(pg)
+            put(pg, mk(4, fz={'Garen': 2, 'Ahri': 1})); cur(pg)
             if 'plus fatigué' in pg.locator('.dfo').nth(1).inner_text(): break
         chk('Garen' in pg.locator('.dfo').nth(1).inner_text(), f'{P} le plus fatigué = Garen')
         pg.locator('.dfo').nth(1).click(); pg.click('#dOk'); pg.wait_for_timeout(400)

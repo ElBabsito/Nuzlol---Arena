@@ -1,4 +1,4 @@
-# Fatigue (surchauffe) et délaissement des champions : règles, affichage, sauvegardes, cas limites, 360 et 390 px.
+# Fatigue « les 2 flammes » (22/12) et délaissement : règles (modèle indépendant sur des games au hasard), affichage, anciennes sauvegardes, cas limites, 360 et 390 px.
 import os, json, srv
 from playwright.sync_api import sync_playwright
 ok = fail = 0
@@ -12,7 +12,7 @@ T5 = ['Ahri', 'Garen', 'Jinx', 'Lux', 'Thresh']
 BLD = {'Ahri': 'AP', 'Garen': 'Bruiser', 'Jinx': 'Tireur', 'Lux': 'AP', 'Thresh': 'Support', 'Zed': 'Létalité', 'Annie': 'AP'}
 def mk(team, g, **kw):
     log = [{'c': team[i % len(team)], 'r': 'V', 't': 'x', 'h': g - i} for i in range(g)]
-    r = {'start': 'x', 'team': team, 'dead': [], 'active': team[0], 'wins': g, 'losses': 0, 'caps': g // 3, 'camps': [x for x in (10, 20, 30, 40) if x <= g],
+    r = {'f2': 1, 'start': 'x', 'team': team, 'dead': [], 'active': team[0], 'wins': g, 'losses': 0, 'caps': g // 3, 'camps': [x for x in (10, 20, 30, 40) if x <= g],
          'reserve': [], 'log': log, 'rerolls': 0, 'top1': 0, 'build': dict(BLD)}
     r.update(kw); return r
 def st(pg): return pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
@@ -44,61 +44,48 @@ with sync_playwright() as p:
         ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(4000)
         pg.goto(URL); pg.wait_for_timeout(300)
-        # ---------- 1. ancienne sauvegarde (sans compteurs) ----------
-        put(pg, mk(list(T5), 15))
-        chk(pg.locator('.fbad').count() == 0 and pg.get_attribute('.fb[data-p=team]', 'aria-label') == 'Équipe', f'{W} ancienne sauvegarde : pas de pastille')
-        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400)
-        chk(pg.locator('.hp, .kot, .dl').count() == 0, f'{W} ancienne sauvegarde : rien sur les cartes')
-        pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(400)
-        chk('0 / 5' in pg.inner_text('#fFz') and pg.locator('.fzrow.z').count() == 1, f'{W} fiche : Fatigue 0 / 5 discrète')
-        pg.click('#fClose')
-        # ---------- 2. fatigue : montée, épuisement, repos ----------
-        for k in range(1, 6):
-            play(pg, 'Ahri'); r = st(pg)
-            chk(r['fz']['Ahri'] == k, f'{W} Ahri fatigue {k} : {r["fz"]}')
-            chk(all(r['fz'].get(x, 0) == 0 for x in T5 if x != 'Ahri'), f'{W} autres à 0 (plancher)')
-            chk(all(r['idle'].get(x) == k for x in T5 if x != 'Ahri') and r['idle']['Ahri'] == 0, f'{W} idle après {k} : {r["idle"]}')
-            if k < 5: chk(not r.get('ko', {}).get('Ahri'), f'{W} Ahri pas épuisée à {k}')
-            if k == 3:
-                pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400)
-                chk(pg.locator('.cw.hot[data-c=Ahri] .hp').inner_text().strip() == '3/5', f'{W} badge 3/5')
-                chk(pg.locator('.cw[data-c=Ahri] .heat').count() == 1 and abs(float(pg.evaluate("getComputedStyle(document.querySelector('.cw[data-c=Ahri]')).getPropertyValue('--h')")) - .6) < .01, f'{W} lueur 0.6')
-                chk('fatigue 3 sur 5' in pg.get_attribute('.cw[data-c=Ahri]', 'aria-label'), f'{W} aria fatigue')
-                hp = pg.locator('.cw[data-c=Ahri] .hp').bounding_box(); bp = pg.locator('.cw[data-c=Ahri] .bp').bounding_box(); cd = pg.locator('.cw[data-c=Ahri] .cd').bounding_box()
-                chk(inside(hp, cd) and not inter(hp, bp), f'{W} badge dans la carte, sans chevaucher le build')
-                pg.click('.thead .close')
-                pg.click('#cur'); pg.wait_for_timeout(250)
-                chk(pg.locator('.pk.hotr[data-c=Ahri]').count() == 1, f'{W} halo dans le choix'); pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
-                if not pg.is_hidden('#ov'): pg.evaluate('close()')
-        r = st(pg)
-        chk(r['ko'].get('Ahri') == 1 and len(r['reserve']) == 1 and 18 in [l['h'] for l in r['log'] if l['r'] == 'C'], f'{W} épuisée à 5, capture 18 au camp')
-        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400)
-        chk(pg.locator('.cw.ko[data-c=Ahri] .kt').inner_text().upper() == 'ÉPUISÉ' and 'repos : 3 games' in pg.inner_text('.cw[data-c=Ahri] .kr'), f'{W} carte épuisée repos 3')
-        chk(pg.locator('.cw[data-c=Ahri] .hp').count() == 0, f'{W} pas de badge quand épuisé')
-        pg.screenshot(path=f'{srv.SHOTS}/f_equipe_epuise_{W}.png')
-        pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(400)
-        chk('Épuisé' in pg.inner_text('#fFz') and 'repos : 3 games' in pg.inner_text('#fFz') and pg.locator('.fcard.ko .kov').count() == 1, f'{W} fiche épuisée')
-        chk(pg.locator('#fFz .sg.on').count() == 5, f'{W} 5 crans')
-        pg.click('#fClose')
-        pg.click('#cur'); pg.wait_for_timeout(250)
-        chk(pg.locator('.pk.ko[data-c=Ahri] .pr').inner_text() == 'repos : 3', f'{W} médaillon repos 3')
-        chk(pg.get_attribute('.pk[data-c=Ahri]', 'aria-pressed') == 'false' and st(pg)['active'] != 'Ahri', f'{W} Ahri pas active')
-        pg.click('.pk[data-c=Ahri]', force=True); pg.wait_for_timeout(100)
-        chk(pg.get_attribute('.pk[data-c=Ahri]', 'aria-pressed') == 'false', f'{W} Ahri non sélectionnable')
-        chk(pg.locator('.allko').count() == 0, f'{W} pas de message « toute la cordée »')
-        pg.screenshot(path=f'{srv.SHOTS}/f_choix_epuise_{W}.png')
-        pg.click('.pk[data-c=Garen]'); pg.click('#gW'); popups(pg, [])  # 21
-        for k, (fa, ko) in enumerate([(3, 1), (2, 0)]):
-            if k == 0:
-                r = st(pg); chk(r['fz']['Ahri'] == 4 and r['ko'].get('Ahri'), f'{W} 4 : encore épuisée')
-                pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); chk('repos : 2 games' in pg.inner_text('.cw[data-c=Ahri] .kr'), f'{W} repos 2'); pg.click('.thead .close')
-            play(pg, 'Garen'); r = st(pg)
-            chk(r['fz']['Ahri'] == fa and bool(r['ko'].get('Ahri')) == bool(ko), f'{W} Ahri {fa} ko={ko} : {r["fz"]} {r["ko"]}')
-            if k == 0:
-                pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); chk('repos : 1 game' in pg.inner_text('.cw[data-c=Ahri] .kr') and 'games' not in pg.inner_text('.cw[data-c=Ahri] .kr'), f'{W} repos 1 game (singulier)'); pg.click('.thead .close')
-        r = st(pg)
-        chk(r['idle']['Ahri'] == 0, f'{W} délaissement gelé pendant l\'épuisement')
-        chk(r['fz']['Garen'] == 3 and all(r['idle'][x] == 8 for x in ['Jinx', 'Lux', 'Thresh']), f'{W} Garen 3, trois délaissés : {r["idle"]}')
+        # ---------- 1. ancienne sauvegarde : flammes rejouées d'après l'historique, personne de surmené ----------
+        r = mk(list(T5), 15, fz={'Garen': 5, 'Ahri': 3}, ko={'Garen': 1}); del r['f2']; put(pg, r); r = st(pg)
+        chk(r['f2'] == 1 and r['fz'] == {'Ahri': 1, 'Garen': 1} and not any(r['ko'].values()), f'{W} ancienne sauvegarde convertie {r["fz"]} {r["ko"]}')
+        a0 = r; pg.reload(); pg.wait_for_timeout(400); chk(st(pg)['fz'] == a0['fz'], f'{W} convertie une seule fois')
+        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400); chk(pg.locator('.cw .hp').count() == 5 and pg.locator('.cw .hp .on').count() == 2 and pg.locator('.kot').count() == 0, f'{W} 2 flammes sur chaque carte')
+        pg.locator('.cw[data-c=Jinx]').click(); pg.wait_for_timeout(400); chk('reposé' in pg.inner_text('#fFz') and pg.locator('.fzrow.z .flm[data-n="0"]').count() == 1, f'{W} fiche : reposé, 2 flammes éteintes'); pg.click('#fClose')
+        # ---------- 2. montée, avertissement, surmenage, retour ----------
+        put(pg, mk(list(T5), 15)); w = lambda: pg.locator('#fWarn').inner_text()
+        for k in (1, 2):
+            play(pg, 'Ahri'); r = st(pg); chk(r['fz'] == {'Ahri': k} and not r['ko'].get('Ahri'), f'{W} {k} flamme(s) {r["fz"]}'); chk(all(r['idle'].get(x) == k for x in T5 if x != 'Ahri') and r['idle']['Ahri'] == 0, f'{W} idle')
+        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400); chk(pg.locator('.cw.hot[data-c=Ahri] .hp .on').count() == 2 and '2 flammes sur 2' in pg.get_attribute('.cw[data-c=Ahri]', 'aria-label'), f'{W} carte : 2 flammes')
+        hp = pg.locator('.cw[data-c=Ahri] .hp').bounding_box(); bp = pg.locator('.cw[data-c=Ahri] .bp').bounding_box(); cd = pg.locator('.cw[data-c=Ahri] .cd').bounding_box(); chk(inside(hp, cd) and not inter(hp, bp), f'{W} flammes dans la carte, sans chevaucher le build')
+        pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(300); chk('après 2 autres' in pg.inner_text('#fFz'), f'{W} fiche : s’éteignent après 2 autres'); pg.click('#fClose')
+        pg.click('#cur'); pg.wait_for_timeout(250); pg.click('.pk[data-c=Ahri]'); chk('déjà ses 2 flammes' in w(), f'{W} avertissement'); pg.screenshot(path=f'{srv.SHOTS}/f_avert_{W}.png'); pg.click('.pk[data-c=Garen]'); chk(w() == '' and not pg.is_visible('#fWarn'), f'{W} pas d’avertissement pour Garen'); chk(pg.locator('.pk .flm').count() == 5 and pg.evaluate('document.documentElement.scrollWidth') <= W, f'{W} flammes au choix, sans débordement'); pg.evaluate('close()'); pg.wait_for_timeout(200)
+        play(pg, 'Ahri'); r = st(pg); chk(r['ko'].get('Ahri') == 1 and r['fz']['Ahri'] == 2 and r['sur'] == {'Ahri': 1} and len(r['reserve']) == 1, f'{W} 3e game : surmenée, capture 18 au camp')
+        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(400); chk(pg.locator('.cw.ko[data-c=Ahri] .kt').inner_text().upper() == 'SURMENÉ' and 'après 2 autres' in pg.inner_text('.cw[data-c=Ahri] .kr') and pg.locator('.cw[data-c=Ahri] .hp').count() == 0 and pg.locator('.cw[data-c=Ahri] .flm.k .on').count() == 2, f'{W} carte surmenée'); pg.screenshot(path=f'{srv.SHOTS}/f_equipe_surmene_{W}.png')
+        pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(400); chk('Surmené' in pg.inner_text('#fFz') and 'revient après 2 autres' in pg.inner_text('#fFz') and pg.locator('.fcard.ko .kov').count() == 1, f'{W} fiche surmenée'); pg.click('#fClose')
+        pg.click('#cur'); pg.wait_for_timeout(250); chk(pg.locator('.pk.ko[data-c=Ahri] .pr').inner_text() == 'après 2 autres' and st(pg)['active'] != 'Ahri', f'{W} médaillon'); pg.click('.pk[data-c=Ahri]', force=True); pg.wait_for_timeout(100); chk(pg.get_attribute('.pk[data-c=Ahri]', 'aria-pressed') == 'false', f'{W} non sélectionnable')
+        chk(pg.locator('.allko').count() == 0, f'{W} pas de message « toute la cordée »'); pg.screenshot(path=f'{srv.SHOTS}/f_choix_surmene_{W}.png'); pg.evaluate('close()'); pg.wait_for_timeout(200)
+        play(pg, 'Garen'); play(pg, 'Garen'); r = st(pg); chk(r['ko'].get('Ahri') and r['ot']['Ahri'] == ['Garen'] and r['idle']['Ahri'] == 0, f'{W} 2 fois le même : ne compte qu’une fois, délaissement gelé')
+        pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); chk('après 1 autre' in pg.inner_text('.cw[data-c=Ahri] .kr') and 'autres' not in pg.inner_text('.cw[data-c=Ahri] .kr'), f'{W} après 1 autre (singulier)'); pg.click('.thead .close')
+        play(pg, 'Jinx'); r = st(pg); chk('Ahri' not in r['fz'] and not r['ko'].get('Ahri') and r['fz'] == {'Garen': 2, 'Jinx': 1}, f'{W} Ahri revient reposée {r["fz"]}')
+        # à 3 puis 2 en vie ; un champion qui meurt compte comme « a joué »
+        put(pg, mk(['Ahri', 'Garen', 'Jinx'], 12, capMiss=99)); play(pg, 'Ahri'); play(pg, 'Garen', 'L'); r = st(pg); chk(r['team'] == ['Ahri', 'Jinx'] and not r['fz'], f'{W} plus que 2 : 1 seul autre suffit {r["fz"]}')
+        for c in ('Ahri', 'Jinx', 'Ahri', 'Jinx'): play(pg, c)
+        chk(not st(pg)['ko'].get('Ahri') and st(pg)['fz'] == {'Jinx': 1}, f'{W} à 2 en alternance : jamais surmené')
+        # modèle indépendant sur des games au hasard
+        import random
+        for n in (2, 3, 5):
+            rnd = random.Random(n * W); team = T5[:n]; put(pg, mk(list(team), 0, capMiss=99, camps=[10, 20, 30, 40])); F = {c: 0 for c in team}; K = set(); O = {c: set() for c in team}
+            for g in range(16):
+                pool = [c for c in team if c not in K]; c = rnd.choice(pool[:2] if rnd.random() < .6 else pool)
+                pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('nuzlocke-arena-v2'));s.run.idle={};localStorage.setItem('nuzlocke-arena-v2',JSON.stringify(s))}"); pg.reload(); pg.wait_for_timeout(250); play(pg, c)
+                if F[c] == 2: K.add(c)
+                F[c] = min(2, F[c] + 1); O[c] = set()
+                for x in team:
+                    if x != c and F[x]:
+                        O[x].add(c)
+                        if len(O[x]) >= (2 if n > 2 else 1): F[x] = 0; O[x] = set(); K.discard(x)
+                r = st(pg); chk({c: v for c, v in F.items() if v} == {c: v for c, v in r['fz'].items() if v} and K == {c for c in r['ko'] if r['ko'][c]}, f'{W} modèle {n} game {g + 1} {c} : {F} {K} / {r["fz"]} {r["ko"]}')
+        # état de départ de la partie délaissement
+        put(pg, mk(list(T5), 23, fz={'Garen': 1}, ot={'Garen': []}, idle={'Jinx': 8, 'Lux': 8, 'Thresh': 8, 'Ahri': 1, 'Garen': 0}))
         # ---------- 3. délaissement ----------
         chk(pg.inner_text('.fbad') == '3' and pg.get_attribute('.fb[data-p=team]', 'aria-label') == 'Équipe, 3 délaissés', f'{W} pastille 3')
         pg.screenshot(path=f'{srv.SHOTS}/f_sentier_{W}.png')
@@ -186,19 +173,19 @@ with sync_playwright() as p:
         pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); chk(pg.locator('.hp, .kot, .dl').count() == 0, f'{W} solo : rien sur la carte')
         pg.locator('.tlist .cw').first.click(); pg.wait_for_timeout(300); chk(pg.locator('#fFz').count() == 0, f'{W} solo : pas de ligne Fatigue'); pg.click('#fClose')
         # dernier survivant épuisé : redevient jouable, rien d'affiché
-        put(pg, mk(['Ahri'], 21, fz={'Ahri': 5}, ko={'Ahri': 1}, caps=7))
+        put(pg, mk(['Ahri'], 21, fz={'Ahri': 2}, ko={'Ahri': 1}, caps=7))
         pg.click('#cur'); pg.wait_for_timeout(250); chk(pg.locator('#gW').count() == 1 and pg.locator('.allko').count() == 0, f'{W} survivant seul jouable'); pg.evaluate('close()'); pg.wait_for_timeout(200)
         # toute la cordée épuisée
-        put(pg, mk(['Ahri', 'Garen'], 22, fz={'Ahri': 5, 'Garen': 5}, ko={'Ahri': 1, 'Garen': 1}, caps=7))
+        put(pg, mk(['Ahri', 'Garen'], 22, fz={'Ahri': 2, 'Garen': 2}, ot={'Ahri': [], 'Garen': []}, ko={'Ahri': 1, 'Garen': 1}, caps=7))
         pg.click('#cur'); pg.wait_for_timeout(250)
         chk(pg.locator('.allko').count() == 1 and pg.locator('.pk.ko').count() == 0, f'{W} toute la cordée épuisée : message, médaillons jouables')
         pg.screenshot(path=f'{srv.SHOTS}/f_tous_epuises_{W}.png')
         pg.click('.pk[data-c=Garen]'); chk(pg.get_attribute('.pk[data-c=Garen]', 'aria-pressed') == 'true', f'{W} Garen sélectionnable')
         pg.click('#gW'); popups(pg, []); r = st(pg)
-        chk(r['fz'] == {'Ahri': 4, 'Garen': 5} and r['ko'] == {'Ahri': 1, 'Garen': 1}, f'{W} après : {r["fz"]} {r["ko"]}')
+        chk(r['fz'] == {'Garen': 2} and r['ko'] == {'Garen': 1}, f'{W} après : {r["fz"]} {r["ko"]}')
         chk(r['idle'].get('Ahri', 0) == 0, f'{W} gelé même quand tous épuisés')
         # échange au camp : compteurs à 0 dans les deux sens
-        put(pg, mk(list(T5), 30, camps=[10, 20], reserve=['Zed'], fz={'Jinx': 4, 'Ahri': 2}, idle={'Jinx': 3, 'Lux': 9}, ko={}))
+        put(pg, mk(list(T5), 30, camps=[10, 20], reserve=['Zed'], fz={'Jinx': 2, 'Ahri': 2}, idle={'Jinx': 3, 'Lux': 9}, ko={}))
         try: pg.wait_for_selector('.camp', timeout=3000)  # le jeu ouvre le camp 300 + 350 ms après le chargement
         except Exception: pass
         chk(pg.locator('.camp').count() == 1, f'{W} camp ouvert')
@@ -211,7 +198,7 @@ with sync_playwright() as p:
         seen = play(pg, 'Ahri'); r = st(pg)
         chk(any(str(x) == 'depart:Lux' for x in seen) and 'Zed' not in r['idle'], f'{W} réserve non concernée, Lux part {seen}')
         # mort : compteurs effacés
-        put(pg, mk(list(T5), 31, camps=[10, 20, 30], fz={'Jinx': 3}, idle={'Jinx': 0, 'Lux': 2}))
+        put(pg, mk(list(T5), 31, camps=[10, 20, 30], fz={'Jinx': 1}, idle={'Jinx': 0, 'Lux': 2}))
         play(pg, 'Jinx', 'L'); r = st(pg)
         chk('Jinx' not in r['team'] and 'Jinx' not in r['fz'] and 'Jinx' not in r['idle'] and r['idle']['Lux'] == 3, f'{W} mort : compteurs effacés {r["fz"]} {r["idle"]}')
         # retrouvailles qui comptent pas pour les paliers : 2 victoires + retrouvailles = palier 3 pas atteint

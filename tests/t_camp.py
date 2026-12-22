@@ -11,7 +11,7 @@ srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
 T5 = ['Yasuo', 'Ahri', 'Garen', 'Jinx', 'Thresh']; RV = ['Lux', 'Darius', 'Braum', 'Ashe', 'Ekko', 'Leona', 'Vi', 'Zed', 'Lulu', 'AurelionSol']
 def mk(team, res, n=40, **k):
     log = [{'c': 'Garen' if i < 7 else 'Ahri' if i < 9 else 'Zilean', 'r': 'V', 't': 'x', 'h': i + 1} for i in range(n)][::-1]
-    r = {'n': 1, 'start': 'x', 'team': list(team), 'dead': [], 'wins': n, 'losses': 0, 'caps': n // 3, 'camps': [g for g in (10, 20, 30, 40) if g < n], 'reserve': list(res), 'rerolls': 0, 'top1': 0, 'log': log, 'active': team[0], 'build': {c: 'AP' for c in [*team, *res]}}
+    r = {'f2': 1, 'n': 1, 'start': 'x', 'team': list(team), 'dead': [], 'wins': n, 'losses': 0, 'caps': n // 3, 'camps': [g for g in (10, 20, 30, 40) if g < n], 'reserve': list(res), 'rerolls': 0, 'top1': 0, 'log': log, 'active': team[0], 'build': {c: 'AP' for c in [*team, *res]}}
     r.update(k); return r
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
 cls = lambda pg: pg.evaluate("document.getElementById('ovBody').className")
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # à l'ouverture, les cartes sont déjà à leur place (elles ne partent pas du coin)
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", mk(T5, RV)); pg.reload(); pg.wait_for_selector('.cscr'); q = C(pg, 'Lux'); pg.wait_for_timeout(700); w = C(pg, 'Lux'); chk(abs(q[0] - w[0]) < 3 and abs(q[1] - w[1]) < 3, f'cartes posées dès l’ouverture {q} {w}')
     # ---- 2. échanges
-    put(pg, mk(T5, RV, fz={'Jinx': 4, 'Ahri': 2}, idle={'Jinx': 3, 'Thresh': 8}, ko={}))
+    put(pg, mk(T5, RV, fz={'Jinx': 2, 'Ahri': 2}, idle={'Jinx': 3, 'Thresh': 8}, ko={}))
     tap(pg, 'Lux'); chk('sel' in pg.get_attribute('.cpc[data-c=Lux]', 'class') and pg.locator('.cpc.cib').count() == 5, 'Lux prise, 5 cibles'); tap(pg, 'Lux'); chk(pg.locator('.cpc.sel,.cpc.cib').count() == 0, 'reposée')
     tap(pg, 'Lux'); tap(pg, 'Darius'); chk(pg.get_attribute('.cpc.sel', 'data-c') == 'Darius' and st(pg)['reserve'] == RV, 'réserve puis réserve : change de choix')
     pg.keyboard.press('Escape'); chk(pg.locator('.cpc.sel').count() == 0 and cls(pg) == 'cscr', 'Échap repose la carte, camp ouvert')
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     q = pg.locator('.cpe').last.bounding_box(); drag(pg, 'Vi', (q['x'] + 30, q['y'] + 30)); drag(pg, 'Zed', C(pg, 'Lux')) if 'Zed' in vis(pg) else None; chk('Vi' in st(pg)['team'] and len(st(pg)['team']) == 4, 'glisser : Vi rejoint')
     q = pg.locator('.cpe').last.bounding_box(); drag(pg, 'Ashe', (q['x'] + 30, q['y'] + 30)); chk(len(st(pg)['team']) == 5 and pg.locator('.cpe').count() == 0, '5 au maximum')
     # ---- 4. états des cartes, surnom, skin
-    put(pg, mk(T5, RV[:3], shiny={'Ahri': 1, 'Lux': 1}, skin={'Yasuo': 2}, nick={'Yasuo': 'Le vent du nord !'}, fz={'Jinx': 5, 'Yasuo': 3}, ko={'Jinx': 1}, idle={'Thresh': 8})); k = lambda c: set(pg.get_attribute(f'.cpc[data-c={c}] .pnw', 'class').split())
+    put(pg, mk(T5, RV[:3], shiny={'Ahri': 1, 'Lux': 1}, skin={'Yasuo': 2}, nick={'Yasuo': 'Le vent du nord !'}, fz={'Jinx': 2, 'Yasuo': 1}, ko={'Jinx': 1}, idle={'Thresh': 8})); k = lambda c: set(pg.get_attribute(f'.cpc[data-c={c}] .pnw', 'class').split())
     chk('shy' in k('Ahri') and 'shy' in k('Lux') and 'leg' in k('Garen') and 'ko' in k('Jinx') and 'hot' in k('Yasuo') and 'sul' in k('Thresh'), 'shiny, légende, épuisé, fatigué, délaissé')
     chk(pg.inner_text('.cpc[data-c=Yasuo] .pntx') == 'Le vent du nord !' and 'skins/p/Yasuo_2.webp' in pg.evaluate("document.querySelector('.cpc[data-c=Yasuo] .pni').style.backgroundImage") and not pg.evaluate(GEO)['nm'], 'surnom long et skin porté'); chk(pg.locator('.cscr .bp').count() == 0 and 'Camp de base' not in pg.inner_text('.cscr'), 'ni build ni titre')
     chk(pg.get_attribute('.cpc[data-c=Lux] .pnw', 'aria-label').endswith('en réserve') and pg.get_attribute('.cpc[data-c=Garen] .pnw', 'aria-label').endswith('dans la cordée'), 'libellés'); pg.screenshot(path=srv.SHOTS + '/camp_etats.png')

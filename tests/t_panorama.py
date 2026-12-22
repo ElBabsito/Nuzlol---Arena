@@ -13,9 +13,9 @@ T5 = ['Warwick', 'Ahri', 'Mordekaiser', 'AurelionSol', 'Yasuo']
 def mk(team, w=None, **k):
     w = w or {}; seq = [c for c in w for _ in range(w[c])]; n = len(seq)
     log = [{'c': c, 'r': 'V', 't': 'x', 'h': i + 1, **({'top': 1} if i % 4 == 0 else {})} for i, c in enumerate(seq)][::-1]
-    r = {'n': 1, 'start': 'x', 'team': team, 'dead': [], 'wins': n, 'losses': 0, 'caps': n // 3, 'camps': [g for g in (10, 20, 30, 40) if g <= n], 'reserve': [], 'rerolls': 0, 'top1': 0, 'log': log, 'build': {c: 'AP' for c in team}}
+    r = {'f2': 1, 'n': 1, 'start': 'x', 'team': team, 'dead': [], 'wins': n, 'losses': 0, 'caps': n // 3, 'camps': [g for g in (10, 20, 30, 40) if g <= n], 'reserve': [], 'rerolls': 0, 'top1': 0, 'log': log, 'build': {c: 'AP' for c in team}}
     r.update(k); return r
-FULL = lambda: mk(T5, {'AurelionSol': 2, 'Warwick': 7, 'Ahri': 3, 'Yasuo': 4}, skin={'Warwick': 45, 'Ahri': 28}, nick={'Ahri': 'Renarde'}, shiny={'Ahri': 1}, fz={'Yasuo': 3, 'Mordekaiser': 5}, ko={'Mordekaiser': 1}, idle={'AurelionSol': 8}, bchg={'Yasuo': 1})
+FULL = lambda: mk(T5, {'AurelionSol': 2, 'Warwick': 7, 'Ahri': 3, 'Yasuo': 4}, skin={'Warwick': 45, 'Ahri': 28}, nick={'Ahri': 'Renarde'}, shiny={'Ahri': 1}, fz={'Yasuo': 2, 'Mordekaiser': 2}, ot={'Mordekaiser': ['Ahri']}, ko={'Mordekaiser': 1}, idle={'AurelionSol': 8}, bchg={'Yasuo': 1})
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
 cls = lambda pg: pg.evaluate("document.getElementById('ovBody').classList[0]")
 hid = lambda pg: pg.evaluate("document.getElementById('ov').hidden")
@@ -50,12 +50,12 @@ with sync_playwright() as p:
     put(pg, FULL()); pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300)
     C = {c: set(pg.get_attribute(f'.pnw[data-c={c}]', 'class').split()) for c in T5}
     chk('leg' in C['Warwick'] and 'shy' in C['Ahri'] and 'ko' in C['Mordekaiser'] and 'sul' in C['AurelionSol'] and 'hot' in C['Yasuo'], f'états {C}')
-    chk(pg.inner_text('.pnw[data-c=Mordekaiser] .kk') == 'Épuisé' and pg.inner_text('.pnw[data-c=AurelionSol] .png.d').lower() == 'délaissé' and '3/5' in pg.inner_text('.pnw[data-c=Yasuo] .png.f'), 'étiquettes')
+    chk(pg.inner_text('.pnw[data-c=Mordekaiser] .kk').startswith('Surmené') and pg.inner_text('.pnw[data-c=AurelionSol] .png.d').lower() == 'délaissé' and pg.locator('.pnw[data-c=Yasuo] .png.f .on').count() == 2, 'étiquettes')
     chk(pg.inner_text('#fW') == '7' and pg.inner_text('#fT') == '2' and pg.locator('.pnk.y').count() == 4, 'Warwick : 7 victoires, 2 top 1, Légende')
     pick(pg, 'Ahri'); chk(pg.inner_text('#fName') == 'Renarde' and pg.locator('.pno').count() == 1 and pg.locator('.pnk.y').count() == 2, 'Ahri : surnom, reflet du shiny, 2 rangs'); chk('skins/p/Ahri_28.webp' in pg.evaluate("document.querySelector('.pnf').style.backgroundImage"), 'fond = skin porté')
-    pick(pg, 'Mordekaiser'); chk('repos 3 games' in pg.inner_text('.pne') and pg.locator('.pnf.ko').count() == 1 and pg.locator('.pno').count() == 0, 'Mordekaiser épuisé, plus de reflet'); chk(pg.locator('.pnas').count() == 0, '0 victoire : sentier vide')
+    pick(pg, 'Mordekaiser'); chk('revient après 1 autre champion' in pg.inner_text('.pne') and pg.locator('.pnf.ko').count() == 1 and pg.locator('.pno').count() == 0, 'Mordekaiser épuisé, plus de reflet'); chk(pg.locator('.pnas').count() == 0, '0 victoire : sentier vide')
     pick(pg, 'AurelionSol'); chk('part dans 2 games' in pg.inner_text('.pne'), 'Aurelion délaissé')
-    pick(pg, 'Yasuo'); chk(pg.locator('#fFz').inner_text() == '3/5', 'Yasuo 3/5')
+    pick(pg, 'Yasuo'); chk('après 2 autres champions' in pg.inner_text('#fFz') and pg.locator('#fFz .on').count() == 2, 'Yasuo : 2 flammes')
     pg.hover('.pnv span >> nth=0'); pg.wait_for_timeout(250); chk(pg.evaluate("getComputedStyle(document.querySelector('.pnv u')).opacity") == '1' and pg.inner_text('.pnv u >> nth=0') == '4 victoires', 'bulle des victoires')
     # ---- 3. builds
     pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté dans 1 victoire', 'Yasuo : changement déjà utilisé')
@@ -84,7 +84,7 @@ with sync_playwright() as p:
         for c in t:
             pick(pg, c); g = pg.evaluate(GEO); chk(pg.inner_text('#fName') == NAMES[c] and not g['ov'] and not g['nm'] and not g['out'], f'nom {c} {g}')
     # ---- 7. un seul champion : pas de fatigue ; équipe vide
-    put(pg, mk(['Annie'], {'Annie': 1}, fz={'Annie': 4})); pg.click('.fb[data-p=team]'); chk(pg.locator('.pne,.png').count() == 0, 'solo : pas de fatigue')
+    put(pg, mk(['Annie'], {'Annie': 1}, fz={'Annie': 2})); pg.click('.fb[data-p=team]'); chk(pg.locator('.pne,.png').count() == 0, 'solo : pas de fatigue')
     pg.evaluate("close()"); put(pg, mk([], {'Annie': 1}, archived=1)); q = pg.locator('.fb[data-p=team]'); (q.click() if q.is_visible() and hid(pg) else None); chk(cls(pg) != 'pscr' or hid(pg), 'équipe vide : pas de Panorama')
     # ---- 8. PC <-> téléphone, écran ouvert
     put(pg, FULL()); pg.click('.fb[data-p=team]'); pick(pg, 'Yasuo'); pg.click('#pnB'); pg.set_viewport_size({'width': 1300, 'height': 760}); pg.wait_for_timeout(400); chk(cls(pg) == 'pscr' and pg.locator('.pnw.on').get_attribute('data-c') == 'Yasuo' and not pg.evaluate(GEO)['out'], 'fenêtre redimensionnée : même champion')

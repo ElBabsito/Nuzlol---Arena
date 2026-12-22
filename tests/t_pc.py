@@ -28,10 +28,10 @@ def mk(g, team=TEAM, **kw):
         if i % 3 == 0 and i not in (7, 13): log.append({'c': team[(i // 3) % len(team)], 'r': 'C', 't': 'x', 'h': i})
     log.reverse()
     caps = len([l for l in log if l['r'] == 'C']); miss = g // 3 - caps
-    r = {'n': 4, 'start': '17/12 18:00', 'team': list(team), 'dead': [{'c': 'Yasuo'}, {'c': 'Zed'}], 'active': team[0], 'wins': g - 2 if g >= 13 else g - (1 if g >= 7 else 0),
+    r = {'f2': 1, 'n': 4, 'start': '17/12 18:00', 'team': list(team), 'dead': [{'c': 'Yasuo'}, {'c': 'Zed'}], 'active': team[0], 'wins': g - 2 if g >= 13 else g - (1 if g >= 7 else 0),
          'losses': 2 if g >= 13 else (1 if g >= 7 else 0), 'caps': caps, 'capMiss': miss, 'log': log,
          'build': {'Ahri': 'AP', 'Garen': 'Bruiser', 'Jinx': 'Tireur', 'Lux': 'AP', 'Thresh': 'Tank'}, 'rerolls': 1,
-         'fz': {'Ahri': 4, 'Garen': 2}, 'idle': {'Thresh': 8}, 'camps': [g2 for g2 in (10, 20, 30, 40) if g2 <= g]}
+         'fz': {'Ahri': 2, 'Garen': 1}, 'idle': {'Thresh': 8}, 'camps': [g2 for g2 in (10, 20, 30, 40) if g2 <= g]}
     r.update(kw); return r
 def put(pg, r):
     pg.evaluate(f"r=>localStorage.setItem('{SK}',JSON.stringify({{run:r}}))", r); pg.reload(); pg.wait_for_timeout(600)
@@ -90,8 +90,8 @@ with sync_playwright() as p:
         chk(all(abs(x[2] - 62) < 1 for x in pcb), f'{tag} médaillons de 62 px')
         chk(pcb[0][0] < 40 and pcb[-1][3] <= H - 10 and pcb[-1][3] > H - 40 and all(pcb[i][1] < pcb[i + 1][1] for i in range(4)), f'{tag} médaillons empilés en bas à gauche {pcb}')
         chk(pcb[0][0] + 62 < (W - 720) / 2 + 60, f'{tag} cordée hors du sentier')
-        chk(pg.inner_text('#pcTeam .pcw:nth-child(1) .pcf') == '4/5' and 'hot' in pg.get_attribute('#pcTeam .pcw:nth-child(1) .pcm', 'class'), f'{tag} fatigue : halo + badge 4/5')
-        chk(pg.inner_text('#pcTeam .pcw:nth-child(2) .pcf') == '2/5', f'{tag} fatigue 2/5')
+        chk(pg.locator('#pcTeam .pcw:nth-child(1) .pcf .on').count() == 2 and 'hot' in pg.get_attribute('#pcTeam .pcw:nth-child(1) .pcm', 'class'), f'{tag} halo + 2 flammes')
+        chk(pg.locator('#pcTeam .pcw:nth-child(2) .pcf .on').count() == 1, f'{tag} 1 flamme')
         chk(pg.locator('#pcTeam .pcw:nth-child(3) .pcf').count() == 0, f'{tag} pas de badge sans fatigue')
         dl = pg.locator('#pcTeam .pcw:nth-child(5) .pcdl')
         chk(dl.count() == 1 and dl.inner_text().lower() == 'délaissé', f'{tag} étiquette Délaissé')

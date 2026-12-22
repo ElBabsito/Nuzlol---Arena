@@ -116,9 +116,10 @@ def run_one(pg,seed,vp):
         if len(r['team'])>5:fails.append('plus de 5')
         # invariants fatigue / délaissement
         fz=r.get('fz') or {};ko=r.get('ko') or {};idl=r.get('idle') or {};left=[d['c'] for d in r.get('left') or []]
-        if any(v<0 or v>5 for v in fz.values()):fails.append(f'fatigue hors bornes {fz}')
-        if any(not (fz.get(c,0)>2) for c in ko if ko[c]):fails.append(f'épuisé sous 3 {fz} {ko}')
-        if any(fz.get(c,0)>=5 and not ko.get(c) for c in r['team'] if len(r['team'])>1):fails.append(f'5 sans épuisé {fz} {ko}')
+        if any(v<0 or v>2 for v in fz.values()):fails.append(f'fatigue hors bornes {fz}')
+        if any(fz.get(c,0)!=2 for c in ko if ko[c]):fails.append(f'surmené sans 2 flammes {fz} {ko}')
+        nd=2 if len(r['team'])>2 else 1
+        if len(r['team'])>1 and any(len((r.get('ot') or {}).get(c,[]))>=nd for c in r['team'] if fz.get(c)):fails.append(f'flammes pas éteintes {fz} {r.get("ot")}')
         if any(idl.get(c,0)>=10 for c in r['team']):fails.append(f'aurait dû partir {idl}')
         if set(left)&(set(r['team'])|set(r.get('reserve',[]))|{d['c'] for d in r['dead']}):fails.append('parti encore présent')
         if r.get('gone'):fails.append('départ en attente hors message')
