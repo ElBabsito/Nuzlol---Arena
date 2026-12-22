@@ -37,13 +37,13 @@ def run_one(pg,seed,vp):
             if pg.locator('#cpOk').count():
                 if pg.locator('#cpRe').count() and rnd.random()<.3:pg.click('#cpRe');continue
                 pg.locator('.cw').nth(0).click();pg.click('#cpOk');continue
-            if pg.locator('.camp').count():
+            if pg.locator('.camp,.cscr').count():
                 stats['camps']+=1
                 r=st(pg)
                 for _ in range(rnd.randrange(3)):
-                    R=pg.locator('.cm[data-z=r]');T=pg.locator('.cm[data-z=t], .cm[data-z=e]')
+                    R=pg.locator('.cm[data-z=r], .cpc[data-z=r]:not(.off) .pnw');T=pg.locator('.cm[data-z=t], .cm[data-z=e], .cpc[data-z=t] .pnw, .cpe')
                     if R.count() and T.count():
-                        R.nth(rnd.randrange(R.count())).click();T.nth(rnd.randrange(T.count())).click();stats['swaps']+=1
+                        R.nth(rnd.randrange(R.count())).click();T.nth(rnd.randrange(T.count())).click();stats['swaps']+=1;pg.wait_for_timeout(500 if pg.locator('.cscr').count() else 0)
                 tm=st(pg)['team'];
                 if len(tm)>5 or len(set(tm))!=len(tm):fails.append(f'équipe invalide au camp {tm}')
                 if rnd.random()<.2:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue

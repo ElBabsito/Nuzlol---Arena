@@ -212,11 +212,11 @@ with sync_playwright() as p:
         shot(pg, f'capture_{W}')
         r = mk(10); r['camps'] = []; r['reserve'] = ['Zed', 'Kayn']; r['dead'] = [{'c': 'Yasuo'}]
         put(pg, r); pg.wait_for_timeout(900)
-        chk(cls(pg) == 'camp' and inside(pg, W, H), f'{tag} camp ouvert, dans l’écran')
-        fr = pg.evaluate("(()=>{const a=document.querySelector('.cbody .fire').getBoundingClientRect(),b=document.querySelector('.cbody .tent').getBoundingClientRect();return [a.right,b.left]})()")
-        chk(fr[0] <= fr[1] + 1, f'{tag} camp : feu à gauche, réserve à droite')
+        chk(cls(pg) == 'cscr' and not ovh(pg), f'{tag} camp ouvert, dans l’écran')
+        fr = pg.evaluate("(()=>{const m=z=>[...document.querySelectorAll('.cpc[data-z='+z+']')].map(e=>e.getBoundingClientRect());return [Math.max(...m('t').map(r=>r.right)),Math.min(...m('r').map(r=>r.left))]})()")
+        chk(fr[0] <= fr[1] + 1, f'{tag} camp : cordée à gauche, réserve à droite')
         for k in ('Space', 'Tab', 'Escape'): key(pg, k)
-        chk(cls(pg) == 'camp' and not ovh(pg), f'{tag} camp : ne se ferme pas au clavier')
+        chk(cls(pg) == 'cscr' and not ovh(pg), f'{tag} camp : ne se ferme pas au clavier')
         shot(pg, f'camp_{W}')
         pg.click('#campGo'); pg.wait_for_timeout(400)
         # ---- téléphone ↔ PC au redimensionnement

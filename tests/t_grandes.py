@@ -38,6 +38,6 @@ with sync_playwright() as p:
     ctx = b.new_context(); pg = ctx.new_page(); pg.goto('http://127.0.0.1:8765/skins.json')
     pg.evaluate("caches.open('nz-pack').then(async c=>{for(const u of ['skins/c/Ahri_1.webp','skins/l/Ahri_1.webp'])await c.put('http://127.0.0.1:8765/'+u,new Response('x'))})")
     pg.goto(URL); pg.wait_for_function("navigator.serviceWorker.ready.then(()=>true)"); pg.wait_for_timeout(1500)
-    k = pg.evaluate("caches.open('nz-pack').then(c=>c.keys()).then(k=>k.map(r=>r.url))"); chk(not [u for u in k if '/skins/c/' in u] and any(u.endswith('skins/l/Ahri_1.webp') for u in k), f'cache nettoyé {k[:4]}'); chk(pg.evaluate("caches.has('nz-v9')"), 'service worker nz-v8')
+    k = pg.evaluate("caches.open('nz-pack').then(c=>c.keys()).then(k=>k.map(r=>r.url))"); chk(not [u for u in k if '/skins/c/' in u] and any(u.endswith('skins/l/Ahri_1.webp') for u in k), f'cache nettoyé {k[:4]}'); chk(pg.evaluate("caches.has('nz-v10')"), 'service worker nz-v10')
     b.close()
 print(f'{ok} OK, {fail} échec(s)'); raise SystemExit(bool(fail))
