@@ -14,6 +14,7 @@ for c, l in SK.items():
     for n, _ in l:
         f = os.path.join(srv.ROOT, f'skins/p/{c}_{n}.webp'); chk(os.path.exists(f) and Image.open(f).size == (1280, 720) and os.path.getsize(f) > 5000, f)
 chk(len(os.listdir(os.path.join(srv.ROOT, 'skins/p'))) == sum(map(len, SK.values())), 'aucun fichier en trop'); chk(not os.path.exists(os.path.join(srv.ROOT, 'skins/c')), 'skins/c retiré')
+import re as _re, os as _os; VSW = _re.search(r"V='(nz-v\d+)'", open(_os.path.join(srv.ROOT, 'sw.js')).read()).group(1)
 srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
 def run(team, skin): return {'n': 1, 'start': 'x', 'team': team, 'dead': [], 'wins': 2, 'losses': 0, 'caps': 0, 'camps': [], 'reserve': [], 'rerolls': 0, 'top1': 0, 'build': {c: 'AP' for c in team}, 'skin': skin, 'log': [{'c': team[0], 'r': 'V', 't': 'x', 'h': 2}, {'c': team[1], 'r': 'V', 't': 'x', 'h': 1}]}
 T = ['Warwick', 'Ahri', 'Fiddlesticks', 'Zaahen', 'MonkeyKing']; S = {'Warwick': 45, 'Ahri': 97, 'Fiddlesticks': 37, 'MonkeyKing': 26}
@@ -38,6 +39,6 @@ with sync_playwright() as p:
     ctx = b.new_context(); pg = ctx.new_page(); pg.goto('http://127.0.0.1:8765/skins.json')
     pg.evaluate("caches.open('nz-pack').then(async c=>{for(const u of ['skins/c/Ahri_1.webp','skins/l/Ahri_1.webp'])await c.put('http://127.0.0.1:8765/'+u,new Response('x'))})")
     pg.goto(URL); pg.wait_for_function("navigator.serviceWorker.ready.then(()=>true)"); pg.wait_for_timeout(1500)
-    k = pg.evaluate("caches.open('nz-pack').then(c=>c.keys()).then(k=>k.map(r=>r.url))"); chk(not [u for u in k if '/skins/c/' in u] and any(u.endswith('skins/l/Ahri_1.webp') for u in k), f'cache nettoyé {k[:4]}'); chk(pg.evaluate("caches.has('nz-v10')"), 'service worker nz-v10')
+    k = pg.evaluate("caches.open('nz-pack').then(c=>c.keys()).then(k=>k.map(r=>r.url))"); chk(not [u for u in k if '/skins/c/' in u] and any(u.endswith('skins/l/Ahri_1.webp') for u in k), f'cache nettoyé {k[:4]}'); chk(pg.evaluate('v=>caches.has(v)', VSW), 'service worker à jour')
     b.close()
 print(f'{ok} OK, {fail} échec(s)'); raise SystemExit(bool(fail))

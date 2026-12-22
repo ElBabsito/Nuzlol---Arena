@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.click('#ovBody .row2 button');w(pg,400)
     # 5) défaite : confirmation puis jingle
     clr(pg);pg.click('#cur');w(pg)
-    if pg.locator('#ovBody .pk').count():pg.locator('#ovBody .pk').first.click();w(pg)
+    if pg.locator('#ovBody .pk:not(.ko)').count():pg.locator('#ovBody .pk:not(.ko)').first.click();w(pg)
     pg.click('#gL');w(pg);chk('lose' not in names(pg),'pas de jingle avant confirmation')
     clr(pg);pg.click('#ovBody button.defeat');w(pg,500);chk(names(pg)==['lose'],'défaite : %s'%names(pg))
     pg.screenshot(path=SHOTS+'/s_montagne.png')
@@ -87,7 +87,7 @@ with sync_playwright() as p:
     put(pg,run(['Ahri','MasterYi','Nunu','Thresh','KSante','Ahri','MasterYi','Nunu','Thresh'],reserve=['Jinx'],caps=3,camps=[]));unlock(pg)
     clr(pg);pg.click('#cur');w(pg);pg.locator('#ovBody .pk[data-c=KSante]').click();w(pg);pg.click('#gW');w(pg,1500)
     chk(pg.locator('#campGo').count()==1,'camp ouvert après la game 10')
-    nm=names(pg);chk(nm[:4]==['tap','tap','win','camp'] and 'feu' in nm,'annonce du camp puis feu : %s'%nm)
+    nm=[x for x in names(pg) if x!='palier'];chk(nm[:4]==['tap','tap','win','camp'] and 'feu' in nm,'annonce du camp puis feu : %s'%nm)
     L=log(pg);fe=[x for x in L if x[0]=='feu'];cp=[x for x in L if x[0]=='camp']
     if fe and cp:chk(fe[0][1]>=cp[0][1],'feu après le début du jingle du camp')
     clr(pg);pg.locator('.cm[data-z=r]').first.click();w(pg);pg.locator('.cm[data-z=t]').first.click();w(pg,400)

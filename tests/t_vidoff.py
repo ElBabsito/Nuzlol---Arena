@@ -8,6 +8,7 @@ def chk(c, m):
     global ok, fail
     if c: ok += 1
     else: fail += 1; print('ÉCHEC :', m)
+import re as _re, os as _os; VSW = _re.search(r"V='(nz-v\d+)'", open(_os.path.join(srv.ROOT, 'sw.js')).read()).group(1)
 srv.serve()
 K = ['nor', 'med', 'epi', 'leg', 'epl', 'bt4', 'btl']
 with sync_playwright() as p:
@@ -23,7 +24,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(9000)
     got = pg.evaluate("caches.open('nz-vid').then(c=>c.keys()).then(k=>k.map(r=>r.url.split('/').pop()))")
     chk(sorted(got) == sorted(f'inv16b-{k}.webm' for k in K), f'les 7 vidéos rangées en arrière-plan ({got})')
-    names = pg.evaluate("caches.keys()"); chk('nz-v13' in names and 'nz-v9' not in names and 'nz-vid' in names, f'caches {names}')
+    names = pg.evaluate("caches.keys()"); chk(VSW in names and 'nz-v9' not in names and 'nz-vid' in names, f'caches {names}')
     ctx.set_offline(True)
     for k in ('epl', 'med'):
         pg.evaluate(f"localStorage.removeItem('nuzlocke-arena-v2');localStorage.setItem('__inv','{k}')"); pg.reload(); pg.wait_for_timeout(900)
