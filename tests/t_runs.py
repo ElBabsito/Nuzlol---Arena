@@ -129,6 +129,35 @@ def run_one(pg,seed,vp):
         # visites Équipe / fiche / Journal
         x=rnd.random()
         if x<.15 and r['team']:
+            if pg.evaluate("matchMedia('(min-width:1024px)').matches"):  # PC : écran Équipe « Panorama »
+                pg.click('.fb[data-p=team]');n=pg.locator('.pnw').count()
+                if n!=len(r['team']):fails.append(f'cartes {n} vs {len(r["team"])}')
+                c=r['team'][rnd.randrange(n)];pg.locator(f'.pnw[data-c={c}]').click();stats['fiches']+=1
+                w=sum(1 for l in r['log'] if l['c']==c and l['r']=='V');wp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and not l.get('sulk'))+(r.get('pb') or {}).get(c,0);tp=sum(1 for l in r['log'] if l['c']==c and l['r']=='V' and l.get('top'))
+                if pg.inner_text('#fW')!=str(w) or pg.inner_text('#fT')!=str(tp):fails.append(f'stats {c}')
+                s0=st(pg);bd=(s0.get('build') or {}).get(c,'');shy=bool((s0.get('shiny') or {}).get(c));stats['builds']=stats.get('builds',0)+1
+                if not bd or pg.inner_text('#fBuild')!=bd:fails.append(f'build {c} {bd}')
+                if (pg.locator(f'.pnw.leg[data-c={c}]').count()==1)!=(wp>=7):fails.append(f'légende {c} w={wp}')
+                if pg.locator('.pnk.y').count()!=1+(wp>=3)+(wp>=5)+(wp>=7):fails.append(f'rangs {c} w={wp}')
+                if (pg.locator(f'.pnw.ko[data-c={c}]').count()==1)!=bool(len(r['team'])>1 and ko.get(c)):fails.append(f'épuisé {c}')
+                if rnd.random()<.5:
+                    pg.click('#pnB');used=(s0.get('bchg') or {}).get(c,0);can=wp>=5 or (wp>=3 and not used) or shy
+                    if can!=(pg.locator('.pnl').count()==1):fails.append(f'palier {c} w={wp} used={used}')
+                    if can:
+                        nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume']);pg.locator(f'.pnl button[data-b="{nb}"]').click()
+                        if nb!=bd:
+                            uniq=not shy and wp<5
+                            if uniq!=(pg.locator('button:has-text("Confirmer")').count()==1):fails.append(f'confirmation {c}')
+                            if uniq:pg.click('button:has-text("Confirmer")')
+                            stats['forges']=stats.get('forges',0)+1
+                            if (st(pg).get('build') or {}).get(c)!=nb or pg.inner_text('#fBuild')!=nb:fails.append(f'forge {c} {nb}')
+                        elif pg.locator('.pnl').count():fails.append('liste restée ouverte')
+                if rnd.random()<.4:
+                    pg.locator('.pnk').nth(rnd.randrange(4)).click()
+                    if pg.locator('.pnp').count()!=1:fails.append('bulle du rang')
+                if rnd.random()<.4:
+                    pg.click('#fName');pg.fill('#nkIn',rnd.choice(['Bob','Le Boss','Ma puce','  ','Zz']));pg.press('#nkIn','Enter');stats['nicks']+=1
+                pg.click('#fClose');continue
             pg.click('.fb[data-p=team]');n=pg.locator('.tlist .cw').count()
             if n!=len(r['team']):fails.append(f'cadres {n} vs {len(r["team"])}')
             k=rnd.randrange(n);c=r['team'][k];pg.locator('.tlist .cw').nth(k).click();stats['fiches']+=1
