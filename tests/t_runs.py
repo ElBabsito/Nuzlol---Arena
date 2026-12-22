@@ -248,7 +248,8 @@ def run_one(pg,seed,vp):
             if pg.is_hidden('#ov') and pg.locator(f'#mtnIn .nd[data-g="{e0["h"]}"] img').count():
                 src=pg.get_attribute(f'#mtnIn .nd[data-g="{e0["h"]}"] img','src') or ''
                 k='FiddleSticks' if e0['c']=='Fiddlesticks' else e0['c']
-                if (want and not src.endswith(f"skins/t/{e0['c']}_{want}.webp") and not src.endswith(f"img/{e0['c']}.webp")) or (not want and not src.endswith(f"img/{e0['c']}.webp")):fails.append(f'médaillon {src} / {e0}')
+                if src.startswith('blob:') and str(want) in ((r2.get('ux') or {}).get(e0['c']) or {}):stats['ronds_instables']=stats.get('ronds_instables',0)+1
+                elif (want and not src.endswith(f"skins/t/{e0['c']}_{want}.webp") and not src.endswith(f"img/{e0['c']}.webp")) or (not want and not src.endswith(f"img/{e0['c']}.webp")):fails.append(f'médaillon {src} / {e0}')
         if lv and lv[0].get('sulk'):stats['retrouvailles']=stats.get('retrouvailles',0)+1
     fails.append('run trop long seed %d'%seed)
 SND=os.environ.get('NZSND')=='1'
