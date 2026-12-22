@@ -1,2 +1,3 @@
 {"data":{"l":[{"e":"acier","s":[9,30,31]},{"e":"acier","s":[1,11,33]},{"e":"eau","s":[3,21,8]}],"note":"","ok":true,"t":1797934151045},"id":"Aatrox","updatedAt":"2026-12-22T10:09:11.362531Z","version":1}
 {"data":{"l":[{"e":"farce","s":[6,66,14]},{"e":"feu","s":[3,97,16]},{"e":"etoiles","s":[4,28,16]},{"e":"victoire","s":[5,15,86]}],"note":"","ok":false,"t":1797934686305},"id":"Ahri","updatedAt":"2026-12-22T10:18:06.587369Z","version":1}
+{"data":{"l":[{"e":"ombre","n":"Lignée des Ombres","s":[28,29,-1]},{"e":"ombre","s":[1,19,-1]}],"note":"","ok":false,"t":1797960143585},"id":"Zeri","updatedAt":"2026-12-22T17:22:24.144741Z","version":1}

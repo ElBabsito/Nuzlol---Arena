@@ -113,7 +113,7 @@ with sync_playwright() as p:
     pg.locator('.frow[data-k=build]').click();pg.wait_for_timeout(200)
     chk('bientôt' not in pg.inner_text('#ovBody').lower(),'fiche : « bientôt » encore là')
     pg.screenshot(path=SHOTS+'/b_fiche.png')
-    pg.click('.frow[data-k=skin]');pg.wait_for_selector('#sBack');pg.click('#sBack');chk(pg.inner_text('#fBuild').upper()==B0['MasterYi'].upper(),'fiche après skins')
+    pg.click('.frow[data-k=skin]');chk(pg.inner_text('.ftoast')=='Le skin change en évoluant' and pg.inner_text('#fBuild').upper()==B0['MasterYi'].upper(),'fiche après skins')
     pg.click('#fClose')
     # 7) choix du champion joué : pastille sous chaque médaillon ; solo
     pg.click('#cur');pg.wait_for_selector('#gW')

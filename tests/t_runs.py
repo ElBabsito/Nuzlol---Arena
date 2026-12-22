@@ -22,6 +22,14 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.6:pg.mouse.click(5,5)
                 else:pg.wait_for_timeout(1500)
                 pg.wait_for_timeout(700);continue
+            if pg.locator('.escr').count():  # évolution (22/12) : arbre des lignées ou animation
+                if pg.locator('.li').count():
+                    k=pg.locator('.li').nth(rnd.randrange(pg.locator('.li').count()));k.click()
+                    pg.wait_for_timeout(120)
+                    if pg.locator('.ear:not(.pris)').count():k.click()
+                    stats['arbres']=stats.get('arbres',0)+1;pg.wait_for_selector('.ecv[role=img]',timeout=20000)
+                pg.wait_for_selector('#evGo',timeout=60000);stats['evo '+pg.evaluate("document.querySelector('.efin').className.split(' ')[1]")]=stats.get('evo '+pg.evaluate("document.querySelector('.efin').className.split(' ')[1]"),0)+1
+                pg.click('#evGo');pg.wait_for_timeout(450);continue
             if pg.locator('#shOk').count():stats['shiny']=stats.get('shiny',0)+1;pg.locator('.brw').nth(rnd.randrange(pg.locator('.brw').count())).click();pg.click('#shOk');pg.wait_for_timeout(300);continue
             if pg.locator('#shSk').count():stats['skin_shiny']=stats.get('skin_shiny',0)+1;pg.locator('.sgrid .st').nth(rnd.randrange(pg.locator('.sgrid .st').count())).click();pg.click('#shSk');pg.wait_for_timeout(300);continue
             if pg.locator('#ovBody .fc.dn').count():  # PC (21/12) : cartes à retourner, au clic une par une ou d'un coup
@@ -123,6 +131,11 @@ def run_one(pg,seed,vp):
         if any(idl.get(c,0)>=10 for c in r['team']):fails.append(f'aurait dû partir {idl}')
         if set(left)&(set(r['team'])|set(r.get('reserve',[]))|{d['c'] for d in r['dead']}):fails.append('parti encore présent')
         if r.get('gone'):fails.append('départ en attente hors message')
+        if r.get('evq'):fails.append(f'évolution en attente {r["evq"]}')
+        for c_ in r['team']:
+            w_=sum(1 for l in r['log'] if l['c']==c_ and l['r']=='V' and not l.get('sulk'))+(r.get('pb') or {}).get(c_,0);l_=(r.get('lin') or {}).get(c_);sk_=(r.get('skin') or {}).get(c_,0);ep=(r.get('evp') or {}).get(c_,0)
+            if ep and (not l_ or sk_!=[x for x in l_['s'][:[3,5,7].index(ep)+1] if x>=0][-1]):fails.append(f'skin {c_} {ep} {l_} {sk_}')
+            if ep and ep<max([p_ for p_ in (3,5,7) if p_<=w_] or [0]) and not (r['log'][0]['c']==c_ and r['log'][0]['r']=='D') and (r['log'][0].get('sv')!='mentor'):fails.append(f'palier {c_} w={w_} fait={ep}')
         ns=sum(1 for c in r['team'] if idl.get(c,0)>=8)
         bd=pg.locator('.fbad');bt=bd.inner_text() if bd.count() else ''
         if (str(ns) if ns else '')!=bt:fails.append(f'pastille {bt!r} vs {ns}')
@@ -139,10 +152,10 @@ def run_one(pg,seed,vp):
                 s0=st(pg);bd=(s0.get('build') or {}).get(c,'');shy=bool((s0.get('shiny') or {}).get(c));stats['builds']=stats.get('builds',0)+1
                 if not bd or pg.inner_text('#fBuild')!=bd:fails.append(f'build {c} {bd}')
                 if (pg.locator(f'.pnw.leg[data-c={c}]').count()==1)!=(wp>=7):fails.append(f'légende {c} w={wp}')
-                if pg.locator('.pnk.y').count()!=1+(wp>=3)+(wp>=5)+(wp>=7):fails.append(f'rangs {c} w={wp}')
+                if pg.locator('.pnk.y').count()!=1+(wp>=2)+(wp>=3)+(wp>=5)+(wp>=7):fails.append(f'rangs {c} w={wp}')
                 if (pg.locator(f'.pnw.ko[data-c={c}]').count()==1)!=bool(len(r['team'])>1 and ko.get(c)):fails.append(f'épuisé {c}')
                 if rnd.random()<.5:
-                    pg.click('#pnB');used=(s0.get('bchg') or {}).get(c,0);can=wp>=5 or (wp>=3 and not used) or shy
+                    pg.click('#pnB');used=(s0.get('bchg') or {}).get(c,0);can=wp>=5 or (wp>=2 and not used) or shy
                     if can!=(pg.locator('.pnl').count()==1):fails.append(f'palier {c} w={wp} used={used}')
                     if can:
                         nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume']);pg.locator(f'.pnl button[data-b="{nb}"]').click()
@@ -154,7 +167,7 @@ def run_one(pg,seed,vp):
                             if (st(pg).get('build') or {}).get(c)!=nb or pg.inner_text('#fBuild')!=nb:fails.append(f'forge {c} {nb}')
                         elif pg.locator('.pnl').count():fails.append('liste restée ouverte')
                 if rnd.random()<.4:
-                    pg.locator('.pnk').nth(rnd.randrange(4)).click()
+                    pg.locator('.pnk').nth(rnd.randrange(5)).click()
                     if pg.locator('.pnp').count()!=1:fails.append('bulle du rang')
                 if rnd.random()<.4:
                     pg.click('#fName');pg.fill('#nkIn',rnd.choice(['Bob','Le Boss','Ma puce','  ','Zz']));pg.press('#nkIn','Enter');stats['nicks']+=1
@@ -171,7 +184,7 @@ def run_one(pg,seed,vp):
             if rnd.random()<.5:
                 pg.click('.frow[data-k=build]');pg.wait_for_timeout(120)
                 used=(st(pg).get('bchg') or {}).get(c,0)
-                can=wp>=5 or (wp>=3 and not used) or bool((st(pg).get('shiny') or {}).get(c))  # shiny : build à volonté dès l'arrivée (20/12)
+                can=wp>=5 or (wp>=2 and not used) or bool((st(pg).get('shiny') or {}).get(c))  # shiny : build à volonté dès l'arrivée (20/12)
                 if can!=(pg.locator('.bscr').count()==1):fails.append(f'palier {c} w={w} used={used}')
                 if can:
                     nb=rnd.choice(['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'])
@@ -182,11 +195,9 @@ def run_one(pg,seed,vp):
                         if (st(pg).get('build') or {}).get(c)!=nb or pg.inner_text('#fBuild')!=nb:fails.append(f'forge {c} {nb}')
                     else:pg.click('#bBack')
             if rnd.random()<.35:
-                pg.click('.frow[data-k=skin]');pg.wait_for_selector('.sgrid');k2=pg.locator('.st').count();pg.locator('.st').nth(rnd.randrange(k2)).click()
-                if not pg.is_disabled('#sOk'):pg.click('#sOk');stats['skins']=stats.get('skins',0)+1
-                else:pg.click('#sBack')
+                pg.click('.frow[data-k=skin]');stats['skins']=stats.get('skins',0)+(pg.locator('.ftoast').count()==1)
                 sk=(st(pg).get('skin') or {}).get(c,0)
-                if sk and f'_{sk}.webp' not in pg.get_attribute('.fpic','style'):fails.append('skin non appliqué '+c)
+                if sk and f'_{sk}.webp' not in pg.get_attribute('.fpic','style') and 'blob:' not in pg.get_attribute('.fpic','style'):fails.append('skin non appliqué '+c)
             if rnd.random()<.4:
                 pg.click('#fName');pg.fill('#nkIn',rnd.choice(['Bob','Le Boss','Ma puce','  ','Zz']));pg.press('#nkIn','Enter');stats['nicks']+=1
             pg.click(rnd.choice(['#fBack','#fClose']))
@@ -244,7 +255,7 @@ INV=os.environ.get('NZINV')=='1'  # NZINV=1 : runs complets avec l'invocation (r
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
     for vp in ([(1440,900)] if os.environ.get('NZVP')=='1440' else [(390,844),(360,640)]):  # NZVP=1440 : runs complets sur PC
-        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True,inv=INV)
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},has_touch=True);routes(ctx,ev=True,inv=INV,evo=True);ctx.add_init_script('window.__nzEvoFast=20')
         if INV:ctx.add_init_script('window.__nzInvFast=1;window.__nzPasse=1')
         if SND:ctx.add_init_script("window.__nzSnd=[];localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":true,\"vib\":false,\"amb\":true,\"vs\":80,\"va\":50}')")
         else:ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false,\"vib\":false}')")

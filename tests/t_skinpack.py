@@ -74,14 +74,9 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.hidden=true)")
     chk(pg.evaluate("[...document.querySelectorAll('#mtnIn .nd img.skt')].every(i=>i.complete&&i.naturalWidth>0&&i.getAttribute('src').startsWith('skins/t/'))"), 'hors connexion : médaillons en skin')
     pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(300)
-    t1 = time.time(); pg.click('.frow[data-k=skin]'); pg.wait_for_selector('.sgrid')
-    pg.wait_for_function("[...document.querySelectorAll('.sim img')].every(i=>i.classList.contains('skl'))", timeout=5000, polling=16)
-    dt = (time.time() - t1) * 1000
-    srcs = pg.evaluate("[...document.querySelectorAll('.sim img')].map(i=>[i.getAttribute('src'),i.naturalWidth])")
-    chk(all(s.startswith('skins/l/Ahri_') and w == 308 for s, w in srcs) and len(srcs) == len(SK['Ahri']), f'hors connexion : grille des skins complète {srcs[:2]}')
-    chk(dt < 900, f'hors connexion : grille affichée en {dt:.0f} ms')
-    print(f'  grille de {len(srcs)} skins affichée en {dt:.0f} ms (hors connexion)')
-    pg.wait_for_timeout(300); pg.screenshot(path=srv.SHOTS + '/sp_grille.png')
+    # la galerie n'existe plus que pour le shiny : on vérifie que toutes ses images sont là sans réseau
+    srcs = pg.evaluate("Promise.all(%s.map(n=>fetch('skins/l/Ahri_'+n+'.webp').then(r=>r.ok).catch(()=>false)))" % json.dumps([x[0] for x in SK['Ahri']]))
+    chk(all(srcs) and len(srcs) == len(SK['Ahri']), 'hors connexion : tous les skins d\'Ahri disponibles')
     # un autre champion, jamais affiché avant, hors connexion
     ok_other = pg.evaluate("Promise.all(['skins/l/Zed_1.webp','skins/t/Zed_1.webp','skins/p/Zed_1.webp'].map(u=>fetch(u).then(r=>r.ok).catch(()=>false)))")
     chk(all(ok_other), f'hors connexion : skins de champions jamais affichés disponibles {ok_other}')

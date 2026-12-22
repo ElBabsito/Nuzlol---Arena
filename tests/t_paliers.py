@@ -32,7 +32,7 @@ def fiche(pg,c):
 def toast(pg):
     pg.click('.frow[data-k=build]');pg.wait_for_timeout(150)
     return pg.inner_text('.ftoast') if pg.locator('.ftoast').count() else ''
-W0={'Ahri':2,'MasterYi':3,'Nunu':4,'Thresh':5,'KSante':7}
+W0={'Ahri':1,'MasterYi':3,'Nunu':4,'Thresh':5,'KSante':7}
 with sync_playwright() as p:
     b=p.chromium.launch()
     for vp in [(390,844),(360,640)]:
@@ -45,7 +45,7 @@ with sync_playwright() as p:
         for c,w in W0.items():
             fiche(pg,c);chk(pg.inner_text('#fW')==str(w),f'{tag} victoires {c}')
             pct=pg.evaluate("parseFloat(document.querySelector('.ptr>i').style.width)");chk(abs(pct-min(w,7)/7*100)<.01,f'{tag} frise {c} {pct}')
-            on=pg.evaluate("[...document.querySelectorAll('.pj')].map(j=>j.classList.contains('on'))");chk(on==[w>=3,w>=5,w>=7],f'{tag} jalons {c} {on}')
+            on=pg.evaluate("[...document.querySelectorAll('.pj')].map(j=>j.classList.contains('on'))");chk(on==[w>=2,w>=3,w>=5,w>=7],f'{tag} jalons {c} {on}')
             # libellés de la frise dans la carte, sans débordement
             ov=pg.evaluate("(()=>{const f=document.querySelector('.fcard').getBoundingClientRect();return [...document.querySelectorAll('.pj em')].every(e=>{const r=e.getBoundingClientRect();return r.left>=f.left-1&&r.right<=f.right+1&&r.bottom<=f.bottom+1})})()")
             chk(ov,f'{tag} libellés de la frise hors de la carte {c}')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         chk(pg.locator('.lgw .gem').count()==4 and pg.locator('.cw.leg .shn').count()==1,f'{tag} gemmes / reflet')
         g=pg.evaluate("[...document.querySelectorAll('.lgw .gem')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})");chk(g,f'{tag} gemmes dans l\'écran')
         if vp[0]==390:pg.screenshot(path=SHOTS+'/p_equipe.png')
-        # 2) verrou < 3 : message, pas d'écran
+        # 2) verrou < 2 : message, pas d'écran
         fiche(pg,'Ahri');t=toast(pg);chk(t=='Encore 1 victoire pour changer de build' and pg.locator('.bscr').count()==0,f'{tag} verrou Ahri : {t}')
         t=toast(pg);chk(pg.locator('.ftoast').count()==1,f'{tag} un seul message')
         chk(pg.locator('.frow.lock').count()==1 and pg.inner_text('.frow[data-k=build] .ch')=='',f'{tag} ligne verrouillée sans chevron')
@@ -98,7 +98,7 @@ with sync_playwright() as p:
         pg.click('.frow[data-k=build]');pg.wait_for_selector('.bscr');pg.click('#bClose');chk(pg.is_hidden('#ov'),f'{tag} fermer depuis le choix')
         fiche(pg,'Thresh');pg.click('.frow[data-k=build]');pg.wait_for_selector('.bscr');pg.click('#bBack');chk(pg.locator('#fBuild').count()==1,f'{tag} retour vers la fiche')
         pg.click('#fClose')
-        # 5) gagner des victoires en jouant : Ahri 2 -> 3 (déverrouillé), K'Santé déjà légende ; relances seulement au top 1
+        # 5) gagner des victoires en jouant : Ahri 1 -> 2 (déverrouillé), K'Santé déjà légende ; relances seulement au top 1
         rr0=st(pg).get('rerolls',0)
         pg.click('#cur');pg.wait_for_selector('#gW');pg.locator('.pick .pk[data-c=Ahri]').click();pg.click('#gW');pg.wait_for_timeout(700)
         while not pg.is_hidden('#ov'):
@@ -107,7 +107,7 @@ with sync_playwright() as p:
             if pg.locator('button:has-text("Super")').count():pg.click('button:has-text("Super")');pg.wait_for_timeout(300);continue
             break
         chk(st(pg).get('rerolls',0)==rr0,f'{tag} une victoire simple ne donne pas de relance')
-        fiche(pg,'Ahri');chk(pg.inner_text('#fW')=='3' and pg.locator('.frow.lock').count()==0,f'{tag} Ahri débloquée en jouant')
+        fiche(pg,'Ahri');chk(pg.inner_text('#fW')=='2' and pg.locator('.frow.lock').count()==0,f'{tag} Ahri débloquée en jouant')
         pg.click('#fClose')
         pg.click('#cur');pg.wait_for_selector('#gT');pg.locator('.pick .pk[data-c=Ahri]').click();pg.click('#gT');pg.wait_for_timeout(700)
         chk(st(pg).get('rerolls',0)==rr0+1,f'{tag} top 1 : +1 relance')

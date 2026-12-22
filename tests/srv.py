@@ -20,7 +20,9 @@ def serve(port=8765):
 FD=os.environ.get('NZFONTS','')
 FONT=open(os.path.join(FD,'cinzel-latin-700-normal.woff2'),'rb').read() if FD else b''
 FONT6=open(os.path.join(FD,'cinzel-latin-600-normal.woff2'),'rb').read() if FD else b''
-def routes(ctx,ev=False,inv=False):
+def routes(ctx,ev=False,inv=False,evo=False):
+    # évolutions coupées pour les anciens tests ; t_evolutions et t_runs les gardent (evo=True)
+    if not evo: ctx.add_init_script('window.__nzNoEvo=1')
     # invocation (rareté, animation, shiny) coupée pour les anciens tests ; t_invocation la garde (inv=True)
     if not inv: ctx.add_init_script('window.__nzNoInv=1')
     # événements (sanctuaire, défis, surprises) coupés pour les anciens tests ; t_evenements et t_runs les gardent (ev=True)

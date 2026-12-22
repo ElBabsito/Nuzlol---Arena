@@ -39,7 +39,7 @@ with sync_playwright() as p:
         ctx, pg, er = new(W, H); put(pg, FULL()); pg.keyboard.press('Tab'); pg.wait_for_timeout(350); chk(cls(pg) == 'pscr', f'{W}x{H} Tab ouvre le Panorama')
         for c in T5:
             pick(pg, c); pg.wait_for_timeout(330); g = pg.evaluate(GEO); chk(not g['out'] and not g['ov'] and not g['nm'] and not g['sw'] and g['top'] and g['wide'], f'{W}x{H} {c} {g}')
-        for i in range(4):
+        for i in range(5):
             pg.locator('.pnk').nth(i).click(); q = pg.locator('.pnp').bounding_box(); chk(q['x'] >= 0 and q['y'] >= 0 and q['x'] + q['width'] <= W and q['y'] + q['height'] <= H, f'{W}x{H} bulle {i} {q}')
         pick(pg, 'Warwick'); pg.click('#pnB'); q = pg.locator('.pnl').bounding_box(); chk(q['x'] >= 0 and q['x'] + q['width'] <= W and q['y'] + q['height'] <= H, f'{W}x{H} liste des builds {q}')
         for n in range(1, 5):
@@ -51,12 +51,12 @@ with sync_playwright() as p:
     C = {c: set(pg.get_attribute(f'.pnw[data-c={c}]', 'class').split()) for c in T5}
     chk('leg' in C['Warwick'] and 'shy' in C['Ahri'] and 'ko' in C['Mordekaiser'] and 'sul' in C['AurelionSol'] and 'hot' in C['Yasuo'], f'états {C}')
     chk(pg.inner_text('.pnw[data-c=Mordekaiser] .kk').startswith('Surmené') and pg.inner_text('.pnw[data-c=AurelionSol] .png.d').lower() == 'délaissé' and pg.locator('.pnw[data-c=Yasuo] .png.f .on').count() == 2, 'étiquettes')
-    chk(pg.inner_text('#fW') == '7' and pg.inner_text('#fT') == '2' and pg.locator('.pnk.y').count() == 4, 'Warwick : 7 victoires, 2 top 1, Légende')
-    pick(pg, 'Ahri'); chk(pg.inner_text('#fName') == 'Renarde' and pg.locator('.pno').count() == 1 and pg.locator('.pnk.y').count() == 2, 'Ahri : surnom, reflet du shiny, 2 rangs'); chk('skins/p/Ahri_28.webp' in pg.evaluate("document.querySelector('.pnf').style.backgroundImage"), 'fond = skin porté')
+    chk(pg.inner_text('#fW') == '7' and pg.inner_text('#fT') == '2' and pg.locator('.pnk.y').count() == 5, 'Warwick : 7 victoires, 2 top 1, Légende')
+    pick(pg, 'Ahri'); chk(pg.inner_text('#fName') == 'Renarde' and pg.locator('.pno').count() == 1 and pg.locator('.pnk.y').count() == 3, 'Ahri : surnom, reflet du shiny, 3 rangs'); chk('skins/p/Ahri_28.webp' in pg.evaluate("document.querySelector('.pnf').style.backgroundImage"), 'fond = skin porté')
     pick(pg, 'Mordekaiser'); chk('revient après 1 autre champion' in pg.inner_text('.pne') and pg.locator('.pnf.ko').count() == 1 and pg.locator('.pno').count() == 0, 'Mordekaiser épuisé, plus de reflet'); chk(pg.locator('.pnas').count() == 0, '0 victoire : sentier vide')
     pick(pg, 'AurelionSol'); chk('part dans 2 games' in pg.inner_text('.pne'), 'Aurelion délaissé')
     pick(pg, 'Yasuo'); chk('après 2 autres champions' in pg.inner_text('#fFz') and pg.locator('#fFz .on').count() == 2, 'Yasuo : 2 flammes')
-    pg.hover('.pnv span >> nth=0'); pg.wait_for_timeout(250); chk(pg.evaluate("getComputedStyle(document.querySelector('.pnv u')).opacity") == '1' and pg.inner_text('.pnv u >> nth=0') == '4 victoires', 'bulle des victoires')
+    pg.hover('.pnv span >> nth=0'); pg.wait_for_function("getComputedStyle(document.querySelector('.pnv u')).opacity==='1'", timeout=5000); chk(pg.evaluate("getComputedStyle(document.querySelector('.pnv u')).opacity") == '1' and pg.inner_text('.pnv u >> nth=0') == '4 victoires', 'bulle des victoires')
     # ---- 3. builds
     pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté dans 1 victoire', 'Yasuo : changement déjà utilisé')
     pick(pg, 'AurelionSol'); pg.click('#pnB'); chk(pg.inner_text('.ftoast') == 'Encore 1 victoire pour changer de build' and pg.locator('.pnb.no').count() == 1, 'Aurelion verrouillé')
@@ -68,9 +68,9 @@ with sync_playwright() as p:
     pg.click('.pnl button[data-b="AD"]'); pg.click('button:has-text("Confirmer")'); chk(st(pg)['build']['Ahri'] == 'AD' and st(pg)['bchg'] == {'Ahri': 1} and pg.locator('.pnb.no').count() == 1 and cls(pg) == 'pscr', 'confirmer : changé, verrouillé')
     pg.reload(); pg.wait_for_timeout(400); pg.click('.fb[data-p=team]'); chk(pg.inner_text('#fBuild') == 'AD', 'gardé après rechargement')
     # ---- 4. bonus de rang : victoires comptées différentes des victoires jouées
-    r = mk(['Ahri', 'Jinx'], {'Ahri': 4}, pb={'Ahri': 1}); put(pg, r); pg.click('.fb[data-p=team]'); chk(pg.inner_text('#fW') == '4' and pg.locator('.pnk.y').count() == 3 and '5 pour les rangs' in pg.evaluate("document.querySelector('.pnv u').textContent"), 'bonus du mentor compté dans les rangs')
+    r = mk(['Ahri', 'Jinx'], {'Ahri': 4}, pb={'Ahri': 1}); put(pg, r); pg.click('.fb[data-p=team]'); chk(pg.inner_text('#fW') == '4' and pg.locator('.pnk.y').count() == 4 and '5 pour les rangs' in pg.evaluate("document.querySelector('.pnv u').textContent"), 'bonus du mentor compté dans les rangs')
     # ---- 5. fermetures et clavier
-    pg.locator('.pnk').nth(3).click(); chk('Encore 2 victoires' in pg.inner_text('.pnp'), 'bulle Légende'); pg.locator('.pnk').nth(3).click(); chk(pg.locator('.pnp').count() == 0, '2e clic la referme')
+    pg.locator('.pnk').nth(4).click(); chk('Encore 2 victoires' in pg.inner_text('.pnp'), 'bulle Légende'); pg.locator('.pnk').nth(4).click(); chk(pg.locator('.pnp').count() == 0, '2e clic la referme')
     pg.locator('.pnk').nth(1).click(); pg.mouse.click(960, 640); chk(pg.locator('.pnp').count() == 0 and not hid(pg), 'clic à côté : la bulle se ferme, l’écran reste')
     pg.click('#pnB'); pg.keyboard.press('Escape'); chk(pg.locator('.pnl').count() == 0 and cls(pg) == 'pscr', 'Échap ferme la liste'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); chk(pg.locator('.vol').count() > 0, 'Échap : Options'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200); chk(cls(pg) == 'pscr' and not hid(pg), 'Tab : Équipe'); pg.keyboard.press('Tab'); chk(hid(pg), 'Tab : montagne')
     pg.click('.fb[data-p=team]'); pg.keyboard.press('Space'); chk(hid(pg), 'Espace : montagne'); pg.click('.fb[data-p=team]'); pg.click('#fClose'); chk(hid(pg), 'croix')

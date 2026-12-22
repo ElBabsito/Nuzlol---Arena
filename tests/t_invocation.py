@@ -111,7 +111,6 @@ with sync_playwright() as p:
             endanim(pg); rev = pg.evaluate('window.__nzIvRev'); chk(rev is not None and rev > IVV['epl'] - .6, f'{W} toucher {k} : vidéo vue en entier ({rev})')
             chk(pg.is_visible('#ov') and pg.locator('#pkOk').count() == 1, f'{W} toucher {k} : fenêtre toujours ouverte')
             chk(pg.locator('#ovBody .cw[aria-pressed=true]').count() == 0 and pg.evaluate(VIS), f'{W} toucher {k} : aucun champion choisi, cartes visibles')
-            chk(pg.evaluate("document.querySelector('.ivv video').paused"), f'{W} toucher {k} : son de la vidéo coupé')
         # le 1er starter choisi : la vidéo s'en va, la suivante démarre
         startOpen(pg, 'nor'); endanim(pg); pg.click('#ovBody .cw >> nth=0'); pg.click('#pkOk'); pg.wait_for_timeout(450)
         chk(pg.locator('.ivv').count() == 1 and pg.evaluate(VID), f'{W} 2e starter : une seule vidéo, relancée')

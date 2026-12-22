@@ -101,7 +101,7 @@ with sync_playwright() as p:
         chk(srcs(pg, '#mtnIn .nd[data-g="16"] img')[0].endswith('skins/t/Jinx_4.webp'), f'{tag} médaillon de la nouvelle game en skin')
         # changer le skin d'Ahri : le passé noté reste, les anciennes games sans note suivent
         pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); pg.locator('.cw[data-c=Ahri]').click(); pg.wait_for_timeout(300)
-        pg.click('.frow[data-k=skin]'); pg.wait_for_selector('.sgrid'); pg.locator('.st[data-n="7"]').click(); pg.click('#sOk'); pg.wait_for_timeout(400)
+        pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('nuzlocke-arena-v2'));s.run.skin.Ahri=7;localStorage.setItem('nuzlocke-arena-v2',JSON.stringify(s))}")
         pg.click('#fClose') if pg.locator('#fClose').count() else None
         pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.hidden=true)"); pg.wait_for_timeout(200)
         pg.reload(); pg.wait_for_timeout(600); pg.evaluate("document.querySelectorAll('.ov').forEach(o=>o.hidden=true)")

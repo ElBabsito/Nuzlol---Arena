@@ -686,6 +686,45 @@ body:has(.ov:not([hidden]) .pns) .fogC{animation-play-state:paused}
   #ovBody.ivdeal>h2,#ovBody.ivdeal>.stp,#ovBody.ivdeal .selbar{opacity:0}
 }
 @media (prefers-reduced-motion:reduce){.cw.shiny,.fcard.shiny,.cw.shiny .cd::after,.ivspk,.shynote{animation:none!important}}
+/* évolutions : animation plein écran, arbre des lignées (--e = 1 px d'un écran 1920×1080) */
+.ov.evov{background:#060912;padding:0;align-items:center}
+#ovBody.escr{--e:min(calc(100vw / 1920),calc(100vh / 1080));width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#060912;animation:none}
+.est{position:relative;flex:none;width:calc(1920 * var(--e));height:calc(1080 * var(--e));font-size:calc(26 * var(--e));line-height:1.35}
+.ecv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.efin{position:absolute;left:0;right:0;bottom:calc(76 * var(--e));height:calc(214 * var(--e));display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:0 2px 10px #000,0 0 24px rgba(0,0,0,.8)}
+.efin h2{margin:0;font:700 calc(64 * var(--e))/1.1 Cinzel,serif;color:var(--gold2);animation:evmo .7s both cubic-bezier(.2,.8,.3,1)}
+.efin p{margin:0;color:var(--ink);animation:evmo .6s .5s both}.efin .l{font:700 calc(34 * var(--e))/1.3 Cinzel,serif;letter-spacing:.12em;color:#FFF3CF}
+.efin.ins h2{font-size:calc(56 * var(--e))}.efin .i{font:700 calc(38 * var(--e))/1.3 Cinzel,serif;color:#FF8573}.efin .i+p{animation-delay:.9s;font-size:calc(30 * var(--e));font-weight:500}.efin .i+p b{color:#FFB3A4;font-weight:600}.efin em{display:block;font-style:normal;color:var(--gold2)}
+.efin.shy h2{color:#FFD9A0;text-shadow:0 0 calc(24 * var(--e)) rgba(255,140,40,.85),0 2px 8px #000}
+@keyframes evmo{from{opacity:0;transform:translateY(20px)}}
+.ecta{position:absolute;right:calc(96 * var(--e));bottom:calc(96 * var(--e));min-height:max(44px,calc(70 * var(--e)));padding:0 max(22px,calc(44 * var(--e)));border:1px solid var(--gold2);border-radius:99px;background:rgba(14,20,32,.88);color:var(--gold2);font:700 max(15px,calc(28 * var(--e)))/1 Cinzel,serif;animation:evmo .5s .6s both}.ecta:hover{background:var(--gold);color:#1A1406}
+.ear{position:absolute;inset:0;animation:evap .4s both}@keyframes evap{from{opacity:0}}
+.ear svg.br{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.br g{transition:opacity .3s}.br .o{stroke:#070B14;stroke-width:20}.br .g{stroke:#8A7440;stroke-width:7}.br .p{stroke:#E6CB86;stroke-width:2.5}.br .f{stroke:var(--c);stroke-width:7;opacity:0;stroke-dasharray:60 34;filter:drop-shadow(0 0 14px var(--c));transition:opacity .25s}
+.br .on .f{opacity:1;animation:evfl .9s linear infinite}.br .on .g{stroke:var(--c)}@keyframes evfl{to{stroke-dashoffset:-94}}.ear.v .br g:not(.on){opacity:.35}
+.ear .li{position:absolute;top:calc(118 * var(--e));width:calc(376 * var(--e));height:calc(588 * var(--e));margin-left:calc(-188 * var(--e));padding:0;border:0;background:none;transform-origin:50% 100%;transition:transform .34s cubic-bezier(.2,.9,.3,1.15),opacity .3s,filter .3s}
+.li .ca{position:absolute;inset:0;clip-path:polygon(6.6% 0,93.4% 0,100% 4.2%,100% 95.8%,93.4% 100%,6.6% 100%,0 95.8%,0 4.2%)}.li .ca>span{position:absolute;inset:3%;background:center 20%/cover}.li .ca>span::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 62%,rgba(6,9,18,.94) 90%)}.li .ca>svg{position:absolute;inset:0;width:100%;height:100%}
+.li b{position:absolute;left:calc(26 * var(--e));right:calc(26 * var(--e));bottom:calc(52 * var(--e));font:700 calc(40 * var(--e))/1.12 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 8px #000}.li b i{display:block;font:600 calc(25 * var(--e))/1.3 Cinzel,serif;color:#D9D2BD}
+.ear.v .li{transform:scale(.8);opacity:.5;filter:saturate(.45)}.ear.v .li.on{transform:scale(1.13);opacity:1;filter:drop-shadow(0 0 calc(30 * var(--e)) var(--c));z-index:2}
+.ear.pris .li:not(.on){transform:translateY(calc(500 * var(--e))) scale(.7);opacity:0}.ear.pris .li.on{transform:scale(1.24);filter:drop-shadow(0 0 calc(60 * var(--e)) var(--c)) brightness(1.5)}
+.ear .ra{position:absolute;left:50%;top:calc(866 * var(--e));width:calc(124 * var(--e));height:calc(124 * var(--e));margin-left:calc(-62 * var(--e));border-radius:50%;border:max(2px,calc(4 * var(--e))) solid var(--gold2);background:center 22%/auto 190%;box-shadow:0 0 calc(30 * var(--e)) rgba(230,203,134,.5)}
+.ear h2{position:absolute;left:0;right:0;top:calc(1000 * var(--e));margin:0;text-align:center;font:700 calc(38 * var(--e))/1.3 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 12px #000}
+/* téléphone tenu droit : image recadrée au milieu, texte dessous ; branches côte à côte */
+.escr.ph .est{--e:.5px;width:100vw;height:100%}.escr.ph .ecv{inset:auto;left:50%;top:9%;height:52%;width:auto;aspect-ratio:16/9;transform:translateX(-50%)}
+.escr.ph .efin{position:absolute;top:58%;bottom:auto;height:auto;padding:0 16px}.escr.ph .efin h2{font-size:clamp(24px,7.4vw,34px)}.escr.ph .efin .l{font-size:20px}.escr.ph .efin .i{font-size:20px;margin-top:4px}.escr.ph .efin .i+p{font-size:16px}
+.escr.ph .ecta{left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));min-height:54px;font-size:18px}
+.escr.ph .ear .br{display:none}.escr.ph .ear~*{z-index:0}.escr.ph .elis{position:absolute;left:12px;right:12px;top:16%;height:46%;display:flex;gap:10px;justify-content:center}
+.escr.ph .ear .li{position:relative;left:auto!important;top:auto;margin:0;width:31%;max-width:150px;height:auto;aspect-ratio:376/588;align-self:center}.escr.ph .li b{left:6px;right:6px;bottom:18px;font-size:clamp(12px,3.6vw,16px)}.escr.ph .li b i{font-size:11px}
+.escr.ph .ear.v .li{transform:scale(.88)}.escr.ph .ear.v .li.on{transform:scale(1.14)}.escr.ph .ear .ra{top:68%;width:76px;height:76px;margin-left:-38px}.escr.ph .ear h2{top:calc(68% + 90px);font-size:20px}
+.escr.ph .est:has(.ear) .ecv{top:0;height:100%}
+/* raisons : Équipe, fiche, journal */
+canvas.pnf{width:100%;height:auto;object-fit:cover;object-position:center 20%}
+.pne .evt{position:relative;display:flex;align-items:center;gap:calc(9 * var(--u));border:0;background:none;padding:0;font:inherit;color:#FF7A6B;cursor:help}.pne .evt.al{color:#FFB65C}.evt i{font:700 max(10px,calc(20 * var(--u)))/max(15px,calc(28 * var(--u))) Inter,sans-serif;width:max(15px,calc(28 * var(--u)));border:1px solid;border-radius:50%;text-align:center}
+.evb{position:absolute;z-index:8;left:50%;top:calc(100% + 24 * var(--u));width:max(240px,calc(430 * var(--u)));transform:translate(-50%,-6px);padding:calc(20 * var(--u)) calc(24 * var(--u));text-align:left;font:500 max(13px,calc(24 * var(--u)))/1.4 Inter,sans-serif;color:var(--ink);background:rgba(12,18,32,.98);border:1px solid var(--gold);border-radius:calc(12 * var(--u));box-shadow:0 10px 30px #000;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s}
+.pne .evb{display:block}.evb b{display:block;font:700 max(14px,calc(28 * var(--u)))/1.2 Cinzel,serif;color:#FF9A85;margin-bottom:calc(6 * var(--u))}.al .evb b{color:#FFC987}.evb em{display:block;font-style:normal;color:var(--gold2);margin-top:calc(10 * var(--u))}.evt:hover .evb,.evt:focus .evb{opacity:1;visibility:visible;transform:translate(-50%,0)}.pscr .pnt{z-index:8}
+.pnk.bad .hx path:nth-of-type(1){fill:#6E231C;stroke:#FF8A78}.pnk.bad .hx path:nth-of-type(2){stroke:#A9483C}.pnk.bad .pnd .q{color:#FFD9D2}.pnk.bad b{color:#FF9A85}.pnk.bad em{border-color:#E0675E;color:#FF9A85}.pnp u{display:block;text-decoration:none;color:#FF9A85;margin-top:calc(8 * var(--u))}
+.fev{margin:20px 18px 16px;font-size:13px;line-height:1.4;text-align:center;color:#FFD6D1}.fev b{color:#FF7A6B}.fev.al{color:#F3DDBE}.fev.al b{color:#FFB65C}
+.jev{display:block;font-size:12px;color:var(--gold2)}.jev.x{color:#FF9A85}
 </style>
 <div id="pcSky" aria-hidden="true"></div><div class="pcteam" id="pcTeam" aria-label="Cordée"></div><div class="pctip" id="pcTip" hidden></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div id="ovBody"></div></div>
@@ -706,9 +745,9 @@ const skinOf=id=>{const r=S.run;return r&&r.skin&&r.skin[id]|0||0};
 const skinName=id=>{const n=skinOf(id),l=SK&&SK[id],e=l&&l.find(x=>x[0]===n);return e?e[1]:(n?'…':'Classique')};
 /* 22/12 : grandes illustrations 1280×720 de tous les skins (skins/p, remplace skins/c) ; dessous, l'image de base le temps du chargement */
 const pUrl=(id,n)=>`skins/p/${esc(id)}_${n|0}.webp`;
-const artBg=id=>`url('${pUrl(id,skinOf(id))}'),url('art/${esc(id)}.webp')`;
+const artBg=id=>`url('${pSrc(id,skinOf(id))}'),url('art/${esc(id)}.webp')`;
 const gdBg=id=>`url('skins/g/${esc(id)}_0.webp'),url('skins/l/${esc(id)}_0.webp'),url('art/${esc(id)}.webp')`;/* grandes cartes de l'écran de choix sur PC */
-const vtBg=(id,n)=>`url('${pUrl(id,n)}'),url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* cartes et fiche sur PC : grande illustration, sinon la verticale */
+const vtBg=(id,n)=>`url('${pSrc(id,n)}'),url('skins/l/${esc(id)}_${n|0}.webp'),url('art/${esc(id)}.webp')`;/* cartes et fiche sur PC : grande illustration, sinon la verticale */
 const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nick(id)||nm(id);
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
@@ -719,17 +758,37 @@ const BI={AP:'<path d="M4 20L15 9"/><path d="M18 3l1 2.2 2.2.8-2.2.8L18 9l-.8-2.
 Support:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',Enclume:'<path d="M2.5 7.5H16a4.5 4.5 0 0 1-4.5 4.5H11v3.5h2.5V20h-7v-4.5H9V12H7A4.5 4.5 0 0 1 2.5 7.5z"/><path d="M16 7.5h5.5c-1 1.6-2.7 2.5-4.6 2.5"/>'};
 const bico=(b,z)=>`<svg aria-hidden="true" width="${z||20}" height="${z||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BI[b]||''}</svg>`;
 const cwins=c=>{const r=S.run;return r?r.log.filter(l=>l.c===c&&l.r==='V'&&!l.sulk).length+((r.pb||{})[c]|0):0};
-const P1=3,P2=5,P3=7,legend=c=>cwins(c)>=P3;
+/* rangs (22/12) : 2 victoires Aguerri (1 changement de build), 3 Vétéran (évolution), 5 Héros (évolution + build à volonté), 7 Légende */
+const P1=2,PE=3,P2=5,P3=7,legend=c=>cwins(c)>=P3;
 const canForge=c=>{if(shyOf(c))return true;const w=cwins(c),r=S.run;return w>=P2||(w>=P1&&!((r.bchg||{})[c]>0))};
 const GEMS='<i class="gem g1"></i><i class="gem g2"></i><i class="gem g3"></i><i class="gem g4"></i>';
 const fitNames=root=>{const go=()=>root.querySelectorAll('.cd.hb b').forEach(b=>{b.style.fontSize='';const t=b.querySelector('.nt'),p=b.parentNode.querySelector('.bp:not(.top)');if(!t)return;if(p&&p.offsetWidth){const w=p.offsetWidth+18+'px';b.style.paddingLeft=b.style.paddingRight=w}else if(b.closest('.shiny'))b.style.paddingLeft=b.style.paddingRight='14px';let f=parseFloat(getComputedStyle(b).fontSize),k=0;const room=()=>b.clientWidth-parseFloat(getComputedStyle(b).paddingLeft)*2;b.classList.toggle('nf',t.scrollWidth+92>room());while(t.scrollWidth>room()+.5&&f>13&&k++<20){f-=1;b.style.fontSize=f+'px'}});go();document.fonts&&document.fonts.ready.then(go)};
 const pill=b=>b?`<em class="bp">${esc(b)}</em>`:'';
 // portrait d'un champion : n = numéro du skin (0 = Classique) → vignette du skin rangée dans le jeu (skins/t), en fondu ; portrait de base si elle manque
-const img=(id,n)=>!id?'':n?`<img class="skt${shyMap()[id]?' shy':''}" src="skins/t/${esc(id)}_${n|0}.webp" alt="" onload="this.classList.add('skl')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img${shyMap()[id]?' class="shy"':''} src="img/${esc(id)}.webp" alt="" loading="lazy">`;
+const img=(id,n)=>!id?'':uxOf(id,n)?ixImg(id,n):n?`<img class="skt${shyMap()[id]?' shy':''}" src="skins/t/${esc(id)}_${n|0}.webp" alt="" onload="this.classList.add('skl')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`:`<img${shyMap()[id]?' class="shy"':''} src="img/${esc(id)}.webp" alt="" loading="lazy">`;
 const flOld=r=>{if(!r||r.f2)return;r.f2=1;r.fz={};r.ko={};r.ot={};const n=r.team.length>2?2:1;if(r.team.length<2)return;r.log.slice().reverse().filter(l=>l.r==='V'||l.r==='D').forEach(l=>r.team.forEach(x=>{if(x===l.c){r.fz[x]=Math.min(2,(r.fz[x]|0)+1);r.ot[x]=[]}else if(r.fz[x]){if(!r.ot[x].includes(l.c))r.ot[x].push(l.c);if(r.ot[x].length>=n){delete r.fz[x];delete r.ot[x]}}}))};
+/* évolutions instables : r.ux[champion][skin] = [raison, skin d'avant, élément, palier] ; images abîmées fabriquées une fois par evo.js puis gardées (IXB) */
+let UXR=null,EVJ=null,LIN=null;const IXB={},IXA={};
+const uxMap=()=>UXR||(S.run&&S.run.ux)||{},uxOf=(id,n)=>{const u=uxMap()[id];return u&&u[n|0]||null};
+const EVR={s:['Surmené','une game de trop avec 2 flammes.',0],b:['Bouclier utilisé','une game perdue, mais le bouclier a tenu.',1],d:['Délaissé','8 games sans jouer.',2]};/* 3e : effet de evo.js (glitchée, brisée, inachevée) */
+const loadLin=()=>LIN?Promise.resolve(LIN):fetch('lignees.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>LIN=j);setTimeout(()=>loadLin().catch(()=>{}),900);
+const loadEvo=()=>EVJ||(EVJ=new Promise((ok,no)=>{if(window.NZEVO)return ok(window.NZEVO);const e=document.createElement('script');e.src='evo.js';e.onload=()=>ok(window.NZEVO);e.onerror=()=>{e.remove();no(new Error('evo'))};document.head.appendChild(e)}).then(N=>N.pret().then(()=>N)).catch(e=>{EVJ=null;throw e}));
+const ixK=(k,id,n,u)=>k+id+'_'+(n|0)+'_'+u.slice(0,3).join('_');
+let ixQ=Promise.resolve();
+function ixAsk(kind,id,n,u){const k=ixK(kind,id,n,u);if(IXB[k]||IXA[k])return;IXA[k]=1;
+  const src=m=>kind==='p'?pUrl(id,m):m?`skins/t/${id}_${m}.webp`:`img/${id}.webp`;
+  ixQ=ixQ.then(async()=>{const N=await loadEvo(),[ap,av]=await Promise.all([N.charge(src(n)),N.charge(src(u[1]|0))]),c=document.createElement('canvas');c.width=kind==='p'?1280:168;c.height=kind==='p'?720:168;
+    N.abimee(c.getContext('2d'),ap,av,u[2],EVR[u[0]][2],kind==='p'?1.5:.3);const b=await new Promise(z=>c.toBlob(z,'image/webp',.88));if(!b)throw 0;const U=IXB[k]=URL.createObjectURL(b);
+    if(kind==='t')document.querySelectorAll(`img[data-ix="${k}"]`).forEach(e=>e.src=U);
+    else document.querySelectorAll(`[style*="${src(n)}"]`).forEach(e=>e.setAttribute('style',e.getAttribute('style').split(src(n)).join(U)))
+  }).catch(()=>{delete IXA[k]})}
+const pSrc=(id,n)=>{const u=uxOf(id,n);if(!u)return pUrl(id,n);const b=IXB[ixK('p',id,n,u)];if(!b)ixAsk('p',id,n,u);return b||pUrl(id,n)};
+const ixImg=(id,n)=>{const u=uxOf(id,n),k=ixK('t',id,n,u);if(!IXB[k])ixAsk('t',id,n,u);return `<img class="skt${shyMap()[id]?' shy':''}" data-ix="${k}" src="${IXB[k]||`skins/t/${esc(id)}_${n|0}.webp`}" alt="" onload="this.classList.add('skl')" onerror="this.onerror=null;this.classList.remove('skt');this.src='img/${esc(id)}.webp'">`};
+/* run commencé avant les évolutions : pas de rattrapage en rafale, chaque champion déjà au-delà d'un rang fait une seule évolution (la plus haute) à sa prochaine victoire */
+const evOld=r=>{if(!r||r.ev2)return;r.ev2=1;const f=r.fau={},o=r.evo0={};[...r.team,...(r.reserve||[])].forEach(c=>{if(r.log.filter(l=>l.c===c&&l.r==='V'&&!l.sulk).length+((r.pb||{})[c]|0)>=3)o[c]=1;else if(!(r.shiny&&r.shiny[c])){if(r.team.includes(c)&&((r.idle||{})[c]|0)>=8)f[c]='d';else if(r.ko&&r.ko[c])f[c]='s'}})};
 let S={run:null},O={sfx:true,vib:true,amb:true,vs:80,va:50};
 try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)||{run:null}}catch(e){S={run:null}}
-if(S.run&&!S.run.f2){flOld(S.run);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(S.run&&!(S.run.f2&&S.run.ev2)){flOld(S.run);evOld(S.run);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
 if(S.run){let g=0;S.run.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D')g++;l.h=g})}
 if(S.run&&S.run.caps+(S.run.capMiss|0)>Math.floor((S.run.wins+S.run.losses)/3))S.run.caps=Math.max(0,Math.floor((S.run.wins+S.run.losses)/3)-(S.run.capMiss|0));
@@ -770,13 +829,15 @@ const resetC=(r,c)=>{[r.fz,r.idle,r.ko,r.ot].forEach(o=>o&&delete o[c])};
 const nSulk=r=>r?r.team.filter(c=>r.idle&&(r.idle[c]|0)>=DLS).length:0;
 /* éteint les flammes de ceux qui ont assez soufflé (à refaire quand l'équipe change) */
 function cool(r){const F=r.fz||{},O=r.ot||{},n=need(r);r.team.forEach(x=>{if((F[x]|0)&&(O[x]||[]).length>=n){delete F[x];delete O[x];if(r.ko)delete r.ko[x]}})}
+/* faute depuis le dernier palier (la plus récente) : rend la prochaine évolution instable, sauf top 1 ; jamais pour un shiny */
+const faute=(r,c,k)=>{if(!shyOf(c,r))(r.fau=r.fau||{})[c]=k};
 function tick(r,c){/* après une game jouée avec c (avant un éventuel départ au cimetière) */
   const T=r.team.slice();if(T.length<2)return;
   const F=r.fz||(r.fz={}),K=r.ko||(r.ko={}),O=r.ot||(r.ot={}),I=r.idle||(r.idle={}),was=Object.assign({},K);
-  T.forEach(x=>{if(x===c){if((F[x]|0)>=FMAX&&!was[x]){K[x]=1;(r.sur=r.sur||{})[x]=(r.sur[x]|0)+1}F[x]=Math.min(FMAX,(F[x]|0)+1);O[x]=[];I[x]=0}
-    else{if(F[x]&&!(O[x]=O[x]||[]).includes(c))O[x].push(c);if(!was[x])I[x]=(I[x]|0)+1}});
+  T.forEach(x=>{if(x===c){if((F[x]|0)>=FMAX&&!was[x]){K[x]=1;(r.sur=r.sur||{})[x]=(r.sur[x]|0)+1;faute(r,x,'s')}F[x]=Math.min(FMAX,(F[x]|0)+1);O[x]=[];I[x]=0}
+    else{if(F[x]&&!(O[x]=O[x]||[]).includes(c))O[x].push(c);if(!was[x]&&(I[x]=(I[x]|0)+1)===DLS)faute(r,x,'d')}});
   cool(r);
-  T.filter(x=>x!==c&&(I[x]|0)>=DLGO).forEach(x=>{r.team=r.team.filter(n=>n!==x);resetC(r,x);(r.left=r.left||[]).unshift({c:x,t:now(),h:games(r)});
+  T.filter(x=>x!==c&&(I[x]|0)>=DLGO).forEach(x=>{r.team=r.team.filter(n=>n!==x);resetC(r,x);evOubli(r,x);(r.left=r.left||[]).unshift({c:x,t:now(),h:games(r)});
     r.log.unshift({c:x,r:'P',t:now(),h:games(r),sk:skr(r,x)});(r.gone=r.gone||[]).push(x)});
   cool(r);
 }
@@ -1070,7 +1131,7 @@ function invRoll(f){f=f||{};const F=window.__nzInv;
 }
 const shyOf=(c,r)=>{r=r||S.run;return !!(r&&r.shiny&&r.shiny[c])};
 let SHX=null;const shyMap=()=>SHX||(S.run&&S.run.shiny)||{};
-const withShx=(r,f)=>{const p=SHX;SHX=r&&r.shiny||{};try{return f()}finally{SHX=p}};
+const withShx=(r,f)=>{const p=SHX,q=UXR;SHX=r&&r.shiny||{};UXR=r&&r.ux||{};try{return f()}finally{SHX=p;UXR=q}};
 function invHead(){return ''}/* 19/12 : plus aucun bandeau de rareté sur l'écran de choix (la rareté est sous-entendue) */
 /* choix du build du shiny : parmi ses builds possibles + Enclume, non fermable */
 function shinyBuild(c,done){
@@ -1257,7 +1318,7 @@ function startRun(){
   const draw=(ex,n)=>{const t=[];while(t.length<(n||3)){const c=pick(IDS);if(!t.includes(c)&&!ex.includes(c))t.push(c)}return t};
   const roll=ids=>{if(!INVON())return null;const v=invRoll();return{t:v.t,n:v.n,sh:null,l:v.l,anim:true}},shy={},shk={};
   const v1=roll(),t1=draw([],v1&&v1.n),b1=Object.fromEntries(t1.map(c=>[c,drawBuild(c)]));if(v1&&v1.l)v1.sh=t1[Math.floor(Math.random()*3)];
-  const go=(a,b,bd)=>{S.run={f2:1,n:PN.next++,start:now(),team:[a,b],dead:[],active:a,wins:0,losses:0,caps:0,log:[],build:{[a]:bd[a],[b]:bd[b]}};const sh=Object.fromEntries([a,b].filter(c=>shy[c]).map(c=>[c,1]));if(Object.keys(sh).length)S.run.shiny=sh;const sk=Object.fromEntries([a,b].filter(c=>shk[c]).map(c=>[c,shk[c]]));if(Object.keys(sk).length)S.run.skin=sk;savePN();save();render(true);SFX.start();[a,b].filter(c=>shy[c]).forEach((c,i)=>setTimeout(()=>shyNote(c),400+i*4300))};
+  const go=(a,b,bd)=>{S.run={f2:1,ev2:1,n:PN.next++,start:now(),team:[a,b],dead:[],active:a,wins:0,losses:0,caps:0,log:[],build:{[a]:bd[a],[b]:bd[b]}};const sh=Object.fromEntries([a,b].filter(c=>shy[c]).map(c=>[c,1]));if(Object.keys(sh).length)S.run.shiny=sh;const sk=Object.fromEntries([a,b].filter(c=>shk[c]).map(c=>[c,shk[c]]));if(Object.keys(sk).length)S.run.skin=sk;savePN();save();render(true);SFX.start();[a,b].filter(c=>shy[c]).forEach((c,i)=>setTimeout(()=>shyNote(c),400+i*4300))};
   chooser({title:'Choisis ton 1er starter',head:'<p class="stp"><b>1</b> sur 2</p>'+(v1?invHead(v1.t):''),ids:t1,builds:b1,inv:v1,ok:'Suivant',okId:'pkOk',dismiss:true,onOk:(s1,k1)=>{
     if(v1&&v1.sh===s1){shy[s1]=1;if(k1)shk[s1]=k1}
     const v2=roll(),t2=draw(t1,v2&&v2.n),b2=Object.fromEntries(t2.map(c=>[c,drawBuild(c)])),bd={...b1,...b2};if(v2&&v2.l)v2.sh=t2[Math.floor(Math.random()*3)];
@@ -1311,10 +1372,82 @@ function postCapture(){
 function win(top){
   const r=S.run;r.wins++;const e={c:r.active,r:'V',t:now(),h:games(r),sk:skr(r,r.active)};if(top){e.top=1;r.top1=(r.top1||0)+1;r.rerolls=(r.rerolls||0)+1}
   if(sulky(e.c))e.sulk=1;
-  const cw0=cwins(e.c);r.log.unshift(e);const Q=evSettle(r,e,true);tick(r,e.c);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c);if(!e.sulk||cw>cw0){if(cw0<P3&&cw>=P3)SFX.legend();else if((cw0<P1&&cw>=P1)||(cw0<P2&&cw>=P2))SFX.palier()}buzz(30);
+  const cw0=cwins(e.c);r.log.unshift(e);const Q=evSettle(r,e,true);tick(r,e.c);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c),up=v=>cw0<v&&cw>=v;if(EVA()){if(top)(r.tp=r.tp||{})[e.c]=1;const n0=(r.evq||[]).length;evDue(r,e);if(up(P1)&&!((r.evq||[]).length>n0))SFX.palier();if((r.evq||[]).length)Q.unshift(evoRun)}else if(up(P3))SFX.legend();else if(up(P1)||up(P2))SFX.palier();buzz(30);
   if(top)Q.unshift(n=>bonus(n));
   if(Q.length)chainQ(Q,afterGame);else afterGame();
 }
+/* ===== ÉVOLUTIONS (22/12) =====
+   Rangs avec évolution : 3, 5 et 7 victoires. À la première, une lignée (lignees.json) est tirée au sort et suivie jusqu'au bout ; avec un top 1 depuis le dernier palier, ou pour un shiny, c'est le joueur qui choisit (arbre, 3 branches au plus).
+   Instable à 3 ou 5 si faute depuis le dernier palier (r.fau) sans top 1 (r.tp) ; jamais à 7 ni pour un shiny. Purement visuel : les récompenses tombent quand même.
+   r.evp = dernier palier fait, r.evq = évolutions à jouer (gardées si la page est rechargée), r.lin = lignée suivie, l.evo sur la game = [palier, raison ou 0, skin]. Tests : __nzNoEvo coupe tout, __nzEvoFast accélère */
+const EVA=()=>!window.__nzNoEvo,EVP=[PE,P2,P3];
+const evOubli=(r,c)=>{['fau','tp','evp','evo0'].forEach(k=>r[k]&&delete r[k][c]);if(r.evq)r.evq=r.evq.filter(q=>q.c!==c)};
+function evDue(r,e){const c=e.c,w=cwins(c),d=(r.evp||{})[c]|0;let L=EVP.filter(p=>p<=w&&p>d);if(r.evo0&&r.evo0[c]){L=L.slice(-1);delete r.evo0[c]}
+  L.forEach(p=>{const f=(r.fau||{})[c],t=(r.tp||{})[c],q={c,p,h:e.h};if(f&&!t&&p<P3&&!shyOf(c))q.x=f;if(t||shyOf(c))q.ch=1;(r.evq=r.evq||[]).push(q);(r.evp=r.evp||{})[c]=p;if(r.fau)delete r.fau[c];if(r.tp)delete r.tp[c]});if(L.length)save()}
+/* faute en attente : null si le prochain palier ne peut pas être instable */
+const evMenace=c=>{const r=S.run,f=(r.fau||{})[c];if(!EVA()||!f||(r.tp||{})[c]||shyOf(c))return null;const p=EVP.find(p=>p>((r.evp||{})[c]|0)&&p>cwins(c)),l=(r.lin||{})[c];return !p||p===P3||l&&l.s[EVP.indexOf(p)]<0?null:f};
+const evNote=l=>l.evo&&l.r==='V'?`<small class="jev${l.evo[1]?' x':''}">${l.evo[0]===P3?'Légende':l.evo[1]?'Évolution instable · '+EVR[l.evo[1]][0].toLowerCase():'Évolution'}</small>`:'';
+const evBul=(k,p3,al)=>`<button type="button" class="evt${al?' al':''}" aria-describedby="evB">Évolution ${al?'menacée':'instable'}<i aria-hidden="true">?</i><span class="evb" id="evB"><b>${EVR[k][0]}</b>${EVR[k][1][0].toUpperCase()+EVR[k][1].slice(1)}<em>${al?'Un top 1 avant la prochaine évolution efface la faute.':p3?'Rattrapage à 5 victoires, sans nouvelle faute ou avec un top 1.':'À 7 victoires : Légende, quoi qu\u2019il arrive.'}</em></span></button>`;
+const evTo=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('attente')),ms))]);
+const evNom=(c,n)=>{const e=SK&&SK[c]&&SK[c].find(x=>x[0]===n);return !n||!e?nm(c):e[1]};
+/* joue les évolutions en attente, l'une après l'autre, puis passe à la suite */
+async function evoRun(next){
+  const r=S.run;if(!r||!r.evq||!r.evq.length){if(r)delete r.evq;return next()}
+  let L=null;try{L=await evTo(loadLin(),6000)}catch(e){}
+  if(S.run!==r)return;if(!L)return next();/* lignées pas chargées : l'évolution reste en attente */
+  const q=r.evq[0],c=q.c;if(!L[c]||!r.team.includes(c)&&!resv(r).includes(c)){r.evq.shift();save();return evoRun(next)}
+  let l=(r.lin||{})[c];
+  if(!l){const A=L[c].l;if(!q.b){q.b=A.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,q.ch?3:1);save()}
+    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B):B[0]||A[0];if(S.run!==r)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n}}
+  let i=EVP.indexOf(q.p);while(i>0&&l.s[i]<0)i--;/* pas d'évolution à ce palier : le skin reste */
+  const n=l.s[i],av=skinOf(c);r.evq.shift();if(!r.evq.length)delete r.evq;
+  if(n===av||n<0){if(r.ux&&r.ux[c])delete r.ux[c][av];save();render(true);SFX[q.p===P3?'legend':'palier']();return evoRun(next)}
+  const el=l.e[i]||'lumiere',x=q.p<P3&&q.x||0;(r.skin=r.skin||{})[c]=n;if(x)((r.ux=r.ux||{})[c]=r.ux[c]||{})[n]=[x,av,el,q.p];else if(r.ux&&r.ux[c])delete r.ux[c][n];
+  const g=r.log.find(z=>z.h===q.h&&z.c===c&&z.r==='V');if(g)g.evo=[q.p,x,n];save();
+  await evPlay({c,av,ap:n,el,x,p:q.p,k:q.p===P3?'leg':x?'ins':shyOf(c)?'shy':'nor'});
+  if(S.run!==r)return;close();if(x){pSrc(c,n);img(c,n)}render(true);evoRun(next)}
+function evScr(){const ov=$('ov'),B=$('ovBody');invClean();ov.className='ov evov';ov.dataset.dismiss='';B.className='escr'+(innerHeight>innerWidth?' ph':'');B.innerHTML='<div class="est"></div>';ov.hidden=false;return B.firstChild}
+const evCv=cv=>{const w=cv.clientWidth*(devicePixelRatio||1),W=Math.min(isPC()?1920:1280,Math.max(960,Math.round(w/160)*160));if(cv.width!==W){cv.width=W;cv.height=W*9/16}};
+/* l'animation plein écran, puis le nom du skin et la raison s'il est instable */
+async function evPlay(o){
+  const st=evScr(),rm=ivReduced(),fast=window.__nzEvoFast||1;st.innerHTML='<canvas class="ecv" role="img" aria-label="Animation d\u2019évolution"></canvas><div class="ein" aria-live="polite"></div>';
+  let N=null,I=null;try{N=await evTo(loadEvo(),9000);I=await evTo(Promise.all([N.charge(pUrl(o.c,o.av)),N.charge(pUrl(o.c,o.ap))]),9000)}catch(e){}
+  await evTo(loadSkins(),3000).catch(()=>{});if(!st.isConnected)return;
+  const cv=st.firstChild,e=o.x?EVR[o.x]:null;LG('evo:'+o.el+':'+o.k+(o.x?':'+o.x:''),0);
+  return new Promise(done=>{let raf=0,fin=false;
+    const fini=()=>{if(fin)return;fin=true;
+      st.lastChild.innerHTML=`<div class="efin ${o.k}"><h2>${esc(evNom(o.c,o.ap))}</h2>${o.k==='leg'?'<p class="l">Légende</p>':''}${e?`<p class="i">Évolution instable</p><p><b>${e[0]} :</b> ${e[1]}<em>${o.p===PE?'Rattrapage à 5 victoires.':'À 7 victoires : Légende, quoi qu\u2019il arrive.'}</em></p>`:''}</div><button class="ecta" id="evGo">Continuer</button>`;
+      const b=$('evGo');b.onclick=()=>{b.onclick=null;cancelAnimationFrame(raf);N&&(N.coupe(),setTimeout(N.libere,50));SFX.tap();done()};b.focus({preventScroll:true})};
+    if(!I){cv.style.background=`url('${pUrl(o.c,o.ap)}') center 20%/cover`;buzz(40);return fini()}
+    const sc={el:o.el,k:o.k,av:I[0],ap:I[1],e:e?e[2]:0,bois:true};if(o.k==='ins'){sc.met='C';sc.dep=sc.e}
+    N.calme(rm);evCv(cv);const x=cv.getContext('2d'),F=N.finDe(sc);
+    if(rm){N.image(x,sc,F+1);return fini()}
+    N.image(x,sc,1);N.image(x,sc,0);/* prépare les textures avant le son */
+    if(AC&&unlocked&&O.sfx&&AG.sfx&&fast===1){N.sons(AC,AG.sfx,ABUF);N.partition(sc)}
+    const t0=performance.now(),H=N.T(sc).h;let hit=false;
+    const f=()=>{if(!st.isConnected)return cancelAnimationFrame(raf);const t=(performance.now()-t0)/1000*fast;evCv(cv);N.image(x,sc,t);if(!hit&&t>=H){hit=true;buzz(o.k==='leg'?[60,40,90]:45)}if(t>=F)fini();raf=requestAnimationFrame(f)};f();
+    setTimeout(()=>{if(st.isConnected)fini()},(F+4)*1000/fast);/* onglet caché : jamais bloqué */
+  })}
+/* arbre des lignées : une branche par lignée. Souris : survol puis clic ; doigt : un appui montre, le second choisit */
+async function evTree(c,L){
+  const st=evScr(),n=L.length,X=n===3?[390,960,1530]:n===2?[600,1320]:[960];let N=null,B=null;
+  try{N=await evTo(loadEvo(),9000);B=await evTo(Promise.all(L.map(l=>N.charge(pUrl(c,l.s[0]))).concat(N.charge('img/sommet-v1.webp'))),9000)}catch(e){N=null}
+  const COL={feu:'255,120,40',glace:'105,190,255',nature:'255,120,175',ombre:'214,22,44',machine:'40,215,255',etoiles:'255,120,225',eau:'38,150,235',lumiere:'255,196,92',acier:'150,185,225',victoire:'255,200,80',farce:'255,70,150'},col=l=>`rgb(${COL[l.e[0]]||COL.lumiere})`;
+  st.innerHTML=`<canvas class="ecv" aria-hidden="true"></canvas><div class="ear"><svg class="br" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="evfo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#E6CB86" stop-opacity="0"/><stop offset="1" stop-color="#E6CB86"/></linearGradient></defs>${X.map((x,i)=>{const d=x===960?'M960 870V700':`M960 870C960 770 ${x} 850 ${x} 700`;return `<g style="--c:${col(L[i])}"><path stroke="url(#evfo)" stroke-width="5" stroke-dasharray="3 15" d="M${x} 118V0.1"/><path class="o" d="${d}"/><path class="g" d="${d}"/><path class="p" d="${d}"/><path class="f" d="${d}"/></g>`}).join('')}</svg><div class="elis">${L.map((l,i)=>{const m=/^(Lignée)\s+(.*)$/.exec(l.n||'')||[0,'Lignée',l.n||''];return `<button class="li" data-l="${i}" aria-label="${esc(l.n)}" style="left:calc(${X[i]} * var(--e));--c:${col(l)}"><span class="ca"><span style="background-image:url('${pUrl(c,l.s[0])}')"></span>${pnFrame(376,588,.8,'or')}</span><b><i>${esc(m[1])}</i> ${esc(m[2])}</b></button>`}).join('')}</div><span class="ra" style="background-image:url('${pUrl(c,skinOf(c))}')"></span><h2>Choisis sa lignée</h2></div>`;
+  const cv=st.firstChild,R=st.querySelector('.ear'),li=[...R.querySelectorAll('.li')],br=[...R.querySelectorAll('.br g')];let on=-1,vu=-1,clos=false;LG('evo:arbre:'+n,0);
+  return new Promise(done=>{
+    const vise=i=>{if(clos||i===on)return;on=i;if(i>=0)vu=i;R.classList.toggle('v',i>=0);li.forEach((b,x)=>b.classList.toggle('on',x===i));br.forEach((b,x)=>b.classList.toggle('on',x===i))};
+    li.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType==='mouse')vise(i)};b.onfocus=()=>{if(b.matches(':focus-visible'))vise(i)};
+      b.onclick=()=>{if(clos)return;if(on!==i){SFX.tap();return vise(i)}clos=true;R.classList.add('pris');SFX.forge();buzz(25);setTimeout(()=>done(L[i]),window.__nzEvoFast?60:430)}});
+    R.onpointerleave=e=>{if(e.pointerType==='mouse')vise(-1)};
+    if(!N||ivReduced()){cv.style.background="linear-gradient(rgba(6,9,18,.62),rgba(6,9,18,.62)),url('img/sommet-v1.webp') center/cover";return}
+    const t0=performance.now(),x=cv.getContext('2d');let al=0,d=0;
+    const f=w=>{if(!R.isConnected)return;if(w-d>28){d=w;evCv(cv);const t=(performance.now()-t0)/1000,u=cv.width/1920;al+=((on>=0?1:0)-al)*.12;x.setTransform(u,0,0,u,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.drawImage(B[n],-40,-22,2000,1125);x.fillStyle='rgba(6,9,18,.62)';x.fillRect(0,0,1920,1080);
+      if(vu>=0&&al>.01){x.globalAlpha=al*.5;N.plein(x,B[vu],1.06+.01*Math.sin(t));x.globalAlpha=1;x.fillStyle=`rgba(6,9,18,${.35*al})`;x.fillRect(0,0,1920,1080);N.vole(x,t+3,N.EL[L[vu].e[0]]||N.EL.lumiere,al*.8,false)}}requestAnimationFrame(f)};requestAnimationFrame(f)})}
+/* Équipe (PC) : l'image instable du champion affiché bouge */
+let PNL=0;function pnAnim(c){const j=++PNL,cv=$('ovBody').querySelector('canvas.pnf'),u=uxOf(c,skinOf(c));if(!cv||!u)return;const n=skinOf(c);
+  loadEvo().then(N=>Promise.all([N.charge(pUrl(c,n)),N.charge(pUrl(c,u[1]))]).then(([ap,av])=>{let d=0;const x=cv.getContext('2d'),f=w=>{if(j!==PNL||!cv.isConnected||$('ov').hidden)return;if(w-d>40){d=w;N.abimee(x,ap,av,u[2],EVR[u[0]][2],w/1000)}requestAnimationFrame(f)};requestAnimationFrame(f)})).catch(()=>{})}
+
 function bonus(next){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='';$('ovBody').className='box bonus';
   $('ovBody').innerHTML=`<div class="bcrown">${CROWN}</div><div class="bval">+1 relance</div><p>bonus à la prochaine capture</p><button class="big" id="bOk" style="width:100%">Super</button>`;
@@ -1327,9 +1460,9 @@ function lose(){
   modal('Confirmer',c,'Défaite avec '+nm(c)+' ?',(sh?'Bouclier : '+nm(c)+' reste dans ta cordée (la défaite compte quand même).':nm(c)+' partira au cimetière et ne pourra plus être joué dans ce run.')+(capG?(gr?' Round de capture perdu, mais Grâce de capture : tu choisis quand même une recrue.':' Round de capture perdu : pas de recrue.'):''),[{t:'Annuler',cls:'ghost'},{t:'Oui, défaite',cls:'defeat',f:()=>{
     const e={c,r:'D',t:now(),h:0,sk:skr(r,c)};r.losses++;e.h=games(r);r.log.unshift(e);
     if(games(r)%3===0&&capLeft(r)>0){if(gr){bonAdd(r,'grace',-1);e.gr=1}else r.capMiss=(r.capMiss|0)+1}
-    if(sh){bonAdd(r,'bouclier',-1);e.sh=1}
+    if(sh){bonAdd(r,'bouclier',-1);e.sh=1;faute(r,c,'b')}
     const Q=evSettle(r,e,false);tick(r,c);
-    if(!sh){resetC(r,c);r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});cool(r);r.active=r.team.find(playable)||r.team[0]||null}
+    if(!sh){resetC(r,c);evOubli(r,c);r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});cool(r);r.active=r.team.find(playable)||r.team[0]||null}
     save();render(true);SFX.lose();buzz([60,40,60]);
     if(Q.length)chainQ(Q,afterGame);else afterGame();
   }}]);
@@ -1416,7 +1549,7 @@ function openRun0(n){
   const pilT=pil?(r.team.includes(pil)?(e.st==='sum'?'debout au sommet':'toujours debout'):deadAt(r,pil)?'chute à la game '+deadAt(r,pil):(r.left||[]).some(x=>x.c===pil)?'parti en route':'au camp de base'):'';
   const alive=[...r.team],dead=r.dead.map(d=>d.c),left=(r.left||[]);
   const L=LOGL;
-  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?['Défaite · bouclier','var(--red2)']:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
+  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?['Défaite · bouclier','var(--red2)']:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
   const html=`<div class="rf"><button class="pback" id="rfBack">‹ Toutes les runs</button>
   <div class="rfh"><h3>Run n°${n}</h3><span class="pst ${PST[e.st][1]}">${PST[e.st][0]}${e.st==='sum'?'':' · game '+w}</span></div>
   <div class="lbl">${d1&&d2&&d1!==d2?`Du ${esc(d1)} au ${esc(d2)}`:`Le ${esc(d2||d1)}`} · ${w} game${w>1?'s':''}</div>
@@ -1518,20 +1651,19 @@ function openFiche(c){
   const wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length;
   const pen='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K;
+  const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K,ux=uxOf(c,skinOf(c)),mn=ux?null:evMenace(c),evL=ux||mn?`<p class="fev${ux?'':' al'}" id="fEv"><b>Évolution ${ux?'instable':'menacée'}</b> ${esc(EVR[ux?ux[0]:mn][0])} : ${esc(EVR[ux?ux[0]:mn][1])}${ux?'':' Un top 1 avant la prochaine évolution efface la faute.'}</p>`:'';
   const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz">${flm(K?2:f,K)}<b>${K?'Surmené':'Fatigue'}</b><em>${K?'revient '+restT(c):f?(f>1?'s\u2019éteignent ':'s\u2019éteint ')+restT(c):'reposé'}</em></div>`:'';
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
   ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}"><div class="fin">${shyOf(c)?'<span class="ivbadge ivfb">✦ Shiny</span>':''}${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>${D?`<div class="fdl" id="fDl"><b>Part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}</b> sans être joué</div>`:''}
-  <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}</div></div>${L?GEMS+'</div>':''}
-  <div class="frows"><button class="frow" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true">›</span></button>
+  <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}${evL}</div></div>${L?GEMS+'</div>':''}
+  <div class="frows"><button class="frow lock" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true"></span></button>
   <button class="frow${canForge(c)?'':' lock'}" data-k="build"><i>${bico(BI[bld(c)]?bld(c):'AD',18)}</i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em><span class="ch" aria-hidden="true">${canForge(c)?'›':''}</span></button>${fzRow}</div>`;
   const B=$('ovBody');
   $('fBack').onclick=()=>openTeam();$('fClose').onclick=close;
-  B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();openSkins(c)};
-  B.querySelector('.frow[data-k=build]').onclick=()=>{SFX.tap();if(canForge(c))return openBuilds(c);const w=cwins(c);
-    let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}
-    t.textContent=w<P1?`Encore ${P1-w} victoire${P1-w>1?'s':''} pour changer de build`:`Changement utilisé · à volonté dans ${P2-w} victoire${P2-w>1?'s':''}`;clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),1800)};
+  const dis=x=>{let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}t.textContent=x;clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),1800)};
+  B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();dis('Le skin change en évoluant')};
+  B.querySelector('.frow[data-k=build]').onclick=()=>{SFX.tap();if(canForge(c))return openBuilds(c);dis(pnLock(c))};
   if(!SK&&skinOf(c))loadSkins().then(()=>{const e=$('fSkin');if(e)e.textContent=skinName(c)}).catch(()=>{});
   $('fName').onclick=()=>{SFX.tap();editNick(c)};
   ov.hidden=false;
@@ -1539,7 +1671,7 @@ function openFiche(c){
 function frise(c){
   const w=cwins(c),used=(S.run.bchg||{})[c]>0,pct=Math.min(w,P3)/P3*100;
   const j=(v,lab)=>`<span class="pj${w>=v?' on':''}" style="left:${v/P3*100}%"><b>${v}</b><em>${lab}</em></span>`;
-  return `<div class="pal" role="img" aria-label="Paliers : ${Math.min(w,P3)} victoire${w>1?'s':''} sur ${P3}"><div class="ptr"><i style="width:${pct}%"></i>${j(P1,w>=P1&&w<P2&&used?'utilisé':'1 changement')}${j(P2,'à volonté')}${j(P3,'légende')}</div></div>`;
+  return `<div class="pal" role="img" aria-label="Paliers : ${Math.min(w,P3)} victoire${w>1?'s':''} sur ${P3}"><div class="ptr"><i style="width:${pct}%"></i>${j(P1,w>=P1&&w<P2&&used?'utilisé':'1 build')}${j(PE,'évolution')}${j(P2,'à volonté')}${j(P3,'légende')}</div></div>`;
 }
 function openBuilds(c,pre){
   const r=S.run;if(!r||!r.team.includes(c))return openTeam();if(isPC())return openPano(c,true);
@@ -1557,24 +1689,6 @@ function openBuilds(c,pre){
   $('bOk').onclick=()=>{if(!sel)return;if(free)return apply();const s2=sel;
     modal('Changement unique',c,'Passer en '+s2+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}])};
   upd();ov.hidden=false;
-}
-function openSkins(c){
-  const r=S.run;if(!r||!r.team.includes(c))return openTeam();
-  const ov=$('ov'),B=$('ovBody');ov.dataset.dismiss='';B.className='sscr';
-  const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
-  const head=n=>`<div class="fhead"><button id="sBack" aria-label="Retour à la fiche"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="shd">Skin${n?`<small>${n}</small>`:''}</h2><button id="sClose" aria-label="Fermer">${X}</button></div>`;
-  const wire=()=>{$('sBack').onclick=()=>{SFX.tap();openFiche(c)};$('sClose').onclick=close};
-  B.innerHTML=head(0)+'<div class="sload">Chargement des skins…</div>';wire();ov.hidden=false;
-  loadSkins().then(all=>{
-    if(B.className!=='sscr'||!$('sBack'))return;
-    const list=all[c]||[[0,'Classique']],worn=skinOf(c);let sel=list.some(x=>x[0]===worn)?worn:0;
-    B.innerHTML=head(list.length)+`<div class="sgrid" role="radiogroup" aria-label="Skins de ${esc(nm(c))}">${list.map(([n,name])=>`<button class="st" data-n="${n}" role="radio" aria-label="${esc(name)}"><span class="sfr"><span class="sim"><img class="skt" src="skins/l/${esc(c)}_${n}.webp" alt="" decoding="async" onload="this.classList.add('skl')" onerror="this.onerror=null;this.src='art/${esc(c)}.webp';this.classList.add('skl')"></span></span>${n===worn?'<em class="worn">Porté</em>':''}<b>${esc(name)}</b></button>`).join('')}</div><div class="sbar"><button class="big" id="sOk"></button></div>`;
-    wire();
-    const upd=()=>{B.querySelectorAll('.st').forEach(t=>{const on=+t.dataset.n===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('sOk');ok.disabled=sel===worn;ok.textContent=sel===worn?'Skin porté':'Porter ce skin'};
-    B.querySelectorAll('.st').forEach(t=>t.onclick=()=>{sel=+t.dataset.n;SFX.tap();upd()});
-    $('sOk').onclick=()=>{r.skin=r.skin||{};if(sel)r.skin[c]=sel;else delete r.skin[c];save();SFX.skin();buzz(20);openFiche(c)};
-    upd();const w=B.querySelector('.st.on');if(w&&w.dataset.n!=='0')w.scrollIntoView({block:'center'});
-  }).catch(()=>{if(!$('sBack'))return;const l=B.querySelector('.sload');if(l)l.textContent='Pas de connexion : les skins ne peuvent pas être chargés pour l’instant.'});
 }
 function editNick(c){
   const r=S.run,B=$('ovBody'),n=nick(c);
@@ -1597,8 +1711,10 @@ function pnFrame(W,H,z,pk){const w=W/z,h=H/z,P=PNPAL[pk],id='pnf'+pk,oct=(m,c)=>
  gem=(x,y,a,b)=>`<g stroke="none"><path fill="#120C04" d="M${x} ${y-b-4}L${x+a+4} ${y}L${x} ${y+b+4}L${x-a-4} ${y}z"/><path fill="${P[6]}" d="M${x} ${y-b}V${y}H${x-a}z"/><path fill="${P[7]}" d="M${x} ${y-b}L${x+a} ${y}H${x}z"/><path fill="${P[8]}" d="M${x-a} ${y}H${x}V${y+b}z"/><path fill="${P[9]}" d="M${x+a} ${y}L${x} ${y+b}V${y}z"/><path fill="${P[2]}" d="M${x} ${y-b*.5}L${x+a*.5} ${y}L${x} ${y+b*.5}L${x-a*.5} ${y}z"/></g>`,
  c4=f=>[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].map(q=>f(...q)).join(''),L=pk==='leg',e=122;
  return `<svg class="pnr" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}">${[0,.2,.42,.62,.82,1].map((o,i)=>`<stop offset="${o}" stop-color="${P[i]}"/>`).join('')}</linearGradient></defs><path fill="#0A1122" fill-rule="evenodd" d="M0 0H${w}V${h}H0z${oct(22,30)}"/><path stroke="#000" stroke-width="16" opacity=".28" d="${oct(30,27)}"/>${metal(oct(20,29),L?7:5)}<path stroke="${P[4]}" stroke-width="1.2" opacity=".75" d="${oct(32,24)}"/>${z<1?'':metal(c4((x,y,a,b)=>`M${x+a*42} ${y+b*e}V${y+b*76}L${x+a*76} ${y+b*42}H${x+a*e}`),2.6)+c4((x,y,a,b)=>gem(x+a*76,y+b*76,L?18:14,L?18:14))}${L?`<path fill="url(#${id})" stroke="#120C04" stroke-width="3" d="M${w/2-34} 6l14 13L${w/2} 0l20 19 14-13-6 36h-56z"/>`:gem(w/2,20,13,17)}${gem(w/2,h-20,13,17)}</svg>`}
-const PNQ={0:'<path d="M3 19l6-11 4 6 2-3 6 8z"/>',3:'<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17l3 3 8.500-8.500"/>',5:'<path d="M12 12c-2-3-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1 5.500-4s3.500-4 5.500-4a4 4 0 0 1 0 8c-2 0-3.500-1-5.500-4z"/>',7:'<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>'};
-const PNR=[[0,'Recrue','Rejoint la cordée'],[P1,'Aguerri','1 changement de build'],[P2,'Vétéran','Build à volonté'],[P3,'Légende','Cadre légendaire']],PNX=[243,721,1199,1677],PNY=[566,520,436,262];
+const PNQ={0:'<path d="M3 19l6-11 4 6 2-3 6 8z"/>',3:'<path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.400-.9z"/>',2:'<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17l3 3 8.500-8.500"/>',5:'<path d="M12 12c-2-3-3.500-4-5.500-4a4 4 0 0 0 0 8c2 0 3.500-1 5.500-4s3.500-4 5.500-4a4 4 0 0 1 0 8c-2 0-3.500-1-5.500-4z"/>',7:'<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>'};
+const PNR=[[0,'Recrue','Rejoint la cordée'],[P1,'Aguerri','1 changement de build'],[PE,'Vétéran','Évolution'],[P2,'Héros','Évolution + build à volonté'],[P3,'Légende','Cadre légendaire']],PNX=[243,600,960,1320,1677],PNY=[566,545,482,400,262];
+/* récompense d'un rang pour CE champion : toutes les lignées n'ont pas d'évolution à 5 et 7 */
+const pnRew=(c,i)=>{const l=(S.run.lin||{})[c],h=k=>l?l.s[k]>=0:!LIN||!LIN[c]?k<2:LIN[c].l.some(b=>b.s[k]>=0);return i===3&&!h(1)?'Build à volonté':i===4&&h(2)?'Évolution rare + cadre légendaire':PNR[i][2]};
 const PNLAUR=`<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M22 40Q7 36 8.5 20Q10 11 16 7M26 40Q41 36 39.5 20Q38 11 32 7" fill="none" stroke="#C8A85A" stroke-width="1.6"/><path d="M16.7 35.7Q12.9 39.3 7.3 36.9Q12.1 33.2 16.7 35.7zM31.3 35.7Q35.9 33.2 40.7 36.9Q35.1 39.3 31.3 35.7zM16.7 35.7Q12.0 33.2 12.5 27.2Q17.6 30.5 16.7 35.7zM31.3 35.7Q30.4 30.5 35.5 27.2Q36.0 33.2 31.3 35.7zM10.7 30.0Q5.8 31.2 2.5 26.4Q8.2 25.5 10.7 30.0zM37.3 30.0Q39.8 25.5 45.5 26.4Q42.2 31.2 37.3 30.0zM10.7 30.0Q7.9 25.7 11.4 21.0Q14.1 26.2 10.7 30.0zM37.3 30.0Q33.9 26.2 36.6 21.0Q40.1 25.7 37.3 30.0zM8.5 22.0Q3.8 20.7 3.6 15.1Q8.8 17.1 8.5 22.0zM39.5 22.0Q39.2 17.1 44.4 15.1Q44.2 20.7 39.5 22.0zM8.5 22.0Q8.2 17.1 13.4 15.1Q13.2 20.7 8.5 22.0zM39.5 22.0Q34.8 20.7 34.6 15.1Q39.8 17.1 39.5 22.0zM10.7 14.0Q7.3 10.7 10.1 6.0Q13.5 10.2 10.7 14.0zM37.3 14.0Q34.5 10.2 37.9 6.0Q40.7 10.7 37.3 14.0zM10.7 14.0Q12.8 9.7 18.1 10.8Q15.3 15.4 10.7 14.0zM37.3 14.0Q32.7 15.4 29.9 10.8Q35.2 9.7 37.3 14.0zM16.7 8.3Q15.5 3.9 20.1 1.6Q21.0 6.7 16.7 8.3zM31.3 8.3Q27.0 6.7 27.9 1.6Q32.5 3.9 31.3 8.3zM16.7 8.3Q20.5 5.7 24.2 9.3Q19.7 11.8 16.7 8.3zM31.3 8.3Q28.3 11.8 23.8 9.3Q27.5 5.7 31.3 8.3z" fill="#E6CB86" stroke="#8A6D2B" stroke-width=".7"/></svg>`;
 let PNC=null,PNZ=-1,PNO=false;/* champion affiché, rang détaillé, liste des builds ouverte */
 const pnSv=(p,k)=>`<svg${k?` class="${k}"`:''} aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -1613,12 +1729,12 @@ function pnCard(c){
   return `<button class="pnw${pnCls(c)}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${S1?', shiny':''}${L?', légende':''}${K?`, surmené, revient ${restT(c)}`:f?`, ${flT(f)}`:''}${D?`, délaissé, part dans ${pnGames(leaveIn(c))}`:''}"><i><u><span class="pni" style="background-image:${vtBg(c,skinOf(c))}"></span>${f?'<span class="pnh"></span>':''}${K?`<span class="kk">Surmené${flm(2,true)}<small>${restT(c)}</small></span>`:''}${D?'<span class="png d">Délaissé</span>':''}${fOn(S.run)&&S.run.team.includes(c)&&!K?`<span class="png f${f?'':' z'}">${flm(f)}</span>`:''}${pnFrame(230,356,.6,K?'ko':S1?'shy':L?'leg':'or')}<span class="nn"><span class="pntx">${esc(dn(c))}</span></span></u></i></button>`;
 }
 function pnTop(c){
-  const r=S.run,w=cwins(c),wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length,K=ko(c),f=fat(c),D=sulky(c)&&!K,S1=shyOf(c),free=canForge(c),b=bld(c),k=pnK();
+  const r=S.run,w=cwins(c),wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length,K=ko(c),f=fat(c),D=sulky(c)&&!K,S1=shyOf(c),free=canForge(c),b=bld(c),k=pnK(),ux=uxOf(c,skinOf(c)),mn=evMenace(c);
   const d='M'+PNX.map((x,i)=>(x*k).toFixed(1)+' '+PNY[i]).join('L');
-  const rk=PNR.map(([v,n],i)=>{const on=w>=v,cur=on&&(i===PNR.length-1||w<PNR[i+1][0]);return `<button class="pnk${on?' y':''}${cur?' z':''}" data-r="${i}" aria-expanded="false" aria-label="${n}${v?`, ${v} victoires`:''}${on?', atteint':''}" style="left:${PNX[i]/19.2}%;top:calc(${PNY[i]-54} * var(--u))">${v?`<em>${v}</em>`:''}${pnMed(v,on)}<b>${n}</b></button>`}).join('');
+  const rk=PNR.map(([v,n],i)=>{const on=w>=v,cur=on&&(i===PNR.length-1||w<PNR[i+1][0]);return `<button class="pnk${on?' y':''}${cur?' z':''}${ux&&ux[3]===v?' bad':''}" data-r="${i}" aria-expanded="false" aria-label="${n}${v?`, ${v} victoires`:''}${on?', atteint':''}" style="left:${PNX[i]/19.2}%;top:calc(${PNY[i]-54} * var(--u))">${v?`<em>${v}</em>`:''}${pnMed(v,on)}<b>${n}</b></button>`}).join('');
   const ho=S1?`<div class="pno" aria-hidden="true">${[[22,20],[31,38],[40,12],[63,17],[70,34],[57,40],[78,22],[35,27]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${(i*.37).toFixed(2)}s"></i>`).join('')}</div>`:'';
-  const st=(K?`<span class="r" id="fFz">${flm(2,true)}Surmené · revient ${restT(c)} champion${rest(c)>1?'s':''}</span>`:D?`<span class="r">Délaissé · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)&&!K?`<span${f?' class="h"':''} id="fFz">${flm(f)}${f?`${f>1?'s\u2019éteignent':'s\u2019éteint'} ${restT(c)} champion${rest(c)>1?'s':''}`:'Reposé'}</span>`:'');
-  return `<div class="pnf${K?' ko':D?' sul':''}" style="background-image:${artBg(c)}"></div>${ho}
+  const st=(K?`<span class="r" id="fFz">${flm(2,true)}Surmené · revient ${restT(c)} champion${rest(c)>1?'s':''}</span>`:D?`<span class="r">Délaissé · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)&&!K?`<span${f?' class="h"':''} id="fFz">${flm(f)}${f?`${f>1?'s\u2019éteignent':'s\u2019éteint'} ${restT(c)} champion${rest(c)>1?'s':''}`:'Reposé'}</span>`:'')+(ux?evBul(ux[0],ux[3]===PE):mn?evBul(mn,0,1):'');
+  return `${ux&&!ivReduced()?'<canvas width="1280" height="720"':'<div'} class="pnf${K?' ko':D?' sul':''}" style="background-image:${artBg(c)}"></${ux&&!ivReduced()?'canvas':'div'}>${ho}
   <svg class="pnm" viewBox="0 0 ${(1920*k).toFixed(1)} 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pnga" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="1000"><stop offset="0" stop-color="#4A5C84" stop-opacity=".94"/><stop offset=".45" stop-color="#1A2540" stop-opacity=".74"/><stop offset="1" stop-color="#0A0F1B" stop-opacity=".95"/></linearGradient><linearGradient id="pngb" gradientUnits="userSpaceOnUse" x1="0" y1="260" x2="0" y2="900"><stop offset="0" stop-color="#2B3857" stop-opacity=".55"/><stop offset="1" stop-color="#0E1524" stop-opacity=".2"/></linearGradient><linearGradient id="pnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEDBE"/><stop offset=".5" stop-color="#D5AF55"/><stop offset="1" stop-color="#8A6628"/></linearGradient></defs>
   <g transform="scale(${k.toFixed(4)} 1)"><path fill="url(#pngb)" d="M0 500L90 430 170 470 290 380 400 460 470 440 620 540 690 640 760 1080H1290L1400 620 1500 420 1580 380 1700 340 1840 300 1920 340V1080H0z"/>
 <path fill="url(#pnga)" d="M0 640L80 600 140 606 243 566 350 566 470 540 590 546 721 520 840 512 950 474 1050 480 1199 436 1290 424 1370 366 1450 364 1540 296 1600 286 1677 192 1742 260 1796 294 1840 380 1920 440V1080H0z"/>
@@ -1633,7 +1749,7 @@ function pnTop(c){
 /* bulle d'un rang ou liste des builds, dessinées à part pour ne pas relancer l'image de fond */
 function pnPop(){
   const c=PNC,P=$('pnP');if(!P)return;let h='';
-  if(PNZ>=0){const [v,n,g]=PNR[PNZ],q=v-cwins(c),on=q<=0;h=`<div class="pnp${on?'':' no'}" role="dialog" aria-label="${n}" style="left:${PNX[PNZ]/19.2}%;${PNZ<2?`bottom:calc(${1080-PNY[PNZ]+66} * var(--u))`:`top:calc(${PNY[PNZ]+112} * var(--u))`}"><b>${n}</b><p>${g}</p><small>${on?(v?'Débloqué':'Rang de départ'):`Encore ${q} victoire${q>1?'s':''}`}</small></div>`}
+  if(PNZ>=0){const [v,n]=PNR[PNZ],g=pnRew(c,PNZ),q=v-cwins(c),on=q<=0,ux=uxOf(c,skinOf(c));h=`<div class="pnp${on?'':' no'}" role="dialog" aria-label="${n}" style="left:${PNX[PNZ]/19.2}%;${PNZ<3?`bottom:calc(${1080-PNY[PNZ]+66} * var(--u))`:`top:calc(${PNY[PNZ]+112} * var(--u))`}"><b>${n}</b><p>${g}</p><small>${on?(v?'Débloqué':'Rang de départ'):`Encore ${q} victoire${q>1?'s':''}`}</small>${ux&&ux[3]===v?`<u>Évolution instable : ${EVR[ux[0]][0].toLowerCase()}</u>`:''}</div>`}
   if(PNO){const cur=bld(c),free=shyOf(c)||cwins(c)>=P2;h+=`<div class="pnl" role="dialog" aria-label="Choisir un build">${free?'':'<small>1 seul changement</small>'}${BN.map(b=>`<button data-b="${esc(b)}" class="${b===cur?'y':''}" aria-pressed="${b===cur}">${bico(b,24)}${esc(b)}</button>`).join('')}</div>`}
   P.innerHTML=h;const B=$('ovBody');B.querySelectorAll('.pnk').forEach((b,i)=>b.setAttribute('aria-expanded',i===PNZ));$('pnB').setAttribute('aria-expanded',PNO);
   P.querySelectorAll('.pnl button').forEach(b=>b.onclick=()=>pnBuild(b.dataset.b));
@@ -1657,14 +1773,14 @@ function pnShow(c){/* change de champion sans redessiner les cartes */
   $('fClose').onclick=close;$('fName').onclick=()=>{SFX.tap();pnShut();editNick(c)};
   $('pnB').onclick=()=>{SFX.tap();if(!canForge(c)){pnShut();return pnToast(pnLock(c))}PNZ=-1;PNO=!PNO;pnPop()};
   B.querySelectorAll('.pnk').forEach(b=>b.onclick=()=>{SFX.tap();PNO=false;PNZ=PNZ===+b.dataset.r?-1:+b.dataset.r;pnPop()});
-  pnFit();
+  pnFit();pnAnim(c);
 }
 function openPano(c,list){
   const r=S.run;if(!r)return;if(!r.team.includes(c))c=r.team.includes(PNC)?PNC:r.team[0];
   const ov=$('ov'),B=$('ovBody');ov.className='ov';ov.dataset.dismiss='';B.className='pscr';
   B.innerHTML=`<div class="pns"><div id="pnA"></div><div class="pnc" role="group" aria-label="Équipe">${r.team.map(pnCard).join('')}</div><div id="pnP"></div></div>`;
   B.querySelectorAll('.pnw').forEach(b=>b.onclick=()=>{if(b.dataset.c===PNC){pnShut();return}SFX.team();pnShow(b.dataset.c)});
-  B.firstChild.onclick=e=>{if(!e.target.closest('button,.pnp,.pnl'))pnShut()};
+  B.firstChild.onclick=e=>{if(!e.target.closest('button,.pnp,.pnl,.evt'))pnShut()};
   ov.hidden=false;pnShow(c);if(list&&canForge(c)){PNO=true;pnPop()}document.fonts&&document.fonts.ready.then(pnFit);
 }
 /* camp de base sur PC (22/12) : glisser une carte sur une autre, ou toucher l'une puis l'autre. Mêmes règles que sur téléphone : échange cordée ↔ réserve ou place libre, compteurs remis à 0 */
@@ -1743,7 +1859,7 @@ function openJournal(tab){
   const r=S.run;tab=r?tab||'log':'pan';
   const L=LOGL;
   const nd=r?r.dead.length+(r.left||[]).length:0;
-  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?['Défaite · bouclier','var(--red2)']:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b></span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
+  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?['Défaite · bouclier','var(--red2)']:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
   const graveH=nd?`${r.dead.length?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:''}${(r.left||[]).length?`<div class="gsec">Partis</div><div class="grave">${r.left.map(d=>`<div class="tomb gone"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span><small>Parti à la game ${d.h}</small></div>`).join('')}</div>`:''}`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
   const B={log:()=>logH,grave:()=>graveH,pan:panH},bind=el=>{if(el.querySelector('.pan'))panBind(el)};
   sheet('Journal',`<div class="tabs" role="tablist">${r?`<button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button>`:''}<button role="tab" data-t="pan" aria-selected="${tab==='pan'}">Panthéon (${panN()})</button></div><div id="jBody">${B[tab]()}</div>`,
@@ -2008,7 +2124,8 @@ $('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');svHome()
 if(S.run&&!S.run.archived&&games(S.run)>0&&(!S.run.team.length||games(S.run)>=SUMMIT))archive(S.run.team.length?'sum':'fall');
 render();
 if(S.run&&S.run.rez){delete S.run.rez;save()}
-if(S.run&&S.run.gone&&S.run.gone.length)setTimeout(goneMsg,300);
+if(S.run&&EVA()&&S.run.evq&&S.run.evq.length&&!S.run.archived)setTimeout(()=>evoRun(afterGame),500);
+else if(S.run&&S.run.gone&&S.run.gone.length)setTimeout(goneMsg,300);
 else if(S.run&&capLeft(S.run)>0)setTimeout(capture,300);
 else if(S.run&&campDue(S.run))setTimeout(postCapture,300);
 addEventListener('resize',()=>render());
