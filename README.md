@@ -12,6 +12,13 @@ Site installable (PWA) : ouvrir le lien GitHub Pages dans Chrome sur Android, me
 
 Sur grand écran : la montagne au centre, la cordée en bas à gauche. Touches : Échap = Options, Tab = Équipe, Espace = revenir à la montagne, F11 = plein écran (gardé pour la prochaine fois). La sauvegarde du PC est séparée de celle du téléphone. Pour passer de l'un à l'autre : Options › Sauvegarde › Exporter (fichier ou code à copier), puis Importer sur l'autre appareil (ou « Importer une sauvegarde » sur l'accueil).
 
+## Rangs et évolutions
+
+Chaque champion monte de rang avec ses victoires : 2 Aguerri (un changement de build), 3 Vétéran (évolution), 5 Héros (évolution et build à volonté), 7 Légende (cadre légendaire, et un skin rare pour certaines lignées). La première évolution tire une lignée au hasard ; avec un top 1 depuis le dernier rang, ou pour un shiny, on la choisit. Une évolution est instable si le champion a été surmené, sauvé par un bouclier ou délaissé, sauf top 1 entre-temps.
+
+- `lignees.json` : les lignées lues par le jeu, fabriquées par `tools/lignees.py` (les choix de `tools/lignees/choix.jsonl` passent toujours avant).
+- `evo.js` : moteur des animations et des images instables, chargé à la demande.
+
 ## Inspiration
 
 Projet de fan non officiel, fortement inspiré du concept du streamer Splinter. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.

@@ -201,13 +201,13 @@ with sync_playwright() as p:
         put(pg, mk(list(T5), 31, camps=[10, 20, 30], fz={'Jinx': 1}, idle={'Jinx': 0, 'Lux': 2}))
         play(pg, 'Jinx', 'L'); r = st(pg)
         chk('Jinx' not in r['team'] and 'Jinx' not in r['fz'] and 'Jinx' not in r['idle'] and r['idle']['Lux'] == 3, f'{W} mort : compteurs effacés {r["fz"]} {r["idle"]}')
-        # retrouvailles qui comptent pas pour les paliers : 2 victoires + retrouvailles = palier 3 pas atteint
-        lg = [{'c': 'Lux', 'r': 'V', 't': 'x', 'h': 31}, {'c': 'Lux', 'r': 'V', 't': 'x', 'h': 30}] + [{'c': 'Ahri', 'r': 'V', 't': 'x', 'h': 29 - i} for i in range(29)]
+        # retrouvailles qui comptent pas pour les paliers : 1 victoire + retrouvailles = rang Aguerri (2) pas atteint
+        lg = [{'c': 'Lux', 'r': 'V', 't': 'x', 'h': 31}] + [{'c': 'Ahri', 'r': 'V', 't': 'x', 'h': 30 - i} for i in range(30)]
         put(pg, mk(['Ahri', 'Lux'], 31, log=lg, camps=[10, 20, 30], idle={'Lux': 8}, caps=10))
         play(pg, 'Lux'); pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300); pg.locator('.cw[data-c=Lux]').click(); pg.wait_for_timeout(300)
-        chk(pg.inner_text('#fW') == '3', f'{W} 3 victoires affichées')
+        chk(pg.inner_text('#fW') == '2', f'{W} 2 victoires affichées')
         pg.click('.frow[data-k=build]'); pg.wait_for_timeout(200)
-        chk(pg.locator('.bscr').count() == 0, f'{W} palier 3 pas débloqué par la game des retrouvailles')
+        chk(pg.locator('.bscr').count() == 0, f'{W} rang Aguerri pas débloqué par la game des retrouvailles')
         pg.click('#fClose') if pg.locator('#fClose').count() else None
         chk(not errs, f'{W} erreurs JS {errs[:3]}')
         ctx.close()
