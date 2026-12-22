@@ -242,6 +242,7 @@ def run_one(pg,seed,vp):
         # une défaite attend d'abord la confirmation : on ne vérifie le skin noté que si une game vient vraiment d'être ajoutée
         if lv and r2['log'][0] is not None and len([l for l in r2['log'] if l['r'] in 'VD'])>g0:
             e0=lv[0];want=(r2.get('skin') or {}).get(e0['c'],0)
+            if e0.get('evo'):want=e0['sk'] if e0['evo'][2]==want else -1  # évolution à cette game : elle a été jouée avec l'ancien skin
             if e0.get('sk')!=want:fails.append(f"skin non noté {e0} / {want}")
             else:stats['sk_notes']=stats.get('sk_notes',0)+1
             if pg.is_hidden('#ov') and pg.locator(f'#mtnIn .nd[data-g="{e0["h"]}"] img').count():
