@@ -15,7 +15,7 @@ def mk(team, w=None, **k):
     log = [{'c': c, 'r': 'V', 't': 'x', 'h': i + 1, **({'top': 1} if i % 4 == 0 else {})} for i, c in enumerate(seq)][::-1]
     r = {'f2': 1, 'n': 1, 'start': 'x', 'team': team, 'dead': [], 'wins': n, 'losses': 0, 'caps': n // 3, 'camps': [g for g in (10, 20, 30, 40) if g <= n], 'reserve': [], 'rerolls': 0, 'top1': 0, 'log': log, 'build': {c: 'AP' for c in team}}
     r.update(k); return r
-FULL = lambda: mk(T5, {'AurelionSol': 2, 'Warwick': 7, 'Ahri': 3, 'Yasuo': 4}, skin={'Warwick': 45, 'Ahri': 28}, nick={'Ahri': 'Renarde'}, shiny={'Ahri': 1}, fz={'Yasuo': 2, 'Mordekaiser': 2}, ot={'Mordekaiser': ['Ahri']}, ko={'Mordekaiser': 1}, idle={'AurelionSol': 8}, bchg={'Yasuo': 1})
+FULL = lambda: mk(T5, {'AurelionSol': 1, 'Warwick': 7, 'Ahri': 3, 'Yasuo': 4}, skin={'Warwick': 45, 'Ahri': 28}, nick={'Ahri': 'Renarde'}, shiny={'Ahri': 1}, fz={'Yasuo': 2, 'Mordekaiser': 2}, ot={'Mordekaiser': ['Ahri']}, ko={'Mordekaiser': 1}, idle={'AurelionSol': 8}, bchg={'Yasuo': 1})
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
 cls = lambda pg: pg.evaluate("document.getElementById('ovBody').classList[0]")
 hid = lambda pg: pg.evaluate("document.getElementById('ov').hidden")

@@ -260,7 +260,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 .frow>i{width:32px;height:32px;border-radius:8px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);flex:none}
 .frow b{flex:1;font:700 16px Cinzel,serif;color:var(--gold2)}.frow em{font-style:normal;font-size:13px;color:var(--mute)}.frow .ch{color:var(--gold);font-size:22px;line-height:1}
 button.frow:active{background:#26304A}
-.frow.lock{opacity:.85}.frow.lock>i{border-color:var(--line);color:var(--mute)}
+.frow.fix{opacity:.8}.frow.lock{opacity:.85}.frow.lock>i{border-color:var(--line);color:var(--mute)}
 .pal{padding:18px 30px 24px}.ptr{position:relative;height:4px;border-radius:2px;background:var(--card2)}
 .ptr>i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--gold)}
 .pj{position:absolute;top:2px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
@@ -1657,7 +1657,7 @@ function openFiche(c){
   ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}"><div class="fin">${shyOf(c)?'<span class="ivbadge ivfb">✦ Shiny</span>':''}${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>${D?`<div class="fdl" id="fDl"><b>Part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}</b> sans être joué</div>`:''}
   <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}${evL}</div></div>${L?GEMS+'</div>':''}
-  <div class="frows"><button class="frow lock" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true"></span></button>
+  <div class="frows"><button class="frow fix" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true"></span></button>
   <button class="frow${canForge(c)?'':' lock'}" data-k="build"><i>${bico(BI[bld(c)]?bld(c):'AD',18)}</i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em><span class="ch" aria-hidden="true">${canForge(c)?'›':''}</span></button>${fzRow}</div>`;
   const B=$('ovBody');
   $('fBack').onclick=()=>openTeam();$('fClose').onclick=close;
