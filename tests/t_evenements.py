@@ -108,7 +108,7 @@ with sync_playwright() as p:
             chk(tgt in pg.locator('.pof').nth(i).inner_text(), f'{P} nom du champion épuisé affiché')
             pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(pg)
             chk(not (r.get('ko') or {}).get(tgt) and r['fz'].get(tgt) == 2 and bon(pg, k) == 1, f'{P} épuisement payé')
-            chk(pg.locator(f'.pk[data-c={tgt}] .flm .on').count() == 2 and pg.locator('.pk.ko').count() == 0 and 'Pacte scellé' in pg.inner_text('.band.bandP'), f'{P} 2 flammes, jouable + bandeau du pacte')
+            chk(pg.locator(f'.pk[data-c={tgt}] .flm.fl2').count() == 1 and pg.locator('.pk.ko').count() == 0 and 'Pacte scellé' in pg.inner_text('.band.bandP'), f'{P} 2 flammes, jouable + bandeau du pacte')
             res(pg, 'V'); chk(st(pg)['log'][0].get('pa', {}).get('p') == 'epuis', f'{P} pacte noté dans la game')
             ovclose(pg); pg.click('#mtnIn .nd[data-g="2"]'); pg.wait_for_timeout(200); chk('Pacte' in pg.inner_text('#ovBody'), f'{P} fiche de la game : pacte'); ovclose(pg)
         i = pact_with('dette')

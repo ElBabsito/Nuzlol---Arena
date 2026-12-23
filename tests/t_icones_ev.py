@@ -9,7 +9,7 @@ def chk(c, m):
     if c: ok += 1
     else: fail += 1; print('ÉCHEC :', m)
 srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
-BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'surchauffe', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2
+BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'fat0', 'fat1', 'fat2', 'fat3', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2
 SW = open(os.path.join(srv.ROOT, 'sw.js'), encoding='utf-8').read()
 for f in ALL:
     a = Image.open(os.path.join(srv.ROOT, 'img/ev', f + '.webp')).convert('RGBA'); al = a.getchannel('A')
@@ -63,7 +63,7 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
         # planche 2 : prix du pacte, surprises
         A = 'Ahri'
-        for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['surchauffe', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'surchauffe'])):
+        for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):
             put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.pof .pp i', w, 40, f'{T} prix', W, H); chk(pg.evaluate(TXT, '.pof .pp'), f'{T} prix : texte libre')
             b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
         for s in ('mentor', 'brouillard'):
@@ -84,5 +84,5 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('.dres').getAnimations().forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 110, f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(2500); ctx.set_offline(True)
-    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == 18, f'hors connexion : {n}/18'); br.close()
+    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == 21, f'hors connexion : {n}/21'); br.close()
 print(f'{ok} OK, {fail} échec(s)'); raise SystemExit(fail > 0)

@@ -50,12 +50,12 @@ with sync_playwright() as p:
     put(pg, FULL()); pg.click('.fb[data-p=team]'); pg.wait_for_timeout(300)
     C = {c: set(pg.get_attribute(f'.pnw[data-c={c}]', 'class').split()) for c in T5}
     chk('leg' in C['Warwick'] and 'shy' in C['Ahri'] and 'ko' in C['Mordekaiser'] and 'sul' in C['AurelionSol'] and 'hot' in C['Yasuo'], f'états {C}')
-    chk(pg.inner_text('.pnw[data-c=Mordekaiser] .kk').startswith('Surmené') and pg.inner_text('.pnw[data-c=AurelionSol] .png.d').lower() == 'délaissé' and pg.locator('.pnw[data-c=Yasuo] .png.f .on').count() == 2, 'étiquettes')
+    chk(pg.inner_text('.pnw[data-c=Mordekaiser] .kk').startswith('Surchauffe') and pg.inner_text('.pnw[data-c=AurelionSol] .png.d').lower() == 'délaissé' and pg.locator('.pnw[data-c=Yasuo] .png.f .fl2').count() == 1, 'étiquettes')
     chk(pg.inner_text('#fW') == '7' and pg.inner_text('#fT') == '2' and pg.locator('.pnk.y').count() == 5, 'Warwick : 7 victoires, 2 top 1, Légende')
     pick(pg, 'Ahri'); chk(pg.inner_text('#fName') == 'Renarde' and pg.locator('.pno').count() == 1 and pg.locator('.pnk.y').count() == 3, 'Ahri : surnom, reflet du shiny, 3 rangs'); chk('skins/p/Ahri_28.webp' in pg.evaluate("document.querySelector('.pnf').style.backgroundImage"), 'fond = skin porté')
     pick(pg, 'Mordekaiser'); chk('revient après 1 autre champion' in pg.inner_text('.pne') and pg.locator('.pnf.ko').count() == 1 and pg.locator('.pno').count() == 0, 'Mordekaiser épuisé, plus de reflet'); chk(pg.locator('.pnas').count() == 0, '0 victoire : sentier vide')
     pick(pg, 'AurelionSol'); chk('part dans 2 games' in pg.inner_text('.pne'), 'Aurelion délaissé')
-    pick(pg, 'Yasuo'); chk('après 2 autres champions' in pg.inner_text('#fFz') and pg.locator('#fFz .on').count() == 2, 'Yasuo : 2 flammes')
+    pick(pg, 'Yasuo'); chk('après 2 autres champions' in pg.inner_text('#fFz') and pg.locator('#fFz .fl2').count() == 1, 'Yasuo : 2 flammes')
     pg.hover('.pnv span >> nth=0'); pg.wait_for_function("getComputedStyle(document.querySelector('.pnv u')).opacity==='1'", timeout=5000); chk(pg.evaluate("getComputedStyle(document.querySelector('.pnv u')).opacity") == '1' and pg.inner_text('.pnv u >> nth=0') == '4 victoires', 'bulle des victoires')
     # ---- 3. builds
     pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté dans 1 victoire', 'Yasuo : changement déjà utilisé')

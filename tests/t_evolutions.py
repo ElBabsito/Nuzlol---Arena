@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     for _ in range(10): v, r = cas('hasard', mk({'Warwick': 2, 'Garen': 1}), 'Warwick'); seen.add(r['skin']['Warwick'])
     chk(len(seen) > 1, f'lignée tirée au hasard {seen}')
     v, r = cas('2 victoires', mk({'Warwick': 1, 'Garen': 1}), 'Warwick'); chk(not v and not r.get('lin'), '2 victoires : pas d\'évolution')
-    for x, mot in (('s', 'Surmené'), ('b', 'Bouclier'), ('d', 'Délaissé')):
+    for x, mot in (('s', 'Surchauffe'), ('b', 'Bouclier'), ('d', 'Délaissé')):
         for pal in (3, 5):
             v, r = cas('instable', mk({'Warwick': pal - 1, 'Garen': 1}, fau={'Warwick': x}, **({'lin': lin('Warwick'), 'evp': {'Warwick': 3}, 'skin': {'Warwick': LIN['Warwick']['l'][0]['s'][0]}} if pal == 5 else {})), 'Warwick'); n = r['skin']['Warwick']
             chk(len(v) == 1 and v[0][1] == 'ins' and mot in v[0][2] and ('Rattrapage à 5' in v[0][2] if pal == 3 else 'À 7 victoires' in v[0][2]) and r['ux']['Warwick'][str(n)][0] == x and r['ux']['Warwick'][str(n)][3] == pal and not (r.get('fau') or {}).get('Warwick') and r['log'][0]['evo'] == [pal, x, n], f'instable {x} à {pal} {v} {r.get("ux")}')
@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     p.click('.fb[data-p=team]'); p.click('.pnw[data-c=Warwick]'); chk('menacée' in p.inner_text('.pne') and p.locator('.evt.al').count() == 1, 'Équipe : évolution menacée'); p.hover('.evt'); p.wait_for_timeout(400); q = p.locator('#evB').bounding_box(); chk('Un top 1' in p.inner_text('#evB') and q['x'] >= 0 and q['x'] + q['width'] <= 1440, 'bulle de la menace'); p.click('#fClose')
     put(p, mk({'Warwick': 0, 'Garen': 0, 'Jinx': 0}))
     for _ in range(3): note(p, 'Warwick'); p.wait_for_timeout(450)
-    v = suite(p) if p.is_visible('#ov') else []; r = st(p); chk(v and v[0][1] == 'ins' and 'Surmené' in v[0][2] or (r.get('ux') or {}).get('Warwick'), f'surmené à la 3e game de suite = évolution instable {v}')
+    v = suite(p) if p.is_visible('#ov') else []; r = st(p); chk(v and v[0][1] == 'ins' and 'Surchauffe' in v[0][2] or (r.get('ux') or {}).get('Warwick'), f'surmené à la 3e game de suite = évolution instable {v}')
     put(p, mk({'Warwick': 2, 'Garen': 1, 'Jinx': 1}, idle={'Warwick': 7})); note(p, 'Garen'); p.wait_for_timeout(400); r = st(p); chk(r['fau'] == {'Warwick': 'd'}, f'délaissé = faute {r.get("fau")}')
     note(p, 'Warwick'); chk(not suite(p) and st(p)['fau'] == {'Warwick': 'd'}, 'retrouvailles : ne compte pas pour les rangs, la faute reste')
     note(p, 'Warwick'); v = suite(p); chk(v and v[0][1] == 'ins' and 'Délaissé' in v[0][2], f'puis évolution inachevée {v}')
