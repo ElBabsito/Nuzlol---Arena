@@ -186,11 +186,11 @@ with sync_playwright() as p:
         pg.evaluate("document.getElementById('ov').hidden=true")
         # ---- pacte (game 20) et défi (game 23) : obligatoires, en colonnes
         put(pg, mk(19)); pg.click('#cur'); pg.wait_for_timeout(500)
-        chk(pg.locator('#ovBody .pof').count() == 3, f'{tag} pacte à la game 20')
-        pt = pg.evaluate("[...document.querySelectorAll('#ovBody .pof')].map(b=>Math.round(b.getBoundingClientRect().top))")
-        chk(len(set(pt)) == 1 and inside(pg, W, H), f'{tag} pacte : 3 offres côte à côte, dans l’écran')
+        chk(pg.locator('#ovBody .rco').count() == 3, f'{tag} pacte à la game 20')
+        pt = pg.evaluate("[...document.querySelectorAll('#ovBody .rco')].map(b=>Math.round(b.getBoundingClientRect().top))")
+        chk(len(set(pt)) == 1 and inside(pg, W, H, '.rcB'), f'{tag} pacte : 3 offres côte à côte, dans l’écran')
         for k in ('Space', 'Tab', 'Escape'): key(pg, k)
-        chk(pg.locator('#ovBody .pof').count() == 3 and not ovh(pg), f'{tag} pacte : ne se ferme pas au clavier')
+        chk(pg.locator('#ovBody .rco').count() == 3 and not ovh(pg), f'{tag} pacte : ne se ferme pas au clavier')
         shot(pg, f'pacte_{W}')
         put(pg, mk(22)); pg.click('#cur'); pg.wait_for_timeout(500)
         if pg.locator('#ovBody .dfo').count():

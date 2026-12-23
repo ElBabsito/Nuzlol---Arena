@@ -544,7 +544,29 @@ button.band{cursor:pointer}
 </style>
 <style>
 /* fatigue (23/12) : une seule flamme peinte qui évolue, img/ev/fat0 (grise), fat1, fat2, fat3 (surchauffe) */
-.flm img{width:2.5em;height:2.5em;margin:-.45em -.5em -.35em;display:block;max-width:none}.flm.fl2 img{animation:fatP 2.2s ease-in-out infinite}.flm.fl3 img{animation:fatP .9s ease-in-out infinite}@keyframes fatP{50%{filter:brightness(1.2);transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.flm img{animation:none!important}}
+.pnw .kk{font-size:max(9px,calc(19 * var(--u)))!important;letter-spacing:0}.pnw .kk .flm{font-size:calc(26 * var(--u))}
+.flm svg.fim{width:2.5em!important;height:2.5em!important;margin:-.45em -.5em -.35em;display:block;max-width:none}.flm.fl2 .fim{animation:fatP 2.2s ease-in-out infinite}.flm.fl3 .fim{animation:fatP .9s ease-in-out infinite}@keyframes fatP{50%{filter:brightness(1.2);transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.flm .fim{animation:none!important}}
+</style>
+<style>
+/* rencontres sur PC (23/12) : une étape du sentier entre deux games, puis un écran plein écran (img/renc/<rencontre>-terre|neige.webp, 16:9) */
+.next.wait{transform:scale(.6);opacity:.8;animation:none;box-shadow:none;filter:saturate(.4)}.next.wait::before,.next.wait::after{display:none}
+.evm.evstep{pointer-events:auto;width:72px;height:72px;min-height:0;margin:0;padding:0;transform:translate(-50%,-50%);z-index:6;cursor:pointer;background:none;border:0!important;box-shadow:none!important}
+.mtn .evm.evstep .eimg{width:66px;height:66px;transition:transform .2s;animation:evP 2.4s ease-in-out infinite}.evm.evstep:hover .eimg{transform:scale(1.1)}@keyframes evP{50%{filter:drop-shadow(0 0 12px rgba(243,222,158,.85))}}
+.evm.evmid{margin:0;transform:translate(-50%,-50%);z-index:3}.mtn .evm.evmid .eimg{width:26px;height:26px}
+.ov.renc{padding:0;background:#070B13;align-items:stretch;overflow:hidden}
+.rc{--u:calc(max(100vw,177.78vh)/1440);--b:calc(min(100vw,205vh)/1440);position:relative;width:100%;height:100%;overflow:hidden;color:var(--ink)}
+.rcS{position:absolute;left:50%;top:50%;width:calc(1440*var(--u));height:calc(810*var(--u));transform:translate(-50%,-50%);background:center/100% 100%}
+.rcV{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(5,8,16,.72),transparent 20%,transparent 58%,rgba(5,8,16,.88) 88%)}
+.rcT{position:absolute;top:calc(18*var(--u));left:0;right:0;text-align:center}.rcT span{font:700 calc(13*var(--u)) Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#CDB9F4}.rcT h2{margin:0;font-size:calc(40*var(--u));color:#F3EAD6;text-shadow:0 2px 12px #000}
+.rcH{position:absolute;top:calc(120*var(--u));height:calc(330*var(--u));width:calc(380*var(--u));transform:translateX(-50%);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}.rcL{left:21%}.rcR{left:78.6%}
+.rcX{background:radial-gradient(closest-side,rgba(6,9,18,.86),rgba(6,9,18,.62) 60%,transparent);padding:calc(20*var(--u)) calc(34*var(--u))}.rcX em{font:700 calc(13*var(--u)) Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#F3DE9E}.rcX b{display:block;font:700 calc(28*var(--u)) Cinzel,serif;color:#E6CB86;line-height:1.15}.rcX p{margin:calc(4*var(--u)) 0 0;font-size:calc(15.5*var(--u));line-height:1.35;color:#EDE6D6;text-shadow:0 1px 5px #000}.rcR em,.rcR b{color:#CDB9F4!important}
+.rcI .eimg{width:calc(150*var(--u));height:calc(150*var(--u));display:block;filter:drop-shadow(0 0 calc(22*var(--u)) rgba(243,222,158,.75));animation:rcF 4s ease-in-out infinite}.rcR .rcI .eimg{filter:drop-shadow(0 0 calc(22*var(--u)) rgba(168,85,247,.85));animation-delay:-2s}
+@keyframes rcF{50%{transform:translateY(calc(-8*var(--u)))}}
+.rcB{position:absolute;left:calc(70*var(--b));right:calc(70*var(--b));bottom:calc(26*var(--b))}.rcO{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(16*var(--b));margin-bottom:calc(14*var(--b))}
+.rco{display:grid;grid-template-columns:minmax(0,1.14fr) 1px minmax(0,1fr);align-items:center;gap:calc(10*var(--b));padding:calc(8*var(--b)) calc(12*var(--b));min-height:0;height:calc(76*var(--b));background:rgba(16,19,36,.88);border:1.5px solid rgba(155,127,209,.5);border-radius:14px;color:var(--ink)}.rco.on{border-color:#CDB9F4;box-shadow:0 0 24px rgba(155,127,209,.65)}.rco>i{height:60%;background:rgba(155,127,209,.5)}.rco span{display:flex;align-items:center;gap:calc(8*var(--b));text-align:left}.rco .eimg{width:calc(48*var(--b));height:calc(48*var(--b));flex:none}.rco b{font:700 calc(15*var(--b)) Cinzel,serif;color:#E6CB86;line-height:1.15}.rco .p b{color:#CDB9F4}
+.rcA{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--b))}.rcA button{height:calc(56*var(--b));min-height:0;font-size:calc(18*var(--b))}.rcA .ghost{background:rgba(10,13,24,.86);font-family:Cinzel,serif;font-weight:700;color:#D9D2E6;border:1.5px solid rgba(155,127,209,.6)}
+@media(max-aspect-ratio:3/2){.rcL{left:27%}.rcR{left:73%}.rcH{width:calc(310*var(--u))}}
+@media(prefers-reduced-motion:reduce){.rcI .eimg,.evm.evstep .eimg{animation:none!important}}
 </style>
 <style>
 /* INVOCATION (19/12) : animation, raretés, shiny */
@@ -843,7 +865,7 @@ const need=r=>r.team.length>2?2:1;
 const rest=c=>{const r=S.run;return Math.max(1,need(r)-((r.ot&&r.ot[c]||[]).length))};
 const restT=c=>{const n=rest(c);return `après ${n} autre${n>1?'s':''}`};
 const FL1='<path class="fo" d="M12 1.5c.8 4.200 6.500 6.300 6.500 12.300a6.500 6.500 0 0 1-13 0c0-2.700 1.300-4.600 2.700-6 .1 2.200 1 3.400 2.200 3.700C9.700 7.800 10.500 4 12 1.500z"/><path class="fi" d="M12.200 11.500c.5 2 2.500 2.900 2.500 5.100a2.700 2.700 0 0 1-5.400 0c0-1.300.6-2.200 1.200-2.800.2.800.6 1.200 1 1.300-.1-1.300.1-2.500.7-3.600z"/>';
-const flm=(n,k)=>`<span class="flm fl${k?3:n}" data-n="${k?3:n}"><img src="img/ev/fat${k?3:n}.webp" alt="" aria-hidden="true"></span>`;/* une seule flamme : 0 grise, 1, 2, 3 = surchauffe */
+const flm=(n,k)=>`<span class="flm fl${k?3:n}" data-n="${k?3:n}"><svg class="fim" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fat${k?3:n}.webp" width="24" height="24"/></svg></span>`;/* une seule flamme : 0 grise, 1, 2, 3 = surchauffe */
 const flT=n=>n?`fatigue ${n} sur 2`:'reposé';
 const idle=c=>{const r=S.run;return r&&r.idle?(r.idle[c]|0):0};
 const sulky=c=>{const r=S.run;return !!r&&r.team.includes(c)&&idle(c)>=DLS};
@@ -965,7 +987,28 @@ function payPact(r,x){/* un pacte allume des flammes, il ne surmène jamais dire
   else if(x.p==='fatigue')r.team.forEach(c=>hot(c,1));
   else if(x.p==='impose')r.active=x.c;
 }
+const SNOW=31;/* la neige commence juste après le 3e camp */
+/* PC : rencontre plein écran, le personnage tend le gain et le prix ; ailleurs : fenêtre openPactW */
 function openPact(){
+  if(!isPC())return openPactW();
+  const r=S.run,e=r.ev;
+  if(!e.o){e.o=pactOffers(r);save()}
+  if(!e.o.length){e.st=1;save();return gameMenu()}
+  let sel=0;const ov=$('ov'),B=$('ovBody');ov.className='ov renc';ov.dataset.dismiss='';B.className='rc rcP';
+  B.innerHTML=`<div class="rcS" style="background-image:url(img/renc/pacte-${e.g>=SNOW?'neige':'terre'}.webp)"><div class="rcH rcL"></div><div class="rcH rcR"></div></div><div class="rcV"></div>
+   <div class="rcT"><h2>Scelle un pacte</h2></div>
+   <div class="rcB"><div class="rcO">${e.o.map((x,i)=>`<button class="rco" aria-pressed="false" data-i="${i}" data-k="${x.k}" data-p="${x.p}"><span class="g">${BON[x.k][2]}<b>${BON[x.k][0]}</b></span><i></i><span class="p">${PRIX[x.p][1]}<b>${PRIX[x.p][0]}</b></span></button>`).join('')}</div>
+   <div class="rcA"><button class="ghost" id="pNo">Refuser</button><button class="big seal" id="pOk">Sceller</button></div></div>`;
+  const show=()=>{const x=e.o[sel],P=PRIX[x.p];
+    B.querySelector('.rcL').innerHTML=`<div class="rcX"><em>Tu gagnes</em><b>${BON[x.k][0]}</b><p>${BON[x.k][1]}</p></div><div class="rcI">${BON[x.k][2]}</div>`;
+    B.querySelector('.rcR').innerHTML=`<div class="rcX"><em>Tu paies</em><b>${P[0]}</b><p>${esc(P[4](x))}</p></div><div class="rcI">${P[1]}</div>`;
+    B.querySelectorAll('.rco').forEach((b,i)=>{b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',i===sel)})};
+  B.querySelectorAll('.rco').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;SFX.card();show()});show();
+  $('pNo').onclick=()=>{e.st=1;e.x=null;save();close();render();SFX.tap();setTimeout(gameMenu,200)};
+  $('pOk').onclick=()=>{const x=e.o[sel];bonAdd(r,x.k,1);payPact(r,x);e.st=1;e.x=x;save();close();render();SFX.cap();buzz(30);setTimeout(gameMenu,300)};
+  ov.hidden=false;
+}
+function openPactW(){
   const r=S.run,e=r.ev;
   if(!e.o){e.o=pactOffers(r);save()}
   if(!e.o.length){e.st=1;save();return gameMenu()}
@@ -2048,26 +2091,29 @@ function mountain0(r,smooth,T){
   h+=`<svg class="pkf" aria-hidden="true" style="left:${(fx-2.4).toFixed(1)}px;top:${(fy-36).toFixed(0)}px" viewBox="0 0 28 34"><path d="M2 34V2" stroke="#EDE6D6" stroke-width="2.5"></path><path d="M3 3h20l-5 6 5 6H3z" fill="#C8A85A"></path></svg>`;
   const alive=!ro&&r&&r.team.length&&w<SUMMIT;
   const evOn=!ro&&r&&EVON();
+  // PC : place d'une rencontre : au milieu entre deux games ; si elles sont trop serrées, décalée sur le bord du sentier (vers le haut)
+  const mid=(i,need)=>{const a=[X(px(i-1)),py(i-1)],b=[X(px(i)),py(i)],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let nx=dy/L,ny=-dx/L;if(ny>0){nx=-nx;ny=-ny}const o=L>=need*2?0:Math.sqrt(Math.max(0,need*need-L*L/4));return `left:${((a[0]+b[0])/2+nx*o).toFixed(1)}px;top:${((a[1]+b[1])/2+ny*o).toFixed(1)}px`};
   for(let i=w+(alive?2:1);i<=Math.min(SUMMIT-1,vis);i++){const ev=i%3===0;h+=`<span class="slot ${ev?'ev':''}" style="left:${px(i)}%;top:${py(i)}px" ${ev?`title="Game ${i} : round de capture"`:''}>${!ev&&i%10===0?i:''}</span>`;if(ev)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px"></span>`;
-    const ek=evOn&&evKind(i);if(ek)h+=`<span class="evm ${ek}" data-g="${i}" aria-hidden="true" style="left:calc(${px(i)}% + 12px);top:${py(i)-12}px">${EVI[ek]}</span>`}
+    const ek=evOn&&evKind(i);if(ek)h+=`<span class="evm ${ek}${PCm?' evmid':''}" data-g="${i}" aria-hidden="true" style="${PCm?mid(i,27):`left:calc(${px(i)}% + 12px);top:${py(i)-12}px`}">${EVI[ek]}</span>`}
   if(r){
     for(let i=1;i<=w;i++){const l=played.get(i);if(!l)continue;h+=`<button class="med nd ${l.r==='V'?'won':'lost'}" data-g="${i}" style="left:${px(i)}%;top:${py(i)}px" aria-label="Game ${i} : ${esc(nm(l.c))}, ${l.r==='V'?'victoire':'défaite'}">${img(l.c,skr(r,l.c,l))}</button>`}
     for(const[i,l]of played)if(l.top&&i<=w)h+=`<span class="crown" data-g="${i}" style="left:${px(i)}%;top:${py(i)-17}px">${CROWN}</span>`;
     r.log.filter(l=>l.r==='C').forEach(l=>{h+=`<span class="cpx" data-g="${l.h}" title="Capture : ${esc(nm(l.c))}" style="left:calc(${px(l.h)}% + 17px);top:${py(l.h)-14}px">${img(l.c)}</span>`});
     if(alive){
       const n=w+1,cx=px(n),cy=py(n),sd=cx>50?-1:1,tx=sd<0?'translate(-100%,0)':'none';
-      h+=`<button class="next" id="cur" style="left:${cx}%;top:${cy}px" aria-label="Game ${n} : noter le résultat">Game<br>${n}</button>`;
+      const ek=evOn&&evKind(n),E=r.ev&&r.ev.g===n?r.ev:null,shw=ek&&!(ek==='surp'&&E&&'s' in E&&(!E.s||(E.s==='voyageur'&&E.st))),pend=PCm&&ek&&!(E&&E.st);/* pend : la rencontre se fait avant la game */
+      h+=`<button class="next${pend?' wait':''}" id="cur" style="left:${cx}%;top:${cy}px" aria-label="Game ${n} : noter le résultat">Game<br>${n}</button>`;
       
       if(n%3===0)h+=`<span class="cpf" aria-hidden="true" style="left:calc(${cx}% + 21px);top:${cy-21}px"></span>`;
-      const ek=evOn&&evKind(n),E=r.ev&&r.ev.g===n?r.ev:null,shw=ek&&!(ek==='surp'&&E&&'s' in E&&(!E.s||(E.s==='voyageur'&&E.st)));
-      if(shw)h+=`<span class="evm evbig ${ek}" data-g="${n}" aria-hidden="true" style="left:calc(${cx}% + 24px);top:${cy-24}px">${EVI[ek]}</span>`;
+      if(pend)h+=`<button class="evm evstep ${ek}" data-g="${n}" style="${mid(n,46)}" aria-label="${{pact:'Pacte',defi:'Défi',surp:'Surprise'}[ek]}, avant la game ${n}">${EVI[ek]}</button>`;
+      else if(shw&&!PCm)h+=`<span class="evm evbig ${ek}" data-g="${n}" aria-hidden="true" style="left:calc(${cx}% + 24px);top:${cy-24}px">${EVI[ek]}</span>`;
       if(n%3===0)h+=`<span class="hint" style="left:calc(${cx}% + ${sd*40}px);top:${cy-10}px;transform:${tx};color:#1A1406;background:var(--gold)">Round de capture</span>`;
     }
   }
   if(ro&&T.st&&r){const g=Math.max(1,w),cx=px(g),sd=cx>50?-1:1,L={sum:['mk sum','Sommet atteint !'],fall:['mk fall','✝ Tombé ici · game '+g],ab:['mk ab','Abandonné ici · game '+g]}[T.st];
     if(L)h+=`<span class="${L[0]}" data-g="${g}" style="left:calc(${cx}% + ${sd*26}px);top:${py(g)-11}px;${sd<0?'transform:translateX(-100%)':''}">${L[1]}</span>`}
   inn.style.height=H+'px';inn.innerHTML=h;
-  if(!ro){const cur=$('cur');if(cur)cur.onclick=playMenu}
+  if(!ro){const cur=$('cur');if(cur)cur.onclick=playMenu;const evs=inn.querySelector('.evstep');if(evs)evs.onclick=playMenu}
   inn.querySelectorAll('.nd[data-g]').forEach(b=>b.onclick=()=>gameInfo(+b.dataset.g,ro?r:undefined));
   const m=T.box,target=Math.max(0,(T.center?py(Math.max(1,w))-m.clientHeight*T.center:py(Math.min(w+1,SUMMIT))-m.clientHeight*0.55));
   m.style.scrollBehavior=smooth?'smooth':'auto';m.scrollTop=target;

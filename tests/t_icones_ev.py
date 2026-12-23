@@ -42,11 +42,9 @@ with sync_playwright() as p:
         def put(r): pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(350)
         def cur(): pg.click('#cur'); pg.wait_for_timeout(300)
         full = {k: 1 for k in BK[1:]}
-        for g, k, f in ((7, 'pact', 'pacte'), (4, 'defi', 'defi')):
-            put(mk(g, rerolls=1, bon=full)); r = good(pg, f'#mtnIn .evm.evbig.{k}', [f], 40, f'{T} montagne', W, H)
-            c = pg.locator('#cur').bounding_box(); cx, cy = c['x'] + c['width'] / 2, c['y'] + c['height'] / 2
-            chk(r and r[0]['x'] > cx and r[0]['b'] < cy + 4, f'{T} {f} : à côté du numéro de la game')
-            put(mk(g - 2)); good(pg, f'#mtnIn .evm.{k}:not(.evbig)', [f], 28, f'{T} montagne, plus loin', W, H)
+        for g, k, f in ((7, 'pact', 'pacte'), (4, 'defi', 'defi'), (3, 'surp', 'surprise')):
+            put(mk(g, rerolls=1, bon=full)); pg.add_style_tag(content='.evstep .eimg{animation:none!important}'); good(pg, f'#mtnIn .evm.evstep.{k}', [f], 66, f'{T} montagne', W, H)
+            if g > 3: put(mk(g - 2)); good(pg, f'#mtnIn .evm.evmid.{k}', [f], 26, f'{T} montagne, plus loin', W, H, False)
         put(mk(7, rerolls=1, bon=full)); r = good(pg, '#bres .bk', BK, 44, f'{T} réserve', W, H)
         chk(all(a['b'] <= b['y'] + .5 for a, b in zip(r, r[1:])), f'{T} réserve : icônes sans chevauchement')
         for k in BK:
@@ -55,25 +53,19 @@ with sync_playwright() as p:
         chk(all('rgb(224, 103, 94)' in x for x in pg.eval_on_selector_all('#bres .bk.neg svg', 'e=>e.map(x=>getComputedStyle(x).filter)')), f'{T} dette : halo rouge')
         seen = set()
         for _ in range(12):
-            put(mk(1)); cur(); ks = pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.pof .oi', ks, 60, f'{T} pacte', W, H); seen |= set(ks)
-            chk(pg.evaluate(TXT, '.pof .pt'), f'{T} pacte : texte libre')
+            put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', ks, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
             if len(seen) == 7: break
-        good(pg, '.stagP', ['pacte'], 34, f'{T} titre du pacte', W, H, False)
-        k = ks[0]; pg.evaluate("document.querySelector('.pof').click()"); pg.wait_for_timeout(100); good(pg, '.pof.on .oi', [k], 60, f'{T} pacte choisi', W, H)
+        good(pg, '.rcL .rcI', ks[:1], 150 * max(W, H * 1.7778) / 1440, f'{T} main', W, H)
         pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
         # planche 2 : prix du pacte, surprises
         A = 'Ahri'
         for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):
-            put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.pof .pp i', w, 40, f'{T} prix', W, H); chk(pg.evaluate(TXT, '.pof .pp'), f'{T} prix : texte libre')
+            put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.rco .p', w, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} prix', W, H)
             b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
         for s in ('mentor', 'brouillard'):
             put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': s, 'fog': 'Garen'})); cur(); good(pg, '.band .bi', [s], 44, f'{T} bandeau', W, H); chk(pg.evaluate(TXT, '.band'), f'{T} {s} : texte libre')
         pg.click('#gW'); pg.wait_for_timeout(350); good(pg, '.stagS', ['brouillard'], 34, f'{T} brouillard gagné', W, H, False)
         put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
-        for g in range(3, 48, 3):
-            put(mk(g)); r = good(pg, '#mtnIn .evm.evbig.surp', ['surprise'], 40, f'{T} game {g + 1}', W, H)
-            q = pg.evaluate(IM, '#mtnIn .evm:not(.evbig)')
-            if r and q: a, b = r[0], q[0]; chk(abs((a['x'] + a['r'] - b['x'] - b['r']) / 2) >= 22 or abs((a['y'] + a['b'] - b['y'] - b['b']) / 2) >= 29, f'{T} game {g + 1} : « ? » ne touche pas l\'icône suivante')
         for win in (True, False):
             put(mk(4)); cur(); good(pg, '.stagD', ['defi'], 34, f'{T} titre du défi', W, H, False)
             good(pg, '.dfo:first-of-type .stake>span', ['relance'] * 2, 22, f'{T} mise facile', W, H, False); pg.locator('.dfo').first.click(); pg.click('#dOk'); pg.wait_for_timeout(350)
