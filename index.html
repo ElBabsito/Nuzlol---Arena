@@ -532,13 +532,14 @@ button.band{cursor:pointer}
 /* icônes d'événements (23/12) : images peintes 256 px, img/ev/<fichier>.webp, sans rond ni cadre ; la lueur part des gemmes (dans l'image) */
 .eimg{overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .evm:has(.eimg){background:none;border:0;box-shadow:none}
-.evm .eimg,.mtn .evm .eimg{width:28px;height:28px;flex:none}.evm.evbig .eimg,.mtn .evm.evbig .eimg{width:40px;height:40px}.evm.evbig:has(.eimg){margin:-24px 0 0 -6px}
+.evm .eimg,.mtn .evm .eimg{width:28px;height:28px;flex:none}.evm.evbig .eimg,.mtn .evm.evbig .eimg{width:40px;height:40px}.evm.evbig:has(.eimg){margin:-24px 0 0 -6px}.evm.evbig.surp:has(.eimg){margin:-32px 0 0 -12px}/* le « ? » ne touche plus l'icône de la game suivante */
 .bk:has(.eimg){background:none;border:0;box-shadow:none}.bk .eimg{width:44px;height:44px;flex:none}
 .bk.neg .eimg{filter:drop-shadow(0 0 5px #E0675E) saturate(.7)}
 .pof .oi:has(.eimg),.pof.on .oi:has(.eimg){background:none;border:0;width:60px;height:60px;margin:-8px}.pof .oi .eimg{width:60px;height:60px}
 .band .bi:has(.eimg){border:0;width:44px;height:44px;margin:-4px}.band .bi .eimg{width:44px;height:44px}
 .dfo .dice:has(.eimg){border:0}.dfo .dice .eimg{width:54px;height:54px}
-.stagP .eimg,.stagD .eimg{width:34px;height:34px;margin:-8px 0}.stake .eimg{width:22px;height:22px;margin:-4px 0}
+.pof .pp i:has(.eimg){border:0;width:40px;height:40px;margin:-6px}.pof .pp i .eimg{width:40px;height:40px}
+.stagP .eimg,.stagD .eimg,.stagS .eimg{width:34px;height:34px;margin:-8px 0}.stake .eimg{width:22px;height:22px;margin:-4px 0}
 .dres:has(.eimg),.bki:has(.eimg){border:0}/* marges négatives : les icônes débordent sans agrandir les fenêtres */.dres .eimg{width:110px;height:110px;flex:none}.bki .eimg{width:96px;height:96px;flex:none}
 </style>
 <style>
@@ -873,7 +874,7 @@ const evKind=n=>n%3===2?(Math.floor(n/3)%2===0?'pact':'defi'):n%3===1&&n>1?'surp
 /* o = décalage « x y » pour centrer le dessin dans son cercle (calculé sur la boîte englobante de chaque icône) */
 const esv=(d,o)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${o?`<g transform="translate(${o})">${d}</g>`:d}</svg>`;
 const DIAB='<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/pacte.webp" width="24" height="24"/></svg>';
-const EVI={pact:DIAB,defi:'<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/defi.webp" width="24" height="24"/></svg>',surp:'<b>?</b>'};
+const EVI={pact:DIAB,defi:'<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/defi.webp" width="24" height="24"/></svg>',surp:'<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/surprise.webp" width="24" height="24"/></svg>'};
 const BK=['relance','bouclier','grace','choix','stratege','etendard','recon'];
 const BON={
  relance:['Relance','+1 relance à la prochaine capture.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/relance.webp" width="24" height="24"/></svg>'],
@@ -884,9 +885,9 @@ const BON={
  etendard:['Étendard','Prochaine victoire : compte double pour les paliers.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/etendard.webp" width="24" height="24"/></svg>'],
  recon:['Réconciliation','Un champion délaissé ne boude plus.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/recon.webp" width="24" height="24"/></svg>']};
 const SURP={
- voyageur:['Le voyageur','Il propose d\'échanger un champion de ta cordée contre un des siens.',esv('<circle cx="12" cy="4.5" r="2"/><path d="M12 7.5l-2 6 3 2.5 1 5M10 13.5L8 21M12.5 9.5l3 2.5M18 3v18"/>','-1 0.25')],
- mentor:['Le mentor','Le champion joué cette game gagne +1 victoire de palier.',esv('<path d="M3 5.5c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 6v13.5"/><path d="M16.5 2.5l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z"/>','0 1')],
- brouillard:['Le brouillard','Ton champion est tiré au hasard. Victoire : +1 relance.',esv('<path d="M4 9h11a3 3 0 1 0-2.8-4M3 13h17M5 17h12M8 21h9"/>','0.5 -0')]};
+ voyageur:['Le voyageur','Il propose d\'échanger un champion de ta cordée contre un des siens.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/voyageur.webp" width="24" height="24"/></svg>'],
+ mentor:['Le mentor','Le champion joué cette game gagne +1 victoire de palier.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/mentor.webp" width="24" height="24"/></svg>'],
+ brouillard:['Le brouillard','Ton champion est tiré au hasard. Victoire : +1 relance.','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/brouillard.webp" width="24" height="24"/></svg>']};
 const D6='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/></svg>';
 const bonN=(r,k)=>!r?0:k==='relance'?(r.rerolls|0):((r.bon||{})[k]|0);
 const bonAdd=(r,k,d)=>{if(k==='relance')r.rerolls=(r.rerolls|0)+d;else{r.bon=r.bon||{};r.bon[k]=(r.bon[k]|0)+d;if(!r.bon[k])delete r.bon[k]}};
@@ -932,15 +933,15 @@ function evRun(r){
 /* pacte (games 2, 8, 14…) : un bonus contre un prix payé tout de suite ; bonus forts = prix lourds, bonus légers = prix légers */
 const BFORT=['bouclier','grace','choix'];
 const PRIX={
- epuis:['Surchauffe',esv('<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-2 1-3 1.5-4.5C11 8 12 6 12 3z"/><path d="M5 20.5h14"/>','0 0.25'),1,r=>{if(!fOn(r))return null;const T=r.team.filter(c=>fat(c)<FMAX&&!ko(c));if(!T.length)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
+ epuis:['Surchauffe','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/surchauffe.webp" width="24" height="24"/></svg>',1,r=>{if(!fOn(r))return null;const T=r.team.filter(c=>fat(c)<FMAX&&!ko(c));if(!T.length)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
    x=>`Les 2 flammes de ${dn(x.c)} s'allument : le jouer tout de suite le surmène.`,x=>`les 2 flammes de ${dn(x.c)}`],
- maigre:['Capture maigre',esv('<rect x="3.5" y="5.5" width="7" height="11" rx="1.5"/><rect x="13.5" y="5.5" width="7" height="11" rx="1.5"/><path d="M15.5 8.5l3 5M18.5 8.5l-3 5"/><path d="M6.5 19.5h11"/>','0 -0.5'),1,()=>({}),
+ maigre:['Capture maigre','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/maigre.webp" width="24" height="24"/></svg>',1,()=>({}),
    ()=>'La prochaine capture ne propose que 2 champions.',()=>'une capture maigre'],
- dette:['Dette',esv('<path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4v7h-7"/><path d="M9 12h6"/>','-0 1.01'),0,()=>({}),
+ dette:['Dette','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/dette.webp" width="24" height="24"/></svg>',0,()=>({}),
    ()=>'−1 relance (tu peux passer en négatif).',()=>'une relance'],
- fatigue:['Fatigue',esv('<path d="M10 14.6V5a2 2 0 0 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>','0 -0.53'),0,r=>fOn(r)&&r.team.some(c=>fat(c)<FMAX)?{}:null,
+ fatigue:['Fatigue','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fatigue.webp" width="24" height="24"/></svg>',0,r=>fOn(r)&&r.team.some(c=>fat(c)<FMAX)?{}:null,
    ()=>'+1 flamme pour toute la cordée (2 au maximum).',()=>'1 flamme pour toute la cordée'],
- impose:['Champion imposé',esv('<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','0 -0.25'),0,r=>{if(r.team.length<2)return null;const T=cool2(r);if(r.team.filter(playable).length<2)return null;const m=Math.min(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
+ impose:['Champion imposé','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/impose.webp" width="24" height="24"/></svg>',0,r=>{if(r.team.length<2)return null;const T=cool2(r);if(r.team.filter(playable).length<2)return null;const m=Math.min(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
    x=>`Cette game se joue avec ${dn(x.c)}, ton champion le moins joué.`,x=>`une game imposée avec ${dn(x.c)}`]};
 const PCONF={relance:'dette',choix:'maigre'};
 function pactOffers(r){
@@ -992,7 +993,7 @@ function openVoy(){
 }
 function voyOut(inn){
   const r=S.run,e=r.ev;let out=null;const ov=$('ov'),B=$('ovBody');ov.className='ov mid';ov.dataset.dismiss='';B.className='box sv';
-  const draw=()=>{B.innerHTML=`<span class="stagS">? Le voyageur</span><h2 style="margin:0">Qui part avec lui ?</h2><div class="vsum"><span class="med">${img(inn)}</span><span class="arr" aria-hidden="true">⇄</span><span class="med${out?'':' empty'}">${out?img(out,skr(r,out)):''}</span></div>
+  const draw=()=>{B.innerHTML=`<span class="stagS">${SURP.voyageur[2]}Le voyageur</span><h2 style="margin:0">Qui part avec lui ?</h2><div class="vsum"><span class="med">${img(inn)}</span><span class="arr" aria-hidden="true">⇄</span><span class="med${out?'':' empty'}">${out?img(out,skr(r,out)):''}</span></div>
     <p class="sdesc">${out?`${esc(dn(out))} part avec le voyageur, ${esc(nm(inn))} rejoint ta cordée.`:`${esc(nm(inn))} rejoint ta cordée à la place de…`}</p>
     <div class="vteam">${r.team.map(c=>`<button class="pk${c===out?' out':''}" data-c="${esc(c)}" aria-pressed="${c===out}"><span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span></button>`).join('')}</div>
     <div class="row2" style="width:100%"><button class="ghost" id="vNo2">Refuser</button><button class="big" id="vGo"${out?'':' disabled'}>Échanger</button></div>`;

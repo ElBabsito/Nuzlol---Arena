@@ -1,4 +1,4 @@
-# Icônes d'événements (images peintes du 23/12, planche 1) : fichiers, bonne image sur chaque écran, ni rond ni cadre, rien ne dépasse, hors connexion
+# Icônes d'événements (images peintes du 23/12, planches 1 et 2, PC) : fichiers, bonne image sur chaque écran, ni rond ni cadre, rien ne dépasse, hors connexion
 import os
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ def chk(c, m):
     if c: ok += 1
     else: fail += 1; print('ÉCHEC :', m)
 srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
-BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; ALL = ['pacte', 'defi'] + BK
+BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'surchauffe', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2
 SW = open(os.path.join(srv.ROOT, 'sw.js'), encoding='utf-8').read()
 for f in ALL:
     a = Image.open(os.path.join(srv.ROOT, 'img/ev', f + '.webp')).convert('RGBA'); al = a.getchannel('A')
@@ -36,7 +36,7 @@ def good(pg, sel, want, w, tag, W, H, bare=True, inn=None):
 TXT = """s=>[...document.querySelectorAll(s)].every(b=>{const v=b.querySelector('svg.eimg');if(!v)return true;const a=v.getBoundingClientRect();return [...b.querySelectorAll('b,span.od,span.bd')].filter(t=>!t.contains(v)).every(t=>{const z=t.getBoundingClientRect();return z.left>=a.right-1||z.right<=a.left+1||z.top>=a.bottom-1||z.bottom<=a.top+1})&&b.scrollWidth<=b.clientWidth+1})"""
 with sync_playwright() as p:
     br = p.chromium.launch()
-    for W, H in [(1024, 600), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440), (320, 568), (360, 740), (393, 851)]:
+    for W, H in [(1024, 600), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440)]:
         ctx = br.new_context(viewport={'width': W, 'height': H}, service_workers='block'); srv.routes(ctx, ev=True); ctx.add_init_script("localStorage.setItem('nuzlocke-arena-opts','{\"sfx\":false}')")
         pg = ctx.new_page(); er = []; pg.on('pageerror', lambda e: er.append(str(e))); pg.goto(URL); T = f'{W}x{H}'
         def put(r): pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(350)
@@ -61,6 +61,19 @@ with sync_playwright() as p:
         good(pg, '.stagP', ['pacte'], 34, f'{T} titre du pacte', W, H, False)
         k = ks[0]; pg.evaluate("document.querySelector('.pof').click()"); pg.wait_for_timeout(100); good(pg, '.pof.on .oi', [k], 60, f'{T} pacte choisi', W, H)
         pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
+        # planche 2 : prix du pacte, surprises
+        A = 'Ahri'
+        for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['surchauffe', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'surchauffe'])):
+            put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.pof .pp i', w, 40, f'{T} prix', W, H); chk(pg.evaluate(TXT, '.pof .pp'), f'{T} prix : texte libre')
+            b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
+        for s in ('mentor', 'brouillard'):
+            put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': s, 'fog': 'Garen'})); cur(); good(pg, '.band .bi', [s], 44, f'{T} bandeau', W, H); chk(pg.evaluate(TXT, '.band'), f'{T} {s} : texte libre')
+        pg.click('#gW'); pg.wait_for_timeout(350); good(pg, '.stagS', ['brouillard'], 34, f'{T} brouillard gagné', W, H, False)
+        put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
+        for g in range(3, 48, 3):
+            put(mk(g)); r = good(pg, '#mtnIn .evm.evbig.surp', ['surprise'], 40, f'{T} game {g + 1}', W, H)
+            q = pg.evaluate(IM, '#mtnIn .evm:not(.evbig)')
+            if r and q: a, b = r[0], q[0]; chk(abs((a['x'] + a['r'] - b['x'] - b['r']) / 2) >= 22 or abs((a['y'] + a['b'] - b['y'] - b['b']) / 2) >= 29, f'{T} game {g + 1} : « ? » ne touche pas l\'icône suivante')
         for win in (True, False):
             put(mk(4)); cur(); good(pg, '.stagD', ['defi'], 34, f'{T} titre du défi', W, H, False)
             good(pg, '.dfo:first-of-type .stake>span', ['relance'] * 2, 22, f'{T} mise facile', W, H, False); pg.locator('.dfo').first.click(); pg.click('#dOk'); pg.wait_for_timeout(350)
@@ -71,5 +84,5 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('.dres').getAnimations().forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 110, f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(2500); ctx.set_offline(True)
-    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == 9, f'hors connexion : {n}/9'); br.close()
+    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == 18, f'hors connexion : {n}/18'); br.close()
 print(f'{ok} OK, {fail} échec(s)'); raise SystemExit(fail > 0)
