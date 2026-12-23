@@ -726,6 +726,12 @@ canvas.pnf{width:100%;height:auto;object-fit:cover;object-position:center 20%}
 .pnk.bad .hx path:nth-of-type(1){fill:#6E231C;stroke:#FF8A78}.pnk.bad .hx path:nth-of-type(2){stroke:#A9483C}.pnk.bad .pnd .q{color:#FFD9D2}.pnk.bad b{color:#FF9A85}.pnk.bad em{border-color:#E0675E;color:#FF9A85}.pnp u{display:block;text-decoration:none;color:#FF9A85;margin-top:calc(8 * var(--u))}
 .fev{margin:20px 18px 16px;font-size:13px;line-height:1.4;text-align:center;color:#FFD6D1}.fev b{color:#FF7A6B}.fev.al{color:#F3DDBE}.fev.al b{color:#FFB65C}
 .jev{display:block;font-size:12px;color:var(--gold2)}.jev.x{color:#FF9A85}
+
+/* icônes de build (23/12) : sans rond ni cadre, un peu plus grandes que les anciennes au trait */
+.brw>i{width:36px}.brw>i svg.bimg{width:36px;height:36px}
+.frow[data-k=build]>i{border:0}.frow>i svg.bimg{width:36px;height:36px;flex:none}.frow.lock>i svg.bimg{filter:saturate(.45) brightness(.8)}
+.pnb>svg.bimg,.pnb.no>svg.bimg:first-of-type{width:calc(54 * var(--u));height:calc(54 * var(--u));padding:0;border-radius:0;background:none}.pnb.no>svg.bimg{filter:saturate(.45) brightness(.8)}
+.pnl button svg.bimg{width:max(26px,calc(44 * var(--u)))}
 </style>
 <div id="pcSky" aria-hidden="true"></div><div class="pcteam" id="pcTeam" aria-label="Cordée"></div><div class="pctip" id="pcTip" hidden></div>
 <div class="ov" id="ov" hidden role="dialog" aria-modal="true"><div id="ovBody"></div></div>
@@ -753,11 +759,9 @@ const nick=id=>{const r=S.run;return r&&r.nick&&r.nick[id]||''};const dn=id=>nic
 const drawBuild=id=>{const l=(BUILDS[id]||'').split('|').filter(Boolean);return !l.length||Math.random()<.2?'Enclume':pick(l)};
 const bld=id=>{const r=S.run;if(!r||!id)return'';r.build=r.build||{};if(!r.build[id]&&(r.team.includes(id)||resv(r).includes(id))){r.build[id]=drawBuild(id);save()}return r.build[id]||''};
 const BN=['AP','Tank','Bruiser','Létalité','Tireur','On-hit','AD','Support','Enclume'];
-const BI={AP:'<path d="M4 20L15 9"/><path d="M18 3l1 2.2 2.2.8-2.2.8L18 9l-.8-2.2L15 6l2.2-.8z"/>',Tank:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',Bruiser:'<path d="M5 21L16 8"/><path d="M12 4c4-1 8 2 8 7-3 0-5-1-6-3l-2-1z"/>',
-'Létalité':'<path d="M20 4l-9.5 9.5-2-2L18 2h2z"/><path d="M6.5 11.5l6 6"/><path d="M8 16l-4 4"/>',Tireur:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
-'On-hit':'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',AD:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>',
-Support:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',Enclume:'<path d="M2.5 7.5H16a4.5 4.5 0 0 1-4.5 4.5H11v3.5h2.5V20h-7v-4.5H9V12H7A4.5 4.5 0 0 1 2.5 7.5z"/><path d="M16 7.5h5.5c-1 1.6-2.7 2.5-4.6 2.5"/>'};
-const bico=(b,z)=>`<svg aria-hidden="true" width="${z||20}" height="${z||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BI[b]||''}</svg>`;
+/* icônes de build (23/12) : images peintes 256 px, img/build/<fichier>.webp */
+const BI={AP:'ap',Tank:'tank',Bruiser:'bruiser','Létalité':'letalite',Tireur:'tireur','On-hit':'onhit',AD:'ad',Support:'support',Enclume:'enclume'};
+const bico=(b,z)=>`<svg class="bimg" aria-hidden="true" width="${z||20}" height="${z||20}" viewBox="0 0 24 24"><image href="img/build/${BI[b]||'ad'}.webp" width="24" height="24"/></svg>`;
 const cwins=c=>{const r=S.run;return r?r.log.filter(l=>l.c===c&&l.r==='V'&&!l.sulk).length+((r.pb||{})[c]|0):0};
 /* rangs (22/12) : 2 victoires Aguerri (1 changement de build), 3 Vétéran (évolution), 5 Héros (évolution + build à volonté), 7 Légende */
 const P1=2,PE=3,P2=5,P3=7,legend=c=>cwins(c)>=P3;
