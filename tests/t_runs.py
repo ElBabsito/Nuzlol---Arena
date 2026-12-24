@@ -70,6 +70,13 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.25:pg.click('#dNo');stats['defis_refuses']=stats.get('defis_refuses',0)+1
                 else:pg.locator('.dfo,.dfp').nth(rnd.randrange(pg.locator('.dfo,.dfp').count())).click();pg.click('#dOk');stats['defis']=stats.get('defis',0)+1;pg.wait_for_function("()=>!document.querySelector('.rcD.go')||document.getElementById('ov').hidden")
                 pg.wait_for_timeout(450);continue
+            if pg.locator('.rcM').count():  # mentor sur PC (24/12) : élève puis leçon
+                t0=st(pg);P=lambda r,c:(r.get('pb') or {}).get(c,0);L=pg.locator('[data-t]:not([disabled])');c=L.nth(rnd.randrange(L.count())).get_attribute('data-t');pg.click(f'[data-t="{c}"]');pg.wait_for_timeout(700)
+                i=1 if pg.is_enabled('.p1') and rnd.random()<.6 else 0
+                if pg.is_enabled('.p1') and not (t0.get('fau') or {}).get(c):fails.append(f'corriger sans faute {c}')
+                pg.click(f'.p{i}');pg.click('#mGo');r1=st(pg);stats[f'mentor {i}']=stats.get(f'mentor {i}',0)+1
+                if r1['ev'].get('m')!={'c':c,'l':i} or P(r1,c)!=P(t0,c)+(i==0) or (i and (r1.get('fau') or {}).get(c)) or any(P(r1,x)!=P(t0,x) for x in t0['team'] if x!=c):fails.append(f'mentor {c} {i}')
+                pg.wait_for_selector('.rcM',state='detached',timeout=15000);pg.wait_for_timeout(300);continue
             if pg.locator('.rcY').count():  # voyageur sur PC (24/12) : la balance
                 t0=st(pg);e0=t0['ev'];stats['voy_ecrans']=stats.get('voy_ecrans',0)+1
                 if len(e0['vo'])!=3 or any(v['k'] not in range(5) for v in e0['vr'].values()):fails.append(f'offres {e0}')
