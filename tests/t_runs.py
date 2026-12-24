@@ -70,6 +70,32 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.25:pg.click('#dNo');stats['defis_refuses']=stats.get('defis_refuses',0)+1
                 else:pg.locator('.dfo,.dfp').nth(rnd.randrange(pg.locator('.dfo,.dfp').count())).click();pg.click('#dOk');stats['defis']=stats.get('defis',0)+1;pg.wait_for_function("()=>!document.querySelector('.rcD.go')||document.getElementById('ov').hidden")
                 pg.wait_for_timeout(450);continue
+            if pg.locator('.rcY').count():  # voyageur sur PC (24/12) : la balance
+                t0=st(pg);e0=t0['ev'];stats['voy_ecrans']=stats.get('voy_ecrans',0)+1
+                if len(e0['vo'])!=3 or any(v['k'] not in range(5) for v in e0['vr'].values()):fails.append(f'offres {e0}')
+                if rnd.random()<.2:
+                    pg.click('#vNo');stats['voy_refus']=stats.get('voy_refus',0)+1;pg.wait_for_selector('.rcY',state='detached',timeout=9000);pg.wait_for_timeout(300)
+                    if st(pg)['team']!=t0['team']:fails.append('refus : cordée changée')
+                    continue
+                L=[(o,c) for o in e0['vo'] for c in t0['team']];rnd.shuffle(L);fait=False
+                for o,c in L:
+                    pg.click(f'[data-o="{o}"]')
+                    if pg.get_attribute(f'[data-t="{c}"]','aria-pressed')!='true':pg.click(f'[data-t="{c}"]')
+                    for _ in range(4):
+                        if pg.is_enabled('#vGo') or not pg.locator('.voX:not([disabled])').count() or rnd.random()<.3:break
+                        pg.locator('.voX:not([disabled])').first.click()
+                    if pg.is_enabled('#vGo'):
+                        nb={b.get_attribute('data-z'):int(b.locator('em').inner_text() if b.locator('em').count() else 1) for b in pg.locator('.voZ').all()}
+                        pg.click('#vGo');r1=st(pg);v=e0['vr'][o];fait=True
+                        w=sum(1 for l in r1['log'] if l['c']==o and l['r']=='V')+(r1.get('pb') or {}).get(o,0)
+                        if o not in r1['team'] or c in r1['team'] or len(r1['team'])!=len(t0['team']) or w!=[0,2,3,5,7][v['k']] or (r1.get('skin') or {}).get(o,0)!=v['s'] or bool((r1.get('shiny') or {}).get(o))!=bool(v.get('sh')):fails.append(f'échange {c} {o} {v}')
+                        for k,n in nb.items():
+                            if ((r1.get('rerolls') or 0) if k=='relance' else (r1.get('bon') or {}).get(k) or 0)!=((t0.get('rerolls') or 0) if k=='relance' else t0['bon'].get(k) or 0)-n:fails.append(f'bonus {k} mal dépensé')
+                            stats['voy_bonus']=stats.get('voy_bonus',0)+n
+                        if v.get('sh') and not (t0.get('shiny') or {}).get(c):fails.append('shiny contre normal')
+                        stats['voyageurs']=stats.get('voyageurs',0)+1;stats[f"voy_rang{v['k']}"]=stats.get(f"voy_rang{v['k']}",0)+1;break
+                if not fait:fails.append(f'aucune offre à portée {e0}');pg.click('#vNo')
+                pg.wait_for_selector('.rcY',state='detached',timeout=15000);pg.wait_for_timeout(300);continue
             if pg.locator('#vOk').count():
                 if rnd.random()<.3:pg.click('#vNo');stats['voy_refus']=stats.get('voy_refus',0)+1
                 else:pg.locator('.cw').nth(rnd.randrange(pg.locator('.cw').count())).click();pg.click('#vOk')
