@@ -13,3 +13,4 @@ Ambiance : Joth, « Contemplation » — https://opengameart.org/content/contemp
 Vent : « wind whoosh loop » — https://opengameart.org/content/wind-whoosh-loop (vent)
 Feu : PagDev, « Fireplace Sound loop » — https://opengameart.org/content/fireplace-sound-loop (feu)
 Cartes à retourner (21/12) : flip1 à flip6 = variations de card (Kenney) ; shiny = forge ralentie (« Hammer on Anvil ») + basses de synthèse (tools/cartes/sons.py)
+Sceau du pacte (24/12) : pacte = vent + feu + forge ralentie (ci-dessus) + basse de synthèse (tools/pacte/son.py)

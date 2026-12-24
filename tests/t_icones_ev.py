@@ -56,7 +56,7 @@ with sync_playwright() as p:
             put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', ks, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
             if len(seen) == 7: break
         good(pg, '.rcL .rcI', ks[:1], 150 * max(W, H * 1.7778) / 1440, f'{T} main', W, H)
-        pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
+        pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_selector('#gW', timeout=9000); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
         # planche 2 : prix du pacte, surprises
         A = 'Ahri'
         for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):

@@ -62,7 +62,7 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.2:pg.click('#pNo');stats['pactes_refuses']=stats.get('pactes_refuses',0)+1;pg.wait_for_timeout(400);continue
                 k=rnd.randrange(pg.locator('.pof,.rco').count());kk=pg.locator('.pof,.rco').nth(k).get_attribute('data-k');pp=pg.locator('.pof,.rco').nth(k).get_attribute('data-p');b0=bon(pg,kk)
                 if (kk,pp) in (('relance','dette'),('choix','maigre')):fails.append(f'pacte incohérent {kk} {pp}')
-                pg.locator('.pof,.rco').nth(k).click();pg.click('#pOk');pg.wait_for_timeout(450);stats['pactes']=stats.get('pactes',0)+1;stats['prix '+pp]=stats.get('prix '+pp,0)+1
+                pg.locator('.pof,.rco').nth(k).click();pg.click('#pOk');pg.wait_for_selector('.rcP',state='detached',timeout=9000);pg.wait_for_timeout(450);stats['pactes']=stats.get('pactes',0)+1;stats['prix '+pp]=stats.get('prix '+pp,0)+1
                 if bon(pg,kk)!=b0+1:fails.append(f'pacte {kk} non ajouté')
                 if len([x for x in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,x)])>4:fails.append('réserve trop pleine')
                 continue
