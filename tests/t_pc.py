@@ -193,11 +193,11 @@ with sync_playwright() as p:
         chk(pg.locator('#ovBody .rco').count() == 3 and not ovh(pg), f'{tag} pacte : ne se ferme pas au clavier')
         shot(pg, f'pacte_{W}')
         put(pg, mk(22)); pg.click('#cur'); pg.wait_for_timeout(500)
-        if pg.locator('#ovBody .dfo').count():
-            dt = pg.evaluate("[...document.querySelectorAll('#ovBody .dfo')].map(b=>Math.round(b.getBoundingClientRect().top))")
+        if pg.locator('#ovBody .dfp').count():
+            dt = pg.evaluate("[...document.querySelectorAll('#ovBody .dfp')].map(b=>Math.round(b.getBoundingClientRect().top))")
             chk(len(set(dt)) == 1 and inside(pg, W, H), f'{tag} défi : 2 défis côte à côte, dans l’écran')
             for k in ('Space', 'Tab', 'Escape'): key(pg, k)
-            chk(pg.locator('#ovBody .dfo').count() >= 1 and not ovh(pg), f'{tag} défi : ne se ferme pas au clavier')
+            chk(pg.locator('#ovBody .dfp').count() >= 1 and not ovh(pg), f'{tag} défi : ne se ferme pas au clavier')
             shot(pg, f'defi_{W}')
         else: chk(False, f'{tag} défi attendu à la game 23 ({pg.inner_text("#ovBody")[:80]})')
         # ---- capture (cordée pleine) puis camp : obligatoires

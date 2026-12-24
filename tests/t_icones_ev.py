@@ -9,12 +9,12 @@ def chk(c, m):
     if c: ok += 1
     else: fail += 1; print('ÉCHEC :', m)
 srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
-BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'fat0', 'fat1', 'fat2', 'fat3', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2
+BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'fat0', 'fat1', 'fat2', 'fat3', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2 + ['de']
 SW = open(os.path.join(srv.ROOT, 'sw.js'), encoding='utf-8').read()
 for f in ALL:
     a = Image.open(os.path.join(srv.ROOT, 'img/ev', f + '.webp')).convert('RGBA'); al = a.getchannel('A')
     chk(a.size == (256, 256) and al.getpixel((0, 0)) < 8 and al.getpixel((255, 255)) < 8 and al.getextrema()[1] == 255, f'{f} : 256 px, fond transparent')
-    chk(f"'{f}'" in SW.split("'img/ev/'")[0], f'{f} : dans le cache hors connexion')
+    chk(f"'{f}'" in SW.split("'img/ev/'")[0] or f'img/ev/{f}.webp' in SW, f'{f} : dans le cache hors connexion')
 T4 = ('Mordekaiser', 'Ahri', 'Garen', 'Jinx')
 def mk(g, **kw):
     log = []
@@ -67,8 +67,7 @@ with sync_playwright() as p:
         pg.click('#gW'); pg.wait_for_timeout(350); good(pg, '.stagS', ['brouillard'], 34, f'{T} brouillard gagné', W, H, False)
         put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
         for win in (True, False):
-            put(mk(4)); cur(); good(pg, '.stagD', ['defi'], 34, f'{T} titre du défi', W, H, False)
-            good(pg, '.dfo:first-of-type .stake>span', ['relance'] * 2, 22, f'{T} mise facile', W, H, False); pg.locator('.dfo').first.click(); pg.click('#dOk'); pg.wait_for_timeout(350)
+            put(mk(4)); cur(); good(pg, '.dfp.p0 .sk', ['relance'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise facile', W, H); good(pg, '.dfp.p1 .sk', ['bouclier'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise difficile', W, H); pg.locator('.dfp').first.click(); pg.click('#dOk'); pg.wait_for_timeout(1500)
             good(pg, '.band.bandD .bi', ['defi'], 44, f'{T} bandeau du défi', W, H)
             if pg.locator('#ovBody .pk[aria-pressed=true]').count() == 0: pg.locator('#ovBody .pk:not(.fog)').first.click()
             pg.click('#gW' if win else '#gL'); pg.wait_for_timeout(350)
@@ -76,5 +75,5 @@ with sync_playwright() as p:
             pg.evaluate("document.querySelector('.dres').getAnimations().forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 110, f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(2500); ctx.set_offline(True)
-    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == 21, f'hors connexion : {n}/21'); br.close()
+    n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == len(ALL), f'hors connexion : {n}/{len(ALL)}'); br.close()
 print(f'{ok} OK, {fail} échec(s)'); raise SystemExit(fail > 0)

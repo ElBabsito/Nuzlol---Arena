@@ -1,4 +1,4 @@
-# Rencontres sur PC (23/12) : étape entre deux games, écran plein écran du pacte (décor terre / neige), choix acté puis écran de la game ; Défi et surprises gardent leur fenêtre ; téléphone inchangé
+# Rencontres sur PC (23/12) : étape entre deux games, écran plein écran du pacte (décor terre / neige), choix acté puis écran de la game ; surprises en fenêtre (Défi : voir t_defi) ; téléphone inchangé
 import os
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -56,8 +56,8 @@ with sync_playwright() as p:
         put(mk(7, ev={'g': 8, 'k': 'pact', 'st': 0, 'o': O})); pg.click('.evstep'); pg.wait_for_timeout(300); pg.click('#pNo'); pg.wait_for_timeout(500); r = st(); chk(not r['rerolls'] and not r.get('bon') and not r.get('fz') and pg.locator('#gW').count() == 1 and pg.locator('.band').count() == 0, f'{T} refus : rien ne change')
         put(mk(7, ev={'g': 8, 'k': 'pact', 'st': 0, 'o': O})); pg.click('.evstep'); pg.wait_for_timeout(300); pg.click('#pOk'); pg.wait_for_timeout(500); r = st(); chk(r['bon'] == {'bouclier': 1} and r['fz'] == {'Ahri': 2} and pg.locator('.pk[data-c=Ahri] .fl2').count() == 1, f'{T} coup de chaud')
         pg.click('.pk[data-c=Ahri]'); chk('Encore une game avec Ahri' in pg.inner_text('#fWarn'), f'{T} avertissement')
-        # défi, surprises : même étape, fenêtre actuelle
-        put(mk(4)); pg.click('.evstep'); pg.wait_for_timeout(300); chk(pg.locator('.dfo').count() >= 1, f'{T} défi'); pg.click('#dNo'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1, f'{T} défi refusé : game')
+        # défi, surprises : même étape
+        put(mk(4)); pg.click('.evstep'); pg.wait_for_timeout(300); chk(pg.locator('.dfp').count() >= 1, f'{T} défi'); pg.click('#dNo'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1, f'{T} défi refusé : game')
         for _ in range(4): put(mk(6)); pg.click('.evstep'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1 or pg.locator('#vNo').count() == 1, f'{T} surprise'); pg.evaluate('close()')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 393, 'height': 851}, service_workers='block'); srv.routes(ctx, ev=True); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", mk(7)); pg.reload(); pg.wait_for_timeout(350)

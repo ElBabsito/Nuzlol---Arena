@@ -66,9 +66,9 @@ def run_one(pg,seed,vp):
                 if bon(pg,kk)!=b0+1:fails.append(f'pacte {kk} non ajouté')
                 if len([x for x in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,x)])>4:fails.append('réserve trop pleine')
                 continue
-            if pg.locator('.dfo').count():
+            if pg.locator('.dfo,.dfp').count():
                 if rnd.random()<.25:pg.click('#dNo');stats['defis_refuses']=stats.get('defis_refuses',0)+1
-                else:pg.locator('.dfo').nth(rnd.randrange(pg.locator('.dfo').count())).click();pg.click('#dOk');stats['defis']=stats.get('defis',0)+1
+                else:pg.locator('.dfo,.dfp').nth(rnd.randrange(pg.locator('.dfo,.dfp').count())).click();pg.click('#dOk');stats['defis']=stats.get('defis',0)+1;pg.wait_for_function("()=>!document.querySelector('.rcD.go')||document.getElementById('ov').hidden")
                 pg.wait_for_timeout(450);continue
             if pg.locator('#vOk').count():
                 if rnd.random()<.3:pg.click('#vNo');stats['voy_refus']=stats.get('voy_refus',0)+1
