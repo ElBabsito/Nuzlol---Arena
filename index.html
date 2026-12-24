@@ -358,7 +358,7 @@ button.frow:active{background:#26304A}
 .flm.k .on .fo{fill:#C3241B;stroke:#FF7A6B}.flm.k .on .fi{fill:#FF9A7A}.flm.k .on{filter:drop-shadow(0 0 .22em rgba(255,50,30,.8))}
 .fwarn{display:flex;align-items:center;justify-content:center;gap:10px;margin:-2px 0 0;min-height:36px;padding:6px 12px;font-size:13px;color:#FFD0A8;background:rgba(224,100,40,.14);border:1px solid rgba(244,113,43,.5);border-radius:10px;text-align:left}.fwarn:empty{display:none}.fwarn .flm{font-size:18px;flex:none}
 .pk .flm{font-size:14px}.kot .flm{font-size:22px;margin:4px 0}.hp .flm{font-size:14px}.fzrow .flm{font-size:22px}
-/* fatigue (surchauffe, B) et délaissement (D2) */
+/* fatigue (surmenage, B) et délaissement (D2) */
 .heat{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgba(230,60,30,calc(var(--h)*.9)) 0%,rgba(230,60,30,calc(var(--h)*.4)) 40%,transparent 80%);box-shadow:inset 0 0 calc(var(--h)*46px) rgba(255,70,40,calc(var(--h)*1.2));mix-blend-mode:screen}
 .hp{position:absolute;top:11px;right:11px;z-index:3;display:flex;align-items:center;gap:4px;font:700 12px/1 Cinzel,serif;color:#FF9A85;background:rgba(8,10,16,.75);border:1px solid rgba(224,103,94,.7);border-radius:999px;padding:4px 9px 3px 7px;box-shadow:0 0 calc(var(--h)*14px) rgba(224,60,40,.8)}
 .cw.hot{background:linear-gradient(135deg,#6B5A2C,color-mix(in srgb,#C8A85A,#E0503A calc(var(--h)*100%)) 50%,#6B5A2C)}
@@ -472,7 +472,7 @@ button.band{cursor:pointer}
   .pcm.hot .med{border-color:#E0675E;box-shadow:0 0 0 2px rgba(224,80,58,var(--h)),0 0 calc(var(--h)*22px) rgba(224,60,40,.95)}
   .pcm.ko .med{filter:grayscale(1) brightness(.5);border-color:#B3261E}
   .pcm.sulk .med{filter:saturate(.4)}
-  .pcf{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1;font-size:14px;line-height:0;background:#0E1420;border:1px solid #6B5A2C;border-radius:999px;padding:2px 6px}.pcm.ko .pcf{border-color:#B3261E}
+  .pcf{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:1;font-size:14px;line-height:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.9))}
   .pcdl{position:absolute;left:72px;top:50%;transform:translateY(-50%);font:700 11px/1 Cinzel,serif;letter-spacing:.1em;text-transform:uppercase;color:#FF7A6B;background:rgba(8,10,16,.82);border:1px solid #E0675E;padding:5px 9px 4px;border-radius:4px;white-space:nowrap;pointer-events:none}
   .pctt{position:absolute;left:72px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;align-items:flex-start;gap:5px;background:rgba(20,27,42,.96);border:1px solid var(--gold);border-radius:12px;padding:8px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
   .pctt b{font:700 15px Cinzel,serif;color:var(--gold2)}
@@ -543,7 +543,7 @@ button.band{cursor:pointer}
 .dres:has(.eimg),.bki:has(.eimg){border:0}/* marges négatives : les icônes débordent sans agrandir les fenêtres */.dres .eimg{width:110px;height:110px;flex:none}.bki .eimg{width:96px;height:96px;flex:none}
 </style>
 <style>
-/* fatigue (23/12) : une seule flamme peinte qui évolue, img/ev/fat0 (grise), fat1, fat2, fat3 (surchauffe) */
+/* fatigue (23/12) : une seule flamme peinte qui évolue, img/ev/fat0 (grise), fat1, fat2, fat3 (surmenage) */
 .pnw .kk{font-size:max(9px,calc(19 * var(--u)))!important;letter-spacing:0}.pnw .kk .flm{font-size:calc(26 * var(--u))}
 .flm svg.fim{width:2.5em!important;height:2.5em!important;margin:-.45em -.5em -.35em;display:block;max-width:none}.flm.fl2 .fim{animation:fatP 2.2s ease-in-out infinite}.flm.fl3 .fim{animation:fatP .9s ease-in-out infinite}@keyframes fatP{50%{filter:brightness(1.2);transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.flm .fim{animation:none!important}}
 </style>
@@ -736,6 +736,11 @@ body:has(.ov:not([hidden]) .pns) .fogC{animation-play-state:paused}
 .pnr{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.pnw.shy .pnr{filter:drop-shadow(0 0 4px rgba(255,150,50,.7))}.pnw.leg .pnr{filter:drop-shadow(0 0 6px rgba(240,205,120,.55))}
 .pnw .nn{position:absolute;z-index:2;left:0;right:0;bottom:calc(40 * var(--u));display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--u));padding:0 calc(22 * var(--u));font:700 calc(28 * var(--u))/1.1 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 8px #000;white-space:nowrap}.pnw .nn::before,.pnw .nn::after{content:"";flex:0 1 calc(18 * var(--u));min-width:0;height:1px;background:var(--gold)}.pnw.shy .nn{color:#FFE3A6;text-shadow:0 0 12px rgba(255,150,40,.9),0 2px 6px #000}.pnw.ko .nn{color:#A79F8A}
 .png{position:absolute;z-index:3;top:calc(28 * var(--u));display:flex;align-items:center;gap:3px;width:max-content;font:700 max(10px,calc(17 * var(--u)))/1 Cinzel,serif;padding:calc(8 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));white-space:nowrap;background:rgba(8,10,16,.85);border:1px solid #E0675E}.png>svg{width:max(10px,calc(16 * var(--u)));height:auto}.png.f{right:calc(26 * var(--u));color:#FF9A85;border-radius:99px}.png.d{left:0;right:0;margin:auto;color:#FF7A6B;border-radius:4px;letter-spacing:.08em}.png.f{padding:calc(7 * var(--u)) calc(11 * var(--u));border-color:rgba(244,140,70,.75);font-size:max(11px,calc(26 * var(--u)));line-height:0}.png.f.z{border-color:rgba(160,155,140,.35);background:rgba(8,10,16,.6)}.pnw .kk .flm{display:flex;justify-content:center;margin:calc(12 * var(--u)) 0;font-size:calc(44 * var(--u))}.pnw .kk small{display:block;font:600 max(10px,calc(20 * var(--u)))/1.2 Inter,sans-serif;letter-spacing:0;color:#F2D4CF}.pne .flm{font-size:calc(34 * var(--u));margin-right:calc(6 * var(--u))}.png.d+.png.f{top:calc(72 * var(--u))}
+/* flammes sans cadre (24/12) : carte, sous le nom, cordée de l'accueil */
+.pnw .pnfl{position:absolute;z-index:4;right:calc(-19 * var(--u));top:calc(-21 * var(--u));width:calc(66 * var(--u));height:calc(66 * var(--u));display:grid;place-items:center;font-size:calc(33 * var(--u));pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.9))}.pnfl .fl1 .fim{margin:0;translate:0 -10%}.pnfl .fl2 .fim{margin:0;translate:0 -4%}.pnfl .fl3 .fim{margin:0;translate:-.6% 2%}
+.pne{padding:0;margin-top:calc(9 * var(--u));background:none;border-radius:0;text-shadow:0 0 calc(10 * var(--u)) #05080F,0 0 calc(18 * var(--u)) #05080F,0 2px 5px #000}.pne .flm{filter:drop-shadow(0 2px 5px rgba(0,0,0,.85))}
+.pne .fzt{gap:calc(6 * var(--u))}.pne .flm{width:calc(62 * var(--u));height:calc(34 * var(--u));margin:0;align-items:center;justify-content:center;font-size:calc(31 * var(--u))}.pne .flm svg.fim{margin:0;flex:none}.pne .fl0 .fim{margin:0;translate:0.2% -15.1%}.pne .fl1 .fim{margin:0;translate:0.2% -13.2%}.pne .fl2 .fim{margin:0;translate:0.0% -7.1%}.pne .fl3 .fim{margin:0;translate:-0.6% -1.0%}.pne .fl0,.pne .fl1{width:calc(40 * var(--u))}/* même place pour toutes les tailles de flamme */
+.pne .fzt{position:relative;cursor:help;outline-offset:6px}.fzt .evb{text-shadow:none;text-align:center;width:max(270px,calc(540 * var(--u)))}.fzt:hover .evb,.fzt:focus .evb{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .pnw .kk{position:absolute;z-index:3;left:0;right:0;top:33%;font:700 calc(29 * var(--u))/1.2 Cinzel,serif;letter-spacing:.06em;color:#FF6B5A;text-shadow:0 0 12px rgba(255,60,40,.7),0 2px 6px #000}
 /* shiny : reflet seul, derrière la montagne */
 .pno{position:absolute;inset:calc(540 * var(--u) - 50vh) 0 0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%);mask-image:linear-gradient(90deg,transparent 4%,#000 28%,#000 72%,transparent 96%)}
@@ -869,7 +874,7 @@ const flOld=r=>{if(!r||r.f2)return;r.f2=1;r.fz={};r.ko={};r.ot={};const n=r.team
 /* évolutions instables : r.ux[champion][skin] = [raison, skin d'avant, élément, palier] ; images abîmées fabriquées une fois par evo.js puis gardées (IXB) */
 let UXR=null,EVJ=null,LIN=null;const IXB={},IXA={};
 const uxMap=()=>UXR||(S.run&&S.run.ux)||{},uxOf=(id,n)=>{const u=uxMap()[id];return u&&u[n|0]||null};
-const EVR={s:['Surchauffe','une game de trop sans repos.',0],b:['Bouclier utilisé','une game perdue, mais le bouclier a tenu.',1],d:['Délaissé','8 games sans jouer.',2]};/* 3e : effet de evo.js (glitchée, brisée, inachevée) */
+const EVR={s:['Surmenage','une game de trop sans repos.',0],b:['Bouclier utilisé','une game perdue, mais le bouclier a tenu.',1],d:['Délaissé','8 games sans jouer.',2]};/* 3e : effet de evo.js (glitchée, brisée, inachevée) */
 const loadLin=()=>LIN?Promise.resolve(LIN):fetch('lignees.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(j=>LIN=j);setTimeout(()=>loadLin().catch(()=>{}),900);
 const loadEvo=()=>EVJ||(EVJ=new Promise((ok,no)=>{if(window.NZEVO)return ok(window.NZEVO);const e=document.createElement('script');e.src='evo.js';e.onload=()=>ok(window.NZEVO);e.onerror=()=>{e.remove();no(new Error('evo'))};document.head.appendChild(e)}).then(N=>N.pret().then(()=>N)).catch(e=>{EVJ=null;throw e}));
 const ixK=(k,id,n,u)=>k+id+'_'+(n|0)+'_'+u.slice(0,3).join('_');
@@ -917,9 +922,11 @@ const allKo=r=>fOn(r)&&r.team.every(c=>r.ko&&r.ko[c]);
 const playable=c=>!ko(c)||allKo(S.run);
 const need=r=>r.team.length>2?2:1;
 const rest=c=>{const r=S.run;return Math.max(1,need(r)-((r.ot&&r.ot[c]||[]).length))};
-const restT=c=>{const n=rest(c);return `après ${n} autre${n>1?'s':''}`};
+const restG=c=>{const n=rest(c);return n>1?`${n} parties avec ${n} autres champions`:'une partie avec un autre champion'},restT=c=>'après '+restG(c),restC=c=>{const n=rest(c);return `après ${n} partie${n>1?'s':''}`};/* restC : version courte des petites étiquettes */
+const FEM=new Set('Ahri Akali Ambessa Anivia Annie Ashe Aurora Belveth Briar Caitlyn Camille Cassiopeia Diana Elise Evelynn Fiora Gwen Illaoi Irelia Janna Jinx Kaisa Kalista Karma Katarina Kayle Leblanc Leona Lillia Lissandra Lulu Lux Mel MissFortune Morgana Naafiri Nami Neeko Nidalee Nilah Orianna Poppy Qiyana Quinn RekSai Rell Renata Riven Samira Sejuani Senna Seraphine Shyvana Sivir Sona Soraka Syndra Taliyah Tristana Vayne Vex Vi Xayah Yunara Yuumi Zeri Zoe Zyra'.split(' ')),fem=c=>FEM.has(c),acc=(c,m)=>fem(c)?m+'e':m;/* accord au féminin */
+const fzL=c=>acc(c,ko(c)?'Surmené':['Reposé','Fatigué','Très fatigué'][fat(c)]||'Fatigué'),fzP=c=>{const F=fem(c),W=F?'Cette championne':'Ce champion',I=F?'Elle':'Il',a=m=>acc(c,m);return ko(c)?`${W} est ${a('surmené')}. ${I} pourra rejouer après ${restG(c)}.`:fat(c)>=FMAX?`${W} est ${a('très fatigué')}. ${I} ne le sera plus après ${restG(c)}. Encore une partie avec ${F?'elle et elle':'lui et il'} sera ${a('surmené')}.`:fat(c)?`${W} est ${a('fatigué')}. ${I} ne le sera plus après ${restG(c)}.`:`${W} est ${a('reposé')}. ${I} peut jouer 2 parties de suite.`};
 const FL1='<path class="fo" d="M12 1.5c.8 4.200 6.500 6.300 6.500 12.300a6.500 6.500 0 0 1-13 0c0-2.700 1.300-4.600 2.700-6 .1 2.200 1 3.400 2.200 3.700C9.700 7.800 10.500 4 12 1.500z"/><path class="fi" d="M12.200 11.500c.5 2 2.500 2.900 2.500 5.100a2.700 2.700 0 0 1-5.400 0c0-1.300.6-2.200 1.200-2.800.2.800.6 1.200 1 1.300-.1-1.300.1-2.500.7-3.600z"/>';
-const flm=(n,k)=>`<span class="flm fl${k?3:n}" data-n="${k?3:n}"><svg class="fim" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fat${k?3:n}.webp" width="24" height="24"/></svg></span>`;/* une seule flamme : 0 grise, 1, 2, 3 = surchauffe */
+const flm=(n,k)=>`<span class="flm fl${k?3:n}" data-n="${k?3:n}"><svg class="fim" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fat${k?3:n}.webp" width="24" height="24"/></svg></span>`;/* une seule flamme : 0 grise, 1, 2, 3 = surmenage */
 const flT=n=>n?`fatigue ${n} sur 2`:'reposé';
 const idle=c=>{const r=S.run;return r&&r.idle?(r.idle[c]|0):0};
 const sulky=c=>{const r=S.run;return !!r&&r.team.includes(c)&&idle(c)>=DLS};
@@ -1013,14 +1020,14 @@ function evRun(r){
 /* pacte (games 2, 8, 14…) : un bonus contre un prix payé tout de suite ; bonus forts = prix lourds, bonus légers = prix légers */
 const BFORT=['bouclier','grace','choix'];
 const PRIX={
- epuis:['Coup de chaud','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fat2.webp" width="24" height="24"/></svg>',1,r=>{if(!fOn(r))return null;const T=r.team.filter(c=>fat(c)<FMAX&&!ko(c));if(!T.length)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
-   x=>`${dn(x.c)} chauffe d'un coup : encore une game et c'est la surchauffe.`,x=>`un coup de chaud pour ${dn(x.c)}`],
+ epuis:['Surchauffe','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fat2.webp" width="24" height="24"/></svg>',1,r=>{if(!fOn(r))return null;const T=r.team.filter(c=>fat(c)<FMAX&&!ko(c));if(!T.length)return null;const m=Math.max(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
+   x=>`${dn(x.c)} surchauffe : encore une game et ${fem(x.c)?'elle sera surmenée':'il sera surmené'}.`,x=>`une surchauffe pour ${dn(x.c)}`],
  maigre:['Capture maigre','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/maigre.webp" width="24" height="24"/></svg>',1,()=>({}),
    ()=>'La prochaine capture ne propose que 2 champions.',()=>'une capture maigre'],
  dette:['Dette','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/dette.webp" width="24" height="24"/></svg>',0,()=>({}),
    ()=>'−1 relance (tu peux passer en négatif).',()=>'une relance'],
  fatigue:['Fatigue','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/fatigue.webp" width="24" height="24"/></svg>',0,r=>fOn(r)&&r.team.some(c=>fat(c)<FMAX)?{}:null,
-   ()=>'Toute la cordée se fatigue d\'un cran (sans aller jusqu\'à la surchauffe).',()=>'un cran de fatigue pour toute la cordée'],
+   ()=>'Toute la cordée se fatigue d\'un cran (sans aller jusqu\'au surmenage).',()=>'un cran de fatigue pour toute la cordée'],
  impose:['Champion imposé','<svg class="eimg" aria-hidden="true" viewBox="0 0 24 24"><image href="img/ev/impose.webp" width="24" height="24"/></svg>',0,r=>{if(r.team.length<2)return null;const T=cool2(r);if(r.team.filter(playable).length<2)return null;const m=Math.min(...T.map(c=>nPlayed(r,c)));return {c:pick(T.filter(c=>nPlayed(r,c)===m))}},
    x=>`Cette game se joue avec ${dn(x.c)}, ton champion le moins joué.`,x=>`une game imposée avec ${dn(x.c)}`]};
 const PCONF={relance:'dette',choix:'maigre'};
@@ -1418,7 +1425,7 @@ function openBon(k){
   B.innerHTML=`<span class="bki${v<0?' neg':''}">${BON[k][2]}</span><h2 style="margin:0">${esc(BON[k][0])}${v>1?' ×'+v:''}</h2><p style="margin:0">${esc(BON[k][1])}</p>${neg}${extra}<button class="ghost" id="bkOk" style="width:100%">Fermer</button>`;
   B.querySelectorAll('.vteam .pk').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(r.idle)r.idle[c]=0;bonAdd(r,'recon',-1);save();close();render();SFX.nick();
     modal('Réconciliation',c,dn(c)+' ne boude plus','Son compteur de délaissement repart à 0.',[{t:'Super',cls:'big'}],true)});
-  $('bkOk').onclick=close;ov.hidden=false;
+  $('bkOk').onclick=closeS;ov.hidden=false;
 }
 /* écrans de résultat (défi, brouillard) */
 function evResult(kind,ok,k,after){
@@ -1459,6 +1466,7 @@ function playOne(n,jing){if(!AC||!ABUF[n]||!O.sfx||!unlocked)return;const now=AC
   if(jing){t=Math.max(now,jEnd+.12);jEnd=t+d;const g=AG.duck.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(.35,t+.02);g.setValueAtTime(.35,jEnd);g.linearRampToValueAtTime(1,jEnd+1.2)}
   const x=srcOf(n,AG.sfx);x.s.start(t);LG(n,t)}
 function snd(k){(SNDA[k]||[k]).forEach(n=>playOne(n,JING[n]))}
+const closeS=()=>{SFX.tap();close()};/* boutons « Fermer » : toujours un son */
 const SFX=new Proxy({},{get:(_,k)=>()=>snd(k)});
 function gust(){if(!nappe||!ABUF.vent)return;const x=srcOf('vent',AG.amb,true),t=AC.currentTime,f=.25+Math.random()*.35,len=7+Math.random()*6;
   x.g.gain.setValueAtTime(0,t);x.g.gain.linearRampToValueAtTime(f,t+2.2);x.g.gain.setValueAtTime(f,t+len-2.8);x.g.gain.linearRampToValueAtTime(0,t+len);x.s.start(t,Math.random()*5);x.s.stop(t+len+.1);LG('vent',t)}
@@ -1490,7 +1498,7 @@ function sheet(title,html,bind){
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='1';
   $('ovBody').className='sheet';
   $('ovBody').innerHTML=`<div class="grab"></div><div class="shead"><h2 style="margin:0">${esc(title)}</h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>${html}`;
-  $('ovBody').querySelector('.close').onclick=close;bind&&bind($('ovBody'));ov.hidden=false;
+  $('ovBody').querySelector('.close').onclick=closeS;bind&&bind($('ovBody'));ov.hidden=false;
 }
 
 /* actions */
@@ -1724,8 +1732,8 @@ function startRun(){
         $('duoGo').onclick=()=>{close();go(s1,s2,bd)};ov.hidden=false},250)}}),250)}});
 }
 function pkH(c,LK,fogC,gb){const r=S.run,K=ko(c)&&!allKo(r),f=fat(c),D=sulky(c),X=LK&&!LK.includes(c),Y=LK&&LK.includes(c)?(fogC?' drawn':' lockd'):'';
-  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}${X?' fog':''}${Y}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K||X?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?', en surchauffe, revient '+restT(c):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&fOn(r)?', '+flT(f):''}">${D?'<span class="dl">Délaissé</span>':''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${fOn(r)?flm(K?2:f,K):''}${K?`<span class="pr">${restT(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(gb?gb.b:bld(c))}</button>`}
-const warnH=()=>{const c=S.run.active;return !ko(c)&&fat(c)>=FMAX?`${flm(2)}<span>Encore une game avec <b>${esc(dn(c))}</b> et c'est la surchauffe.</span>`:''};
+  return `<button class="pk${K?' ko':''}${!K&&f?' hotr':''}${D?' sulk':''}${X?' fog':''}${Y}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${K||X?' aria-disabled="true"':''}${!K&&f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${K?acc(c,', surmené')+', revient '+restT(c):''}${D?', délaissé, part dans '+leaveIn(c)+' game'+(leaveIn(c)>1?'s':''):''}${!K&&fOn(r)?', '+flT(f):''}">${D?`<span class="dl">${acc(c,'Délaissé')}</span>`:''}<span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span>${fOn(r)?flm(K?2:f,K):''}${K?`<span class="pr" title="${fzP(c)}">${restC(c)}</span>`:D?`<span class="pd">part dans ${leaveIn(c)}</span>`:pill(gb?gb.b:bld(c))}</button>`}
+const warnH=()=>{const c=S.run.active;return !ko(c)&&fat(c)>=FMAX?`${flm(2)}<span>Encore une game avec <b>${esc(dn(c))}</b> et ${fem(c)?'elle sera surmenée':'il sera surmené'}.</span>`:''};
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
   if(capLeft(r)>0)return capture();
@@ -1745,7 +1753,7 @@ function gameMenu(){
   const solo=r.team.length===1;
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
   const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active,skr(r,r.active))}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pb(r.active)}`
-    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>pkH(c,LK,fogC,gb)).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est en surchauffe : la fatigue est ignorée pour cette game.</p>':''}<p class="fwarn" id="fWarn" role="status">${warnH()}</p>`;
+    :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>pkH(c,LK,fogC,gb)).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est surmenée : la fatigue est ignorée pour cette game.</p>':''}<p class="fwarn" id="fWarn" role="status">${warnH()}</p>`;
   $('ovBody').innerHTML=`${evBands(r)}${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1re place</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
   const st=$('evStr');if(st)st.onclick=()=>{close();SFX.tap();openStratege()};
   $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{if(!playable(b.dataset.c)||(LK&&!LK.includes(b.dataset.c))){SFX.tap();return}r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fWarn').innerHTML=warnH();SFX.tap()});
@@ -2034,11 +2042,11 @@ function openCamp(quiet){
 function openTeam(){
   const r=S.run;if(!r)return;if(isPC()&&r.team.length){openPano();SFX.team();return}
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='';$('ovBody').className='tscr';
-  const card=c=>{const L=legend(c),K=ko(c),f=K?0:fat(c),D=sulky(c),st=K?`, en surchauffe, revient ${restT(c)}`:(f?`, ${flT(f)}`:'')+(D?`, délaissé, part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}`:''),
-    h=`<button class="cw${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${shyOf(c)?', shiny':''}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">Surchauffe</span>${flm(2,true)}<span class="kr">revient ${restT(c)}</span></span>`:''}${fOn(r)&&!K?`<span class="hp" style="--h:${f/FMAX}">${flm(f)}</span>`:''}${D&&!K?`<span class="dl">Délaissé</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
+  const card=c=>{const L=legend(c),K=ko(c),f=K?0:fat(c),D=sulky(c),st=K?`, ${acc(c,'surmené')}, revient ${restT(c)}`:(f?`, ${flT(f)}`:'')+(D?`, ${acc(c,'délaissé')}, part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}`:''),
+    h=`<button class="cw${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}${f?' hot':''}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${shyOf(c)?', shiny':''}${L?', légende':''}${st} : ouvrir sa fiche"><span class="cd hb" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}${f?`;--h:${f/FMAX}`:''}">${f?'<span class="heat"></span>':''}${K?'<span class="kov"></span>':D?'<span class="sulkov"></span>':''}${L?'<span class="shn"></span>':''}<b><span class="nt">${esc(dn(c))}</span></b>${pill(bld(c))}${K?`<span class="kot"><span class="kt">${fzL(c)}</span>${flm(2,true)}<span class="kr">revient ${restC(c)}</span></span>`:''}${fOn(r)&&!K?`<span class="hp" style="--h:${f/FMAX}">${flm(f)}</span>`:''}${D&&!K?`<span class="dl">${acc(c,'Délaissé')}</span><span class="dlc">part dans<span class="dt">${'<span class="sg"></span>'.repeat(leaveIn(c))}</span></span>`:''}</span></button>`;return L?`<span class="lgw">${h}${GEMS}</span>`:h};
   $('ovBody').innerHTML=`<div class="thead"><h2>Équipe<small>${r.team.length} / 5</small></h2><button class="close" aria-label="Fermer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
   ${r.team.length?`<div class="tlist">${r.team.map(card).join('')}</div><p class="pchint">Clic sur un champion : sa fiche</p>`:'<p class="tempty">Plus personne debout.</p>'}`;
-  const B=$('ovBody');B.querySelector('.close').onclick=close;
+  const B=$('ovBody');B.querySelector('.close').onclick=closeS;
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{SFX.team();openFiche(b.dataset.c)});
   ov.hidden=false;fitNames(B);SFX.team();
 }
@@ -2049,15 +2057,15 @@ function openFiche(c){
   const pen='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
   const X='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   const n=nick(c),L=legend(c),K=ko(c),f=fat(c),D=sulky(c)&&!K,ux=uxOf(c,skinOf(c)),mn=ux?null:evMenace(c),evL=ux||mn?`<p class="fev${ux?'':' al'}" id="fEv"><b>Évolution ${ux?'instable':'menacée'}</b> ${esc(EVR[ux?ux[0]:mn][0])} : ${esc(EVR[ux?ux[0]:mn][1])}${ux?'':' Un top 1 avant la prochaine évolution efface la faute.'}</p>`:'';
-  const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz">${flm(K?2:f,K)}<b>${K?'Surchauffe':'Fatigue'}</b><em>${K?'revient '+restT(c):f?'s\u2019éteint '+restT(c):'reposé'}</em></div>`:'';
+  const fzRow=fOn(r)?`<div class="fzrow${f||K?'':' z'}" id="fFz">${flm(K?2:f,K)}<b>${K?fzL(c):'Fatigue'}</b><em>${K?'revient '+restC(c):f?'s\u2019éteint '+restC(c):'reposé'}</em></div>`:'';
   $('ovBody').innerHTML=`<div class="fhead"><button id="fBack" aria-label="Retour à l'équipe"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fClose" aria-label="Fermer">${X}</button></div>
-  ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}"><div class="fin">${shyOf(c)?'<span class="ivbadge ivfb">✦ Shiny</span>':''}${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?'<span class="sulkov"></span><span class="dl">Délaissé</span>':''}</div>
+  ${L?'<div class="lgw lgf">':''}<div class="fcard${L?' leg':''}${shyOf(c)?' shiny':''}${K?' ko':''}"><div class="fin">${shyOf(c)?'<span class="ivbadge ivfb">✦ Shiny</span>':''}${L?'<span class="shn"></span>':''}<div class="fpic" style="background-image:${artBg(c)};--vt:${vtBg(c,skinOf(c))}">${K?'<span class="kov"></span>':D?`<span class="sulkov"></span><span class="dl">${acc(c,'Délaissé')}</span>`:''}</div>
   <button class="fname" id="fName" aria-label="${n?'Modifier le surnom de '+esc(nm(c)):'Donner un surnom à '+esc(nm(c))}"><b>${esc(n||nm(c))}</b></button>${D?`<div class="fdl" id="fDl"><b>Part dans ${leaveIn(c)} game${leaveIn(c)>1?'s':''}</b> sans être joué</div>`:''}
   <div class="fstats"><div><b id="fW">${wins}</b><i>Victoire${wins>1?'s':''}</i></div><div><b id="fT">${tops}</b><i>Top 1</i></div></div>${frise(c)}${evL}</div></div>${L?GEMS+'</div>':''}
   <div class="frows"><button class="frow fix" data-k="skin"><i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.5l-4 4 1 5.8-5-2.8-5 2.8 1-5.8-4-4 5.4-.9z"/></svg></i><b>Skin</b><em id="fSkin">${esc(skinName(c))}</em><span class="ch" aria-hidden="true"></span></button>
   <button class="frow${canForge(c)?'':' lock'}" data-k="build"><i>${bico(BI[bld(c)]?bld(c):'AD',18)}</i><b>Build</b><em class="bp" id="fBuild">${esc(bld(c))}</em><span class="ch" aria-hidden="true">${canForge(c)?'›':''}</span></button>${fzRow}</div>`;
   const B=$('ovBody');
-  $('fBack').onclick=()=>openTeam();$('fClose').onclick=close;
+  $('fBack').onclick=()=>openTeam();$('fClose').onclick=closeS;
   const dis=x=>{let t=B.querySelector('.ftoast');if(!t){t=document.createElement('div');t.className='ftoast';t.setAttribute('role','status');B.appendChild(t)}t.textContent=x;clearTimeout(t._t);t._t=setTimeout(()=>t.remove(),1800)};
   B.querySelector('.frow[data-k=skin]').onclick=()=>{SFX.tap();dis('Le skin change en évoluant')};
   B.querySelector('.frow[data-k=build]').onclick=()=>{SFX.tap();if(canForge(c))return openBuilds(c);dis(pnLock(c))};
@@ -2081,7 +2089,7 @@ function openBuilds(c,pre){
   <button class="big" id="bOk">Build actuel</button>`;
   const upd=()=>{B.querySelectorAll('.brw').forEach(t=>{const on=t.dataset.b===sel;t.classList.toggle('on',on);t.setAttribute('aria-checked',on)});const ok=$('bOk');ok.disabled=!sel;ok.textContent=sel?'Prendre '+sel:'Build actuel'};
   B.querySelectorAll('.brw').forEach(t=>t.onclick=()=>{if(t.dataset.b===cur)return;sel=t.dataset.b;SFX.tap();upd()});
-  $('bBack').onclick=()=>{SFX.tap();openFiche(c)};$('bClose').onclick=close;
+  $('bBack').onclick=()=>{SFX.tap();openFiche(c)};$('bClose').onclick=closeS;
   const apply=()=>{r.build=r.build||{};r.build[c]=sel;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();SFX.forge();buzz(25);openFiche(c)};
   $('bOk').onclick=()=>{if(!sel)return;if(free)return apply();const s2=sel;
     modal('Changement unique',c,'Passer en '+s2+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}])};
@@ -2123,14 +2131,14 @@ const pnCls=c=>(ko(c)?' ko':sulky(c)?' sul':'')+(shyOf(c)?' shy':'')+(legend(c)?
 const pnGames=n=>`${n} game${n>1?'s':''}`;
 function pnCard(c){
   const K=ko(c),f=K?0:fat(c),D=sulky(c)&&!K,L=legend(c),S1=shyOf(c);
-  return `<button class="pnw${pnCls(c)}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${S1?', shiny':''}${L?', légende':''}${K?`, en surchauffe, revient ${restT(c)}`:f?`, ${flT(f)}`:''}${D?`, délaissé, part dans ${pnGames(leaveIn(c))}`:''}"><i><u><span class="pni" style="background-image:${vtBg(c,skinOf(c))}"></span>${f?'<span class="pnh"></span>':''}${K?`<span class="kk">Surchauffe${flm(2,true)}<small>${restT(c)}</small></span>`:''}${D?'<span class="png d">Délaissé</span>':''}${fOn(S.run)&&S.run.team.includes(c)&&!K?`<span class="png f${f?'':' z'}">${flm(f)}</span>`:''}${pnFrame(230,356,.6,K?'ko':S1?'shy':L?'leg':'or')}<span class="nn"><span class="pntx">${esc(dn(c))}</span></span></u></i></button>`;
+  return `<button class="pnw${pnCls(c)}" data-c="${esc(c)}"${f?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}${S1?', shiny':''}${L?', légende':''}${K?`, ${acc(c,'surmené')}, revient ${restT(c)}`:f?`, ${flT(f)}`:''}${D?`, ${acc(c,'délaissé')}, part dans ${pnGames(leaveIn(c))}`:''}"><i><u><span class="pni" style="background-image:${vtBg(c,skinOf(c))}"></span>${f?'<span class="pnh"></span>':''}${K?`<span class="kk">${fzL(c)}</span>`:''}${D?`<span class="png d">${acc(c,'Délaissé')}</span>`:''}${pnFrame(230,356,.6,K?'ko':S1?'shy':L?'leg':'or')}<span class="nn"><span class="pntx">${esc(dn(c))}</span></span></u></i>${fOn(S.run)&&S.run.team.includes(c)&&(K||f)?`<span class="pnfl">${flm(K?2:f,K)}</span>`:''}</button>`;
 }
 function pnTop(c){
   const r=S.run,w=cwins(c),wins=r.log.filter(l=>l.c===c&&l.r==='V').length,tops=r.log.filter(l=>l.c===c&&l.r==='V'&&l.top).length,K=ko(c),f=fat(c),D=sulky(c)&&!K,S1=shyOf(c),free=canForge(c),b=bld(c),k=pnK(),ux=uxOf(c,skinOf(c)),mn=evMenace(c);
   const d='M'+PNX.map((x,i)=>(x*k).toFixed(1)+' '+PNY[i]).join('L');
   const rk=PNR.map(([v,n],i)=>{const on=w>=v,cur=on&&(i===PNR.length-1||w<PNR[i+1][0]);return `<button class="pnk${on?' y':''}${cur?' z':''}${ux&&ux[3]===v?' bad':''}" data-r="${i}" aria-expanded="false" aria-label="${n}${v?`, ${v} victoires`:''}${on?', atteint':''}" style="left:${PNX[i]/19.2}%;top:calc(${PNY[i]-54} * var(--u))">${v?`<em>${v}</em>`:''}${pnMed(v,on)}<b>${n}</b></button>`}).join('');
   const ho=S1?`<div class="pno" aria-hidden="true">${[[22,20],[31,38],[40,12],[63,17],[70,34],[57,40],[78,22],[35,27]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${(i*.37).toFixed(2)}s"></i>`).join('')}</div>`:'';
-  const st=(K?`<span class="r" id="fFz">${flm(2,true)}Surchauffe · revient ${restT(c)} champion${rest(c)>1?'s':''}</span>`:D?`<span class="r">Délaissé · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)&&!K?`<span${f?' class="h"':''} id="fFz">${flm(f)}${f?`s\u2019éteint ${restT(c)} champion${rest(c)>1?'s':''}`:'Reposé'}</span>`:'')+(ux?evBul(ux[0],ux[3]===PE):mn?evBul(mn,0,1):'');
+  const st=(D?`<span class="r">${acc(c,'Délaissé')} · part dans ${pnGames(leaveIn(c))}</span>`:'')+(fOn(r)?`<span class="fzt${K?' r':f?' h':''}" id="fFz" tabindex="0" aria-describedby="fzB">${K||f?flm(K?2:f,K):''}${fzL(c)}<span class="evb" id="fzB" role="tooltip">${fzP(c)}</span></span>`:'')+(ux?evBul(ux[0],ux[3]===PE):mn?evBul(mn,0,1):'');
   return `${ux&&!ivReduced()?'<canvas width="1280" height="720"':'<div'} class="pnf${K?' ko':D?' sul':''}" style="background-image:${artBg(c)}"></${ux&&!ivReduced()?'canvas':'div'}>${ho}
   <svg class="pnm" viewBox="0 0 ${(1920*k).toFixed(1)} 1080" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pnga" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="1000"><stop offset="0" stop-color="#4A5C84" stop-opacity=".94"/><stop offset=".45" stop-color="#1A2540" stop-opacity=".74"/><stop offset="1" stop-color="#0A0F1B" stop-opacity=".95"/></linearGradient><linearGradient id="pngb" gradientUnits="userSpaceOnUse" x1="0" y1="260" x2="0" y2="900"><stop offset="0" stop-color="#2B3857" stop-opacity=".55"/><stop offset="1" stop-color="#0E1524" stop-opacity=".2"/></linearGradient><linearGradient id="pnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEDBE"/><stop offset=".5" stop-color="#D5AF55"/><stop offset="1" stop-color="#8A6628"/></linearGradient></defs>
   <g transform="scale(${k.toFixed(4)} 1)"><path fill="url(#pngb)" d="M0 500L90 430 170 470 290 380 400 460 470 440 620 540 690 640 760 1080H1290L1400 620 1500 420 1580 380 1700 340 1840 300 1920 340V1080H0z"/>
@@ -2167,7 +2175,7 @@ function pnFit(){
 }
 function pnShow(c){/* change de champion sans redessiner les cartes */
   PNC=c;PNZ=-1;PNO=false;const B=$('ovBody');$('pnA').innerHTML=pnTop(c);B.querySelectorAll('.pnw').forEach(b=>{const on=b.dataset.c===c;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});pnPop();
-  $('fClose').onclick=close;$('fName').onclick=()=>{SFX.tap();pnShut();editNick(c)};
+  $('fClose').onclick=closeS;$('fName').onclick=()=>{SFX.tap();pnShut();editNick(c)};
   $('pnB').onclick=()=>{SFX.tap();if(!canForge(c)){pnShut();return pnToast(pnLock(c))}PNZ=-1;PNO=!PNO;pnPop()};
   B.querySelectorAll('.pnk').forEach(b=>b.onclick=()=>{SFX.tap();PNO=false;PNZ=PNZ===+b.dataset.r?-1:+b.dataset.r;pnPop()});
   pnFit();pnAnim(c);
@@ -2344,7 +2352,7 @@ function openExport(){SFX.tap();
   <div class="svcol"><button class="big" id="svFile">${svShare()?'Partager le fichier':'Enregistrer le fichier'}</button><button class="ghost" id="svCode">Copier le code</button></div>
   <textarea id="svOut" class="svta" readonly hidden aria-label="Code de sauvegarde"></textarea><p id="svMsg" class="svmsg" hidden></p>
   <div class="svcol"><button class="ghost" id="svX">Fermer</button></div>`,B=>{
-  B.querySelector('#svX').onclick=close;
+  B.querySelector('#svX').onclick=closeS;
   B.querySelector('#svFile').onclick=()=>{SFX.tap();svFile()};
   B.querySelector('#svCode').onclick=async()=>{const c=await svEncode(svData()),ta=B.querySelector('#svOut'),m=B.querySelector('#svMsg');ta.value=c;ta.hidden=false;m.hidden=false;
     let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(_){}}
@@ -2357,7 +2365,7 @@ function svConfirm(o){const r=o.save.run,m=svMerge(o),cur=S.run&&!S.run.archived
   svBox('Sauvegarde','Importer cette sauvegarde ?',`<p class="svsum"><b>Sauvegarde du ${esc(o.at||'?')}</b><br>${esc(runT)}<br>Panthéon : ${m.add?'+'+m.add+' run'+(m.add>1?'s':''):'rien de nouveau'}</p>
   <p>${cur?'Ta run actuelle sera remplacée. ':''}Ton Panthéon est complété, rien n’y est perdu. Une copie de secours est gardée.</p>
   <div class="row2"><button class="ghost" id="svNo">Annuler</button><button class="big" id="svYes">Importer</button></div>`,B=>{
-  B.querySelector('#svNo').onclick=close;B.querySelector('#svYes').onclick=()=>{SFX.cap();svApply(o)}})}
+  B.querySelector('#svNo').onclick=closeS;B.querySelector('#svYes').onclick=()=>{SFX.cap();svApply(o)}})}
 function openImport(){SFX.tap();
   svBox('Sauvegarde','Importer',`<div class="svcol"><button class="big" id="svPick">Choisir un fichier</button><input type="file" id="svIn" accept=".json,application/json" hidden></div>
   <p class="svor">ou colle un code</p><textarea id="svTa" class="svta" placeholder="NZ1.…" aria-label="Code de sauvegarde"></textarea>
@@ -2365,7 +2373,7 @@ function openImport(){SFX.tap();
   <div class="row2"><button class="ghost" id="svX">Annuler</button><button class="ghost" id="svGo">Importer le code</button></div>`,B=>{
   const err=t=>{const e=B.querySelector('#svErr');e.textContent=t;e.hidden=false;SFX.tap()};
   const take=async txt=>{let o=null;try{o=await svDecode(txt)}catch(e){}if(!svOk(o))return err('Ce n’est pas une sauvegarde Nuzlocke (fichier ou code incomplet ?). Rien n’a été changé.');svConfirm(o)};
-  B.querySelector('#svX').onclick=close;
+  B.querySelector('#svX').onclick=closeS;
   B.querySelector('#svPick').onclick=()=>B.querySelector('#svIn').click();
   B.querySelector('#svIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>20e6)return err('Fichier trop gros pour être une sauvegarde.');f.text().then(take,()=>err('Lecture du fichier impossible.'))};
   B.querySelector('#svGo').onclick=()=>{const t=B.querySelector('#svTa').value;if(!t.trim())return err('Colle d’abord le code.');take(t)}})}
@@ -2476,7 +2484,7 @@ ${chain(11,H*.72,H*.2,7,'#141D30')}${chain(57,H*.86,H*.15,9,'#0F1726')}</svg>`;
 function pcTeamR(){
   const el=$('pcTeam'),r=S.run;if(!r||!r.team.length||!isPC()){el.innerHTML='';return}
   el.innerHTML=r.team.map(c=>{const K=ko(c),f=K?FMAX:fat(c),D=sulky(c)&&!K;
-    return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?', en surchauffe':f?', '+flT(f):''}${D?', délaissé':''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${flm(f,K)}</span>`:''}</button>${D?'<span class="pcdl">Délaissé</span>':''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
+    return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?acc(c,', surmené'):f?', '+flT(f):''}${D?acc(c,', délaissé'):''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${flm(f,K)}</span>`:''}</button>${D?`<span class="pcdl">${acc(c,'Délaissé')}</span>`:''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
   el.querySelectorAll('.pcm').forEach(b=>b.onclick=()=>{if(!$('ov').hidden&&!pcClosable())return;pcCloseAll();SFX.team();openFiche(b.dataset.c)});
 }
 /* survol d'une game du sentier : bulle */

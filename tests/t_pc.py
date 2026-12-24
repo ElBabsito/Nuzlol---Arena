@@ -94,7 +94,7 @@ with sync_playwright() as p:
         chk(pg.locator('#pcTeam .pcw:nth-child(2) .pcf .fl1').count() == 1, f'{tag} 1 flamme')
         chk(pg.locator('#pcTeam .pcw:nth-child(3) .pcf').count() == 0, f'{tag} pas de badge sans fatigue')
         dl = pg.locator('#pcTeam .pcw:nth-child(5) .pcdl')
-        chk(dl.count() == 1 and dl.inner_text().lower() == 'délaissé', f'{tag} étiquette Délaissé')
+        chk(dl.count() == 1 and dl.inner_text().lower() in ('délaissé', 'délaissée'), f'{tag} étiquette Délaissé')
         dlb = dl.bounding_box(); chk(dlb and dlb['x'] > pcb[4][0] + 62, f'{tag} Délaissé à droite du médaillon')
         chk(not pg.locator('#pcTeam .pcw:nth-child(3) .pctt').is_visible(), f'{tag} bulle cachée sans survol')
         pg.hover('#pcTeam .pcw:nth-child(3) .pcm'); pg.wait_for_timeout(200)
