@@ -36,9 +36,14 @@ def herse(f):
     return a
 # herse lente : le bruit de levée du jeu (ar-d) ralenti, puis le choc à 2,5 s
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',S+'ar-d.mp3','-filter_complex','[0:a]asplit[p][q];[p]atrim=0:1.1,atempo=0.76,afade=t=out:st=1.3:d=0.14,adelay=60:all=1[u];[q]atrim=1.14,asetpts=PTS-STARTPTS,adelay=2490:all=1[v];[u][v]amix=inputs=2:normalize=0:duration=longest[a]','-map','[a]','/tmp/ad/ad-h.wav'],check=True)
-N={'G':'4-Enferme-derriere-la-herse'}
-for V in 'G':
-    n,l,v0=json.load(open(f'/tmp/ad/film1600-{V}.json'));l=[('ad-h' if x[0]=='ar-d' else x[0],x[1]) for x in l if x[0]!='vent'];d=n/30;inp=['-framerate','30','-i',f'/tmp/ad/film1600-{V}/%04d.jpg','-stream_loop','-1','-i',S+'amb.mp3'];f=[f'[1:a]atrim=0:{d},volume=0.35[m0]'];k=['[m0]']
+def bouclier():
+    d=2.2;n=int(d*SR);t=np.arange(n)/SR;a=np.zeros(n)
+    for f,g,q in ((98,.5,.7),(196,.7,.9),(293.7,.5,.8),(392,.45,.8),(587.3,.28,.6),(880,.12,.4),(1174,.08,.3)):a+=np.sin(6.283*f*t*(1+.0006*np.sin(6.283*4*t)))*np.exp(-np.maximum(t-.34,0)/q)*np.interp(t,[0,.3,.36],[0,.25,1])*g
+    m=int(.4*SR);u=np.arange(m)/SR;add(a,band(m,300,2500)*np.exp(-u/.05),.33,.8);v=int(.36*SR);add(a,band(v,500,4000)*np.linspace(0,1,v)**2,0,.5);return a
+w('ad-s',bouclier(),.6)
+N={'G':'4-Enferme-derriere-la-herse','S':'5-Bouclier'}
+for V in 'GS':
+    n,l,v0=json.load(open(f'/tmp/ad/film1600-{V}.json'));l=[('ad-h' if x[0]=='ar-d' else x[0],x[1]) for x in l if x[0]!='vent'];l+=[('ar-v',next(x[1] for x in l if x[0]=='ad-h')+7000)] if V=='S' else [];d=n/30;inp=['-framerate','30','-i',f'/tmp/ad/film1600-{V}/%04d.jpg','-stream_loop','-1','-i',S+'amb.mp3'];f=[f'[1:a]atrim=0:{d},volume=0.35[m0]'];k=['[m0]']
     for i,(s,t) in enumerate(l):
         p=f'/tmp/ad/{s}.wav';inp+=['-i',p if os.path.exists(p) else S+s+'.mp3'];f.append(f'[{i+2}:a]volume={.7 if s=="lose" else 1},adelay={max(0,int(t-v0))}:all=1[s{i}]');k.append(f'[s{i}]')
     f.append(''.join(k)+f'amix=inputs={len(k)}:normalize=0:duration=longest,atrim=0:{d},alimiter=limit=0.95,afade=t=out:st={d-.5}:d=0.5,aformat=sample_rates=44100:channel_layouts=stereo[a]')

@@ -14,8 +14,10 @@ rep("else{if(q<.95){y=152*sm(.1,.8,q)+(q>.8?Math.sin(q*90)*1.6:0)}else{const z=q
 rep("l=.42+.3*sm(.1,.8,q)*(1-sm(.95,1.15,q))-.34*sm(1.1,1.35,q);f=.86+.15*sm(.1,.8,q)-.62*sm(1.12,1.5,q)}","l=.42+.3*sm(.1,1.4,q)*(1-sm(2.3,2.5,q))-.34*sm(2.45,3.3,q);f=.86+.15*sm(.1,1.4,q)-.62*sm(2.47,3.4,q)}")
 rep("if((k==='d'||k==='e')&&q>1.15&&!hit)","if((k==='d'||k==='e')&&q>(k==='d'?2.5:1.15)&&!hit)")
 rep("z=kd?q-1.15:","z=kd?q-(k==='d'?2.5:1.15):")
+rep("sm(2.47,3.4,q)}","sm(2.47,3.4,q);if(window.__SH&&q>6.9){const u=sm(7.05,8.25,q);y=404*u+(u>0&&u<1?Math.abs(Math.sin(u*26))*4:0);l+=.95*sm(7.15,8.85,q);f+=.9*sm(7.15,8.65,q)}}")
+NICK=os.environ.get('NICK','')
 SEED="(()=>{let s=12345;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();"
-rr=run(8,bon={});rr.pop('ev');rr['active']='Jinx';rr['ar']={'g':8,'c':'Jinx'}
+rr=run(8,bon={});rr.pop('ev');rr['active']='Jinx';rr.update(nick={'Jinx':NICK}) if NICK else None;rr['ar']={'g':8,'c':'Jinx'}
 def page(b,clk=True):
     c=b.new_context(viewport={'width':W,'height':H},service_workers='block')
     if clk:c.add_init_script(CLK)
@@ -27,14 +29,14 @@ with sync_playwright() as p:
     c,pg=page(b,False);pg.evaluate("""()=>{const h=__E("pnCard('Jinx')").replace(/^<button/,'<span').replace(/<\\/button>$/,'</span>');const d=document.createElement('div');d.innerHTML='<div class="rc arn p2" style="background:none;position:fixed;inset:0;--u:4.02px;--m:'+(600/166)+'px;"><span class="sth" id="K" style="animation:none;left:0;margin:0;bottom:auto;top:0">'+h+'</span></div>';document.body.style.cssText='background:none!important';document.documentElement.style.cssText='background:none!important';[...document.body.children].forEach(e=>e.style.display='none');document.body.appendChild(d);const s=document.createElement('style');s.textContent='html,body,body::before,body::after{background:none!important}.arn::after{display:none}';document.head.appendChild(s)}""")
     pg.set_viewport_size({'width':700,'height':1000});pg.wait_for_timeout(900);k=pg.locator('#K').bounding_box();print(k)
     pg.screenshot(path='/tmp/ad/card.png',omit_background=True,clip=k);c.close()
-    CARD='data:image/png;base64,'+base64.b64encode(open('/tmp/ad/card.png','rb').read()).decode();LEAD=[]
+    CARD='data:image/png;base64,'+base64.b64encode(open('/tmp/ad/card.png','rb').read()).decode();LEAD=[];SHI='data:image/png;base64,'+base64.b64encode(open('/tmp/ad/shield.png','rb').read()).decode()
     for V in VS:
-        c,pg=page(b);pg.evaluate("([v,k,s,t])=>{window.__V=v;window.__CARD=k;window.__TXT=t;eval(s)}",[V,CARD,open('/home/claude/w/ad/grille.js').read(),"<h2>Jinx est tombée</h2><p>5e place · game 8 · 2 victoires</p>"])
+        c,pg=page(b);pg.evaluate("([v,k,s,t])=>{window.__V=v;window.__CARD=k;window.__SH=%s;window.__SHI='%s';window.__TXT=t;eval(s)}"%("1" if V=="S" else "0",SHI),[V,CARD,open('/home/claude/w/ad/grille.js').read(),"<h2>Sauvée</h2>" if V=="S" else f"<h2>{NICK or 'Jinx'}</h2><p>est tombée</p>"])
         pg.evaluate("__E('gameMenu()')");pg.wait_for_selector('.st');pg.wait_for_timeout(700);pg.click('.st[data-p="5"]');pg.wait_for_timeout(600)
         pg.evaluate(SEED+"window.__vt0(performance.now());window.__on=1;window.__log.length=0");pg.wait_for_timeout(150);cd=c.new_cdp_session(pg);F=[]
         V0=pg.evaluate('__vtn()');z=pg.locator('#gV').bounding_box();cx,cy=z['x']+z['width']/2,z['y']+z['height']/2
-        PRE=20;IMP=PRE+17;N=IMP+int(9*30)
-        KEEP=set(range(N)) if MODE=='film' else {IMP+int(30*z) for z in (.2,.6,.9,1.3,1.9,2.4,2.55,3.3,3.9,4.5,5.1,5.7,6.3,6.8,8.5)}
+        PRE=20;IMP=PRE+17;N=IMP+int((11.2 if V=='S' else 9)*30)
+        KEEP=set(range(int(os.environ.get('FROM','0')),N)) if MODE=='film' else {IMP+int(30*z) for z in ((3.3,4,4.2,4.35,4.7,5.1,5.7,6.3,6.9,7.4,7.9,8.3,8.7,9.2,10.8) if V=='S' else (6.8,8.5))}
         for i in range(N):
             if i==PRE:pg.evaluate("document.querySelector('#gV').click()")
             u=min(1,i/14);u=u*u*(3-2*u)
