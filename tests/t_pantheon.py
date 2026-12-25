@@ -83,14 +83,14 @@ with sync_playwright() as p:
     reset(pg, mk(8, n=3), {'next': 4, 'runs': []}); hide(pg)
     pg.click('.fb[data-p=opts]'); pg.wait_for_timeout(200); pg.click('#quit'); pg.wait_for_timeout(200)
     t = pg.inner_text('#ovBody'); chk('Panthéon' in t and 'effacée' not in t, 'texte d\'abandon mis à jour')
-    chk([x.inner_text() for x in pg.locator('#ovBody button').all()] == ['Annuler', 'Sans garder', 'Abandonner et garder'], '3 boutons d\'abandon')
+    chk([x.inner_text() for x in pg.locator('#ovBody button').all()] == ['Abandonner et garder', 'Sans garder', 'Annuler'], '3 boutons d\'abandon')
     btn(pg, 'Abandonner et garder'); chk([(x['n'], x['st']) for x in pn(pg)['runs']] == [(3, 'ab')] and st(pg) is None, 'abandon gardé')
     reset(pg, mk(8, n=3), {'next': 4, 'runs': []}); hide(pg)
     pg.click('.fb[data-p=opts]'); pg.wait_for_timeout(200); pg.click('#quit'); pg.wait_for_timeout(200); btn(pg, 'Sans garder')
     chk(pn(pg)['runs'] == [] and st(pg) is None, 'abandon sans garder')
     reset(pg, mk(0, team=['Ahri'], n=3), {'next': 4, 'runs': []}); hide(pg)
     pg.click('.fb[data-p=opts]'); pg.wait_for_timeout(200); pg.click('#quit'); pg.wait_for_timeout(200)
-    chk([x.inner_text() for x in pg.locator('#ovBody button').all()] == ['Annuler', 'Abandonner'], 'game 0 : 2 boutons')
+    chk([x.inner_text() for x in pg.locator('#ovBody button').all()] == ['Abandonner', 'Annuler'], 'game 0 : 2 boutons')
     btn(pg, 'Abandonner'); chk(pn(pg)['runs'] == [], 'run sans game jamais gardée')
 
     # 6. liste, records, fiche, montagne souvenir, rejouer, retirer

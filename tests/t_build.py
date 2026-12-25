@@ -25,8 +25,8 @@ with sync_playwright() as p:
     pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.set_default_timeout(4000)
     pg.goto(URL);pg.evaluate("localStorage.removeItem('nuzlocke-arena-v2')");pg.reload()
     # 1) données : 173 champions, noms de builds valides, Enclume jamais stocké dans la liste
-    D=pg.evaluate("(()=>{const s=document.scripts[0].textContent;return JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1])})()")
-    IDS=pg.evaluate("(()=>{const s=document.scripts[0].textContent;return JSON.parse(s.match(/const LIST=(\\[\\[.*?\\]\\]);/)[1]).map(x=>x[0])})()")
+    D=pg.evaluate("(()=>{const s=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('const BUILDS='));return JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1])})()")
+    IDS=pg.evaluate("(()=>{const s=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('const BUILDS='));return JSON.parse(s.match(/const LIST=(\\[\\[.*?\\]\\]);/)[1]).map(x=>x[0])})()")
     chk(len(D)==173 and set(D)==set(IDS),f'BUILDS couvre {len(D)} champions')
     for k,v in D.items():
         l=v.split('|');chk(l and all(x in OK-{'Enclume'} for x in l) and len(set(l))==len(l),f'builds invalides {k}: {v}')
@@ -34,14 +34,14 @@ with sync_playwright() as p:
     for k,v in spot.items():chk(sorted(D.get(k,'').split('|'))==sorted(v),f'liste {k}: {D.get(k)} au lieu de {v}')
     # 2) tirage : part d'Enclume ~20 % et tirage égal parmi les autres (vraie fonction de la page)
     for cid in ['Ahri','MasterYi','Taric','Locke']:
-        res=pg.evaluate("""id=>{const s=document.scripts[0].textContent;const B=JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1]);
+        res=pg.evaluate("""id=>{const s=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('const BUILDS='));const B=JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1]);
           const pick=a=>a[Math.floor(Math.random()*a.length)];const f=new Function('BUILDS','pick','return '+s.match(/const drawBuild=(id=>\\{.*?\\});/)[1]);const d=f(B,pick);
           const c={};for(let i=0;i<100000;i++){const x=d(id);c[x]=(c[x]||0)+1}return c}""",cid)
         tot=sum(res.values());enc=res.get('Enclume',0)/tot;oth=[k for k in res if k!='Enclume']
         chk(.19<enc<.21,f'{cid}: Enclume {enc:.3f}')
         chk(set(oth)==set(D[cid].split('|')),f'{cid}: builds tirés {oth}')
         for k in oth:chk(abs(res[k]/tot-.8/len(oth))<.012,f'{cid}: {k} {res[k]/tot:.3f}')
-    allres=pg.evaluate("""()=>{const s=document.scripts[0].textContent;const B=JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1]);const pick=a=>a[Math.floor(Math.random()*a.length)];
+    allres=pg.evaluate("""()=>{const s=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('const BUILDS='));const B=JSON.parse(s.match(/const BUILDS=(\\{.*?\\});/)[1]);const pick=a=>a[Math.floor(Math.random()*a.length)];
       const d=new Function('BUILDS','pick','return '+s.match(/const drawBuild=(id=>\\{.*?\\});/)[1])(B,pick);const o={};for(const k in B){const z=new Set();for(let i=0;i<400;i++)z.add(d(k));o[k]=[...z]}return o}""")
     for k,v in allres.items():chk(set(v)==set(D[k].split('|'))|{'Enclume'},f'tirage incomplet {k}: {v}')
     # 3) starter : une pastille par carte, build gardé = build affiché (40 runs)

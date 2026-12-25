@@ -626,7 +626,7 @@ button.arb{cursor:pointer}button.arb:hover{background:linear-gradient(90deg,tran
 .arn.sink .st{transition:transform .5s calc(var(--i)*.03s) cubic-bezier(.6,0,.9,.5),opacity .35s calc(.15s + var(--i)*.03s);transform:translateY(calc(230*var(--m)));opacity:0;animation:none}.arn.sink .arw,.arn.sink .rcB2 .arR,.arn.sink .rcT,.arn.sink .arx{opacity:0;transition:opacity .2s;pointer-events:none}.arn.fin .rcB2{display:none}
 /* défaite dans l'arène */
 .addk{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(ellipse 62% 80% at 50% 50%,transparent 28%,rgba(5,7,14,.72) 85%)}
-.adt{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:5;text-align:center;white-space:nowrap;animation:adt .9s both}.adt::before{content:"";position:absolute;left:20%;right:20%;top:-45%;bottom:-45%;z-index:-1;background:radial-gradient(ellipse,rgba(5,7,14,.8),transparent 68%)}.adt.low{top:auto;bottom:calc(94*var(--b));transform:none}.adt.low::before{display:none}.adt h2{margin:0;font:700 calc(96*var(--b))/1.08 Cinzel,serif;color:#F3EAD6;text-shadow:0 2px 8px #000,0 0 40px #000}.adt.low h2{font-size:calc(58*var(--b))}
+.adt{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:5;text-align:center;white-space:nowrap;animation:adt .9s both}.adt::before{content:"";position:absolute;left:20%;right:20%;top:-45%;bottom:-45%;z-index:-1;background:radial-gradient(ellipse,rgba(5,7,14,.8),transparent 68%)}.adt.low{top:auto;bottom:calc(144*var(--b));transform:none}.adt.low::before{display:none}.adt h2{margin:0;font:700 calc(96*var(--b))/1.08 Cinzel,serif;color:#F3EAD6;text-shadow:0 2px 8px #000,0 0 40px #000}.adt.low h2{font-size:calc(54*var(--b))}
 .adt p{margin:calc(2*var(--b)) 0 0;font:600 calc(54*var(--b))/1.15 Cinzel,serif;color:#E9DDC0;text-shadow:0 2px 8px #000,0 0 30px #000}@keyframes adt{from{opacity:0;filter:blur(8px)}}
 .arn .adb{position:absolute;z-index:5;left:calc(70*var(--b));right:calc(70*var(--b));bottom:calc(24*var(--b));margin:0;animation:adt .7s .5s both}
 .arn.ent .arc{animation:none}.arn.ent .arc.go{z-index:5;transition:none}.arn.ent .arc:not(.go){opacity:0;transition:opacity .3s}.arn.ent .arR,.arn.ent .rcT,.arn.ent .arx,.arn.ent .ars{opacity:0;transition:opacity .25s;pointer-events:none}.arn.ent .rcB{pointer-events:none}
@@ -1740,9 +1740,9 @@ $('ov').onclick=e=>{if((e.target===$('ov')||isPC()&&e.target===$('ovBody')&&e.ta
 function modal(k,id,title,text,btns,dismiss){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
   $('ovBody').className='box';
-  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row2">${btns.map((b,i)=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row2">${btns.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
   $('ovBody').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{close();const f=btns[+el.dataset.i].f;f&&f()});
-  ov.hidden=false;$('ovBody').querySelector('button').focus();
+  ov.hidden=false;const an=btns.findIndex(b=>b.t==='Annuler');$('ovBody').querySelector(an<0?'button':`[data-i="${an}"]`).focus();
 }
 function sheet(title,html,bind){
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='1';
@@ -1757,7 +1757,7 @@ function chooser(o){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=o.dismiss?'1':'';$('ovBody').className='sel';
   const iv=o.inv||null;
   const card=c=>{const sh=iv&&iv.sh===c;return `<button class="pk cw${sh?' shiny':''}" data-c="${esc(c)}" aria-pressed="false" aria-label="${esc(nm(c))}${sh?', shiny, build et skin au choix':o.builds&&o.builds[c]?', build '+esc(o.builds[c]):''}"><span class="cd${o.builds&&o.builds[c]||sh?' hb':''}" style="background-image:url('art/${esc(c)}.webp');--vt:${gdBg(c)}">${sh?'<span class="ivbadge">✦ Shiny</span><span class="ivspk" style="left:14%;top:30%"></span><span class="ivspk" style="left:78%;top:22%;animation-delay:.5s"></span><span class="ivspk" style="left:60%;top:62%;animation-delay:1s"></span>':''}<b><span class="nt">${esc(nm(c))}</span></b>${sh?'<em class="bp ivbp top">Build et skin au choix</em>':pill(o.builds&&o.builds[c])}</span></button>`};
-  $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2>${o.head||''}<div class="cards n${o.ids.length}">${o.ids.map(card).join('')}</div><div class="selbar">${o.cancel?`<button class="ghost" id="${o.cancelId}">${esc(o.cancelT||'Annuler')}</button>`:''}<button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
+  $('ovBody').innerHTML=`<h2>${esc(o.title)}</h2>${o.head||''}<div class="cards n${o.ids.length}">${o.ids.map(card).join('')}</div><div class="selbar"><button class="capbtn big" id="${o.okId}" disabled>${esc(o.ok)}</button>${o.cancel?`<button class="ghost" id="${o.cancelId}">${esc(o.cancelT||'Annuler')}</button>`:''}${o.rerolls>0?`<button class="reroll" id="cpRe" aria-label="Relancer, ${o.rerolls} restante${o.rerolls>1?'s':''}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>Relancer<span class="badge">${o.rerolls}</span></button>`:''}</div>`;
   const B=$('ovBody');
   B.querySelectorAll('.cw').forEach(b=>b.onclick=()=>{if(B.classList.contains('ivon')||FL&&!FL.all())return;sel=b.dataset.c;B.classList.add('picked');B.querySelectorAll('.cw').forEach(x=>x.setAttribute('aria-pressed',x===b));const k=$(o.okId);k.disabled=false;k.textContent=o.ok;if(FL)SFX.jopen();else SFX.card()});
   $(o.okId).onclick=()=>{if(!sel)return;if(iv&&iv.sh===sel&&o.builds){const s0=sel;invClean();shinyBuild(s0,b=>{o.builds[s0]=b;shinySkin(s0,k=>{close();o.onOk(s0,k)})});return}close();o.onOk(sel)};
@@ -2100,7 +2100,7 @@ const h=(x,q)=>{if(!S)return;const dt=Math.max(0,Math.min(.05,q-S.lq));S.lq=q;S.
   const p=S.p=q<T_BURN?-.12:SH?-.1+.42*sm(T_BURN,T_BURN+1.05,q)*(1-sm(S1+.2,S2+.1,q))-.02*sm(S1,S2,q):-.1+1.13*Math.pow(Math.min(1,(q-T_BURN)/DUR),.86);step(S.back,dt,t);
   /* halo derrière lui, puis la carte */
   x.save();const lum=.5*(1-sm(2.5,3.6,q))+.34*(1-sm(.4,1,p));x.globalAlpha=lum*sm(0,.4,q);x.globalCompositeOperation='lighter';x.drawImage(spr('255,196,120'),o.x-CW*o.z*1.25,o.y-CH*o.z*.95,CW*o.z*2.5,CH*o.z*1.9);x.restore();
-  const oc=SH&&q>=S3+1.2;if(oc){const u=sm(S4,S5,q);o.y=lerp(o.y,378,u);o.z=lerp(1,1.04,u)+.05*Math.sin(u*Math.PI)}if(p<1.02&&!oc){x.save();x.globalAlpha=sm(.1,.8,q);x.translate(o.x,o.y);x.rotate(o.r);x.scale(o.z/Q,o.z/Q);const w=S.w,h=S.h;
+  const oc=SH&&q>=S3+1.2;if(oc){const u=sm(S4,S5,q);o.y=lerp(o.y,352,u);o.z=lerp(1,.98,u)+.05*Math.sin(u*Math.PI)}if(p<1.02&&!oc){x.save();x.globalAlpha=sm(.1,.8,q);x.translate(o.x,o.y);x.rotate(o.r);x.scale(o.z/Q,o.z/Q);const w=S.w,h=S.h;
     if(q<T_BURN){x.drawImage(S.C.T,-w/2,-h/2);const f=Math.min(.86,o.far*1.1);if(f>.01){x.globalAlpha*=f;x.drawImage(S.D,-w/2,-h/2)}}
     else{burn(S.C,p,o,.6);x.drawImage(S.C.O,-w/2,-h/2)}x.restore()}
   draw(x,S.back,t);
@@ -2165,7 +2165,7 @@ function arene(r,LK,gb,fogC){
     B.classList.add('fin','f-'+k);snd('ar-'+k);buzz(25);hx.end(k);setTimeout(()=>B.classList.contains('fin')&&B.classList.add('bye'),ART[k]-430);setTimeout(()=>{if(B.classList.contains('fin')&&!ov.hidden)done()},ART[k])};
   const h2=q('.rcT h2'),tit=()=>{h2.textContent=P2?dn(r.active)+" est dans l'arène":"Qui entre dans l'arène ?";h2.style.fontSize='';const w=()=>{const g=document.createRange();g.selectNodeContents(h2);return g.getBoundingClientRect().width};for(let z=40;w()>B.clientWidth*.8&&z>22;)h2.style.fontSize=`calc(${z-=2}*var(--b))`};
   const place=n=>{PL=n;const S=q('.ares'),v=$('gV');S.classList.toggle('pris',!!n);S.querySelectorAll('.st').forEach(x=>{const o=+x.dataset.p===n;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);const h=x.querySelector('.sth');if(h)h.remove();if(o)x.insertAdjacentHTML('afterbegin','<span class="sth" aria-hidden="true">'+pnCard(r.active).replace(/^<button/,'<span').replace(/<\/button>$/,'</span>').replace(/ (data-c|aria-label)="[^"]*"/g,'')+'</span>')});
-    v.disabled=!n;v.classList.toggle('r',n>3);v.textContent=n?'Valider : '+plL(n):'Choisis sa place';$('gI').textContent=n>3?loseInfo().t:'';if(n>3&&!calm&&!window.__nzArFast&&!(TX&&TX.c===r.active)){const c=r.active;TX={c,p:adTex(c,loseInfo().sh).catch(()=>null)}}};
+    v.disabled=!n;v.classList.toggle('r',n>3);v.textContent=n?'Valider':'Choisis sa place';if(n)v.setAttribute('aria-label','Valider la '+plL(n));else v.removeAttribute('aria-label');$('gI').textContent=n>3?loseInfo().t:'';if(n>3&&!calm&&!window.__nzArFast&&!(TX&&TX.c===r.active)){const c=r.active;TX={c,p:adTex(c,loseInfo().sh).catch(()=>null)}}};
   const phase=p=>{P2=p;B.classList.remove('ent');B.classList.toggle('p2',p);B.classList.toggle('p1',!p);place(0);tit()};tit();
   /* temps 1 → 2 : la carte part dans la lumière, la herse tombe derrière elle, l'escalier monte */
   $('gE').onclick=()=>{if(fin||P2||B.classList.contains('ent'))return;const c=r.active;r.ar={g:games(r)+1,c};save();if(calm||window.__nzArFast){hx.gate(false);SFX.card();return phase(true)}
@@ -2524,7 +2524,7 @@ function openBuilds(c,pre){
 function editNick(c){
   const r=S.run,B=$('ovBody'),n=nick(c);
   const w=document.createElement('div');w.className='nkov';
-  w.innerHTML=`<div class="nkbox" role="dialog" aria-label="Surnom"><span class="lbl">Surnom</span><h2>${esc(nm(c))}</h2><input id="nkIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${esc(nm(c))}" value="${esc(n)}" aria-label="Surnom de ${esc(nm(c))}"><div class="row2"><button class="ghost" id="nkNo">Annuler</button><button class="big" id="nkOk">Valider</button></div>${n?'<button class="nkdel" id="nkDel">Retirer le surnom</button>':''}</div>`;
+  w.innerHTML=`<div class="nkbox" role="dialog" aria-label="Surnom"><span class="lbl">Surnom</span><h2>${esc(nm(c))}</h2><input id="nkIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="${esc(nm(c))}" value="${esc(n)}" aria-label="Surnom de ${esc(nm(c))}"><div class="row2"><button class="big" id="nkOk">Valider</button><button class="ghost" id="nkNo">Annuler</button></div>${n?'<button class="nkdel" id="nkDel">Retirer le surnom</button>':''}</div>`;
   B.appendChild(w);const inp=w.querySelector('#nkIn');
   const done=v=>{v=(v||'').replace(/\s+/g,' ').trim().slice(0,16);r.nick=r.nick||{};if(!v||v===nm(c))delete r.nick[c];else r.nick[c]=v;save();SFX.nick();buzz(20);openFiche(c)};
   w.querySelector('#nkOk').onclick=()=>done(inp.value);
@@ -2624,7 +2624,7 @@ function openCampPC(quiet){
   const r=S.run,ov=$('ov'),B=$('ovBody');if(!r||!campDue(r)||(!quiet&&!ov.hidden&&B.className==='cscr'))return;
   const g=games(r),T=r.team,R=resv(r),E={};let sel=null,pg=0,D=null,skip=false,tp=0;
   ov.className='ov';ov.dataset.dismiss='';B.className='cscr';
-  B.innerHTML=`<div class="cps" role="group" aria-label="Camp de base"><div class="cpi"></div><div class="cpst" aria-hidden="true"></div><canvas id="cpF" width="500" height="520" aria-hidden="true"></canvas><div class="cpi" style="clip-path:${CPAV}"></div><div class="cplu" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div><div id="cpU"></div><div id="cpC">${[...T,...R].map(c=>`<div class="cpc" data-c="${esc(c)}"></div>`).join('')}<div class="cpri" aria-hidden="true">${CPRI.map(p=>`<div class="cpi" style="clip-path:${p}"></div>`).join('')}</div></div><button id="campGo">Reprendre l'ascension</button></div>`;
+  B.innerHTML=`<div class="cps" role="group" aria-label="Camp de base"><div class="cpi"></div><div class="cpst" aria-hidden="true"></div><canvas id="cpF" width="500" height="520" aria-hidden="true"></canvas><div class="cpi" style="clip-path:${CPAV}"></div><div class="cplu" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div><div id="cpU"></div><div id="cpC">${[...T,...R].map(c=>`<div class="cpc" data-c="${esc(c)}"></div>`).join('')}<div class="cpri" aria-hidden="true">${CPRI.map(p=>`<div class="cpi" style="clip-path:${p}"></div>`).join('')}</div></div><button class="big" id="campGo">Reprendre l'ascension</button></div>`;
   B.querySelectorAll('.cpc').forEach(e=>E[e.dataset.c]=e);
   const place=(e,x,y,k)=>{e.style.setProperty('--x',`calc(${x} * var(--u))`);e.style.setProperty('--y',`calc(${y} * var(--u))`);if(k)e.style.setProperty('--k',k)};
   const rp=i=>R.length<=3?[1507+(i-(R.length-1)/2)*190,650,172/230]:[1507+(i%3-1)*178,524+(i/3|0)*256,158/230];
@@ -2790,13 +2790,13 @@ function svConfirm(o){const r=o.save.run,m=svMerge(o),cur=S.run&&!S.run.archived
   const runT=r?`Run : game ${games(r)+(r.archived?0:1)}, ${r.team.length} champion${r.team.length>1?'s':''} debout`:'Pas de run en cours';
   svBox('Sauvegarde','Importer cette sauvegarde ?',`<p class="svsum"><b>Sauvegarde du ${esc(o.at||'?')}</b><br>${esc(runT)}<br>Panthéon : ${m.add?'+'+m.add+' run'+(m.add>1?'s':''):'rien de nouveau'}</p>
   <p>${cur?'Ta run actuelle sera remplacée. ':''}Ton Panthéon est complété, rien n’y est perdu. Une copie de secours est gardée.</p>
-  <div class="row2"><button class="ghost" id="svNo">Annuler</button><button class="big" id="svYes">Importer</button></div>`,B=>{
+  <div class="row2"><button class="big" id="svYes">Importer</button><button class="ghost" id="svNo">Annuler</button></div>`,B=>{
   B.querySelector('#svNo').onclick=closeS;B.querySelector('#svYes').onclick=()=>{SFX.cap();svApply(o)}})}
 function openImport(){SFX.tap();
   svBox('Sauvegarde','Importer',`<div class="svcol"><button class="big" id="svPick">Choisir un fichier</button><input type="file" id="svIn" accept=".json,application/json" hidden></div>
   <p class="svor">ou colle un code</p><textarea id="svTa" class="svta" placeholder="NZ1.…" aria-label="Code de sauvegarde"></textarea>
   <p id="svErr" class="svmsg err" hidden></p>
-  <div class="row2"><button class="ghost" id="svX">Annuler</button><button class="ghost" id="svGo">Importer le code</button></div>`,B=>{
+  <div class="row2"><button class="ghost" id="svGo">Importer le code</button><button class="ghost" id="svX">Annuler</button></div>`,B=>{
   const err=t=>{const e=B.querySelector('#svErr');e.textContent=t;e.hidden=false;SFX.tap()};
   const take=async txt=>{let o=null;try{o=await svDecode(txt)}catch(e){}if(!svOk(o))return err('Ce n’est pas une sauvegarde Nuzlocke (fichier ou code incomplet ?). Rien n’a été changé.');svConfirm(o)};
   B.querySelector('#svX').onclick=closeS;
@@ -3018,7 +3018,31 @@ html.ph .mtn .next{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:16px}
 html.ph .bk i{font-size:15px;min-width:21px;height:21px}
 html.ph .start{width:980px;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}html.ph .start .rules li{break-inside:avoid;margin-bottom:6px}
-html.ph .start button{font-size:18px}
+/* ===== BOUTONS « NUIT ET OR » (validés le 25/12), sur PC et téléphone en paysage : à peine plus grands que leur texte, centrés, deux boutons d'un même écran = même largeur (le plus grand).
+   Tout est en em : pour changer la taille d'un bouton, changer seulement son font-size. Les !important remplacent les anciens styles de chaque écran. ===== */
+@media(min-width:1024px){
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat){--bd:linear-gradient(135deg,#8A6D2B,#F3E2AE 50%,#8A6D2B);--bg:linear-gradient(180deg,#22304F,#111A2E);--li:rgba(230,203,134,.28);--tx:#F6E3AE;--c:.56em;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:.5em;width:auto!important;height:2.3em!important;min-height:0!important;padding:0 1.65em!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--bd)!important;color:var(--tx)!important;font-family:Cinzel,serif!important;font-weight:700!important;line-height:1!important;letter-spacing:.02em;white-space:nowrap;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));transition:filter .15s,opacity .2s!important}
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat)::before{content:"";position:absolute;z-index:-1;inset:max(1px,.09em);background:var(--bg);clip-path:inherit}
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat)::after{content:"";position:absolute;z-index:-1;inset:.26em;border:max(1px,.045em) solid var(--li);border-radius:.18em}
+button:is(.ghost,.ghost2){--bd:linear-gradient(135deg,#4A4736,#8D8262 50%,#4A4736);--bg:linear-gradient(180deg,#141C2E,#0B1120);--li:transparent;--tx:#BDB59F}
+button:is(.lose,.defeat,.rdel){--bd:linear-gradient(135deg,#6E2B24,#D98A78 50%,#6E2B24);--bg:linear-gradient(180deg,#3A1A22,#1D0D14);--li:rgba(240,170,150,.2);--tx:#F6CDBF}
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat):not(:disabled):hover{filter:brightness(1.22)!important}
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat):focus-visible{outline:none;--bd:linear-gradient(135deg,#F3E2AE,#FFF9E6 50%,#F3E2AE)}
+button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat):disabled{--bd:linear-gradient(135deg,#34332C,#57523F 50%,#34332C);--bg:linear-gradient(180deg,#141822,#0D1018);--li:transparent;--tx:#8C8671;opacity:1!important;cursor:default}
+/* rangées : même largeur pour tous, centrées */
+.arR,.arR.two,.arn .rcB2 .arR,.arn .adb,.rcA,.asm .asR,.sel .selbar{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr;width:max-content;max-width:none;gap:calc(26*var(--b,1px));margin-left:auto;margin-right:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
+.arn .rcB2 .arR,.arn .adb{left:0;right:0}
+.arR button,.rcA button,.asm .asR button{font-size:calc(23*var(--b))!important}.arn .rcB2 .arR{bottom:calc(27*var(--b))}
+.arn .adb button{font-size:calc(31*var(--b))!important}.arn .adb{bottom:calc(66*var(--b))}
+.sel .selbar{display:flex;justify-content:center;gap:calc(26*var(--u))}.sel .selbar>.reroll{--h:max(39px,calc(64.4*var(--u)));height:var(--h);width:var(--h);border:max(1px,calc(2*var(--u))) solid #C8A85A;border-radius:calc(8*var(--u));background:linear-gradient(180deg,#22304F,#111A2E);color:#F6E3AE}html.ph .sel .selbar>.reroll{--h:51px}.sel .selbar>.big,.sel .selbar>.ghost{flex:none;font-size:max(17px,calc(28*var(--u)))}
+.cscr #campGo{font-size:calc(28*var(--u))}
+.row2{width:max-content;max-width:100%;margin:0 auto;gap:14px}.svcol{display:grid;grid-template-columns:max-content;justify-content:center}.box button:is(.big,.ghost,.lose,.defeat,.win),.nkbox button:is(.big,.ghost){font-size:17px!important}.box{max-width:560px}.box>button:is(.big,.ghost){align-self:center}
+.start button:is(.big,.ghost){align-self:center;min-width:15.4em;font-size:19px}.sbar{display:flex;justify-content:center}.sbar .big{flex:none}.sbar .big{font-size:19px}
+#shOk{align-self:center;justify-self:center;font-size:19px}.svsec .row2{margin:0}.svsec button:is(.ghost,.big),#quit{font-size:15px}
+html.ph .cscr #campGo{font-size:21px}html.ph .sel .selbar>:is(.big,.ghost){font-size:22px}html.ph #shOk{font-size:21px}html.ph .rdel{font-size:19px}html.ph .svsec button:is(.ghost,.big),html.ph #quit{font-size:19px}
+html.ph .arR button,html.ph .rcA button,html.ph .asm .asR button{font-size:calc(27*var(--b))!important}html.ph .arn .adb button{font-size:calc(34*var(--b))!important}
+html.ph :is(.box,.nkbox) button:is(.big,.ghost,.lose,.defeat,.win),html.ph .start button:is(.big,.ghost),html.ph .sbar .big{font-size:21px!important}
+}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>

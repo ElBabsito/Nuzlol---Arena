@@ -35,7 +35,7 @@ def layout(p, W, H, n, sel, m):
     if sel.endswith('.fc'): d = p.evaluate(BOX, '#ovBody .fc .fdos'); chk(all(abs(x - y) < 2 for q, v in zip(b, d) for x, y in zip(q, v)), f'{m} : le dos couvre toute la carte {d[0]} / {b[0]}')
     t2 = p.evaluate(BOX, '#ovBody h2,#ovBody .stp'); chk(abs((t2[0][0] + t2[-1][2]) / 2 - W / 2) < 3 and (len(t2) == 1 or t2[1][0] - t2[0][2] < 60), f'{m} : titre centré, « 1 sur 2 » à côté {t2}')
     chk(all(q[1] > 0 and q[3] < H for q in b), f'{m} : cartes dans l\'écran {b[0]}')
-    k = p.evaluate(BOX, '#ovBody .selbar>*'); chk(abs(k[0][0] - b[0][0]) < 2 and abs(k[-1][2] - b[-1][2]) < 2 and all(q[3] <= H for q in k) and k[0][1] >= b[0][3], f'{m} : barre du bas de la 1re à la dernière carte {k} / {b[0][0]} {b[-1][2]}')
+    k = p.evaluate(BOX, '#ovBody .selbar>*'); chk(abs((k[0][0] + k[-1][2]) / 2 - W / 2) < 3 and max(q[3] - q[1] for q in k) - min(q[3] - q[1] for q in k) < 3 and all(q[3] <= H for q in k) and k[0][1] >= b[0][3], f'{m} : barre du bas centrée, même hauteur {k} / {b[0][0]} {b[-1][2]}')
     h = p.evaluate(BOX, '#ovBody h2,#ovBody .stp'); chk(all(q[3] <= b[0][1] + 1 and q[1] >= 0 for q in h), f'{m} : titre au-dessus des cartes {h}')
     chk(p.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.getElementById('ov').scrollHeight<=innerHeight+1"), f'{m} : rien ne dépasse')
 FITN = "[...document.querySelectorAll('#ovBody .cards .nt')].every(e=>{const q=e.getBoundingClientRect(),c=e.closest('.cd').getBoundingClientRect(),p=e.closest('.cd').querySelector('.bp').getBoundingClientRect();return q.left>=c.left&&q.right<=c.right&&q.bottom<=p.top+2&&p.left>=c.left&&p.right<=c.right})"
