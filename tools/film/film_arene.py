@@ -37,9 +37,9 @@ with sync_playwright() as p:
     def clic(s,after): go(*ce(s));pg.mouse.down();fr(3,1);pg.mouse.up();fr(after)
     def drag(s,after): go(*ce(s));pg.mouse.down();fr(3,1);go(*ce('.v0 .voW'),n=24,dn=1);pg.mouse.up();fr(after)
     if part=='a':
-        fr(60);clic('.arc[data-c=Yasuo]',34);clic('.arc[data-c=Jinx]',44);clic('#gT',96)
+        fr(55);clic('.arc[data-c=Yasuo]',32);clic('.arc[data-c=Jinx]',36);clic('#gE',100);clic('[data-p="3"]',26);clic('[data-p="1"]',40);clic('#gV',112)
     elif part=='b':
-        fr(50);clic('.arc[data-c=Leona]',40);clic('#gW',76)
+        fr(20);clic('.arc[data-c=Leona]',26);clic('#gE',84);clic('[data-p="2"]',34);clic('#gV',92)
     else:
-        fr(45);clic('#gL',42);clic('[data-i="1"]',88)
+        fr(15);clic('#gE',84);clic('[data-p="5"]',48);clic('#gV',104)
     ff.stdin.close();ff.wait();json.dump([st['n'],pg.evaluate('window.__log'),V0],open(f'{OUT}/film_{part}.json','w'));PREV and __import__('pathlib').Path(f'{OUT}/prev_{part}').mkdir(exist_ok=True);[open(f'{OUT}/prev_{part}/{i:03}.jpg','wb').write(x) for i,x in enumerate(SH)];print(part,st['n'],pg.evaluate('window.__log'));b.close()
