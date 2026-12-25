@@ -34,6 +34,7 @@ def good(pg, sel, want, w, tag, W, H, bare=True, inn=None):
         if bare: chk(x['bd'] == 0 and x['bg'] == 'nonergba(0, 0, 0, 0)' and x['sh'] == 'none', f"{tag} {x['h']} ni rond ni cadre {x}")
     return r
 TXT = """s=>[...document.querySelectorAll(s)].every(b=>{const v=b.querySelector('svg.eimg');if(!v)return true;const a=v.getBoundingClientRect();return [...b.querySelectorAll('b,span.od,span.bd')].filter(t=>!t.contains(v)).every(t=>{const z=t.getBoundingClientRect();return z.left>=a.right-1||z.right<=a.left+1||z.top>=a.bottom-1||z.bottom<=a.top+1})&&b.scrollWidth<=b.clientWidth+1})"""
+def band(pg, want, tag, W): r = pg.evaluate("()=>[...document.querySelectorAll('.arb')].map(b=>{const v=b.querySelector(':scope>.eimg');const z=b.getBoundingClientRect();return [v.querySelector('image').getAttribute('href').split('/').pop().replace('.webp',''),v.getBoundingClientRect().width,z.left,z.right,b.scrollWidth<=b.clientWidth+1]})"); chk([x[0] for x in r][:len(want)] == want and all(x[1] >= 24 and x[2] >= 0 and x[3] <= W + .5 and x[4] for x in r), f'{tag} {r}')
 with sync_playwright() as p:
     br = p.chromium.launch()
     for W, H in [(1024, 600), (1280, 720), (1440, 900), (1920, 1080), (2560, 1440)]:
@@ -56,19 +57,19 @@ with sync_playwright() as p:
             put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', ks, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
             if len(seen) == 7: break
         good(pg, '.rcL .rcI', ks[:1], 150 * max(W, H * 1.7778) / 1440, f'{T} main', W, H)
-        pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_selector('#gW', timeout=9000); pg.wait_for_timeout(450); good(pg, '.band.bandP .bi', ['pacte'], 44, f'{T} bandeau du pacte', W, H); chk(pg.evaluate(TXT, '.band.bandP'), f'{T} bandeau : texte libre')
+        pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_selector('#gW', timeout=9000); pg.wait_for_timeout(450); band(pg, ['pacte'], f'{T} bandeau du pacte', W)
         # planche 2 : prix du pacte, surprises
         A = 'Ahri'
         for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):
             put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.rco .p', w, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} prix', W, H)
             b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
         for s in ('mentor', 'brouillard'):
-            put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': s, 'fog': 'Garen'})); cur(); good(pg, '.band .bi', [s], 44, f'{T} bandeau', W, H); chk(pg.evaluate(TXT, '.band'), f'{T} {s} : texte libre')
+            put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': s, 'fog': 'Garen'})); cur(); band(pg, [s], f'{T} bandeau', W)
         pg.click('#gW'); pg.wait_for_timeout(350); good(pg, '.stagS', ['brouillard'], 34, f'{T} brouillard gagné', W, H, False)
         put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
         for win in (True, False):
             put(mk(4)); cur(); good(pg, '.dfp.p0 .sk', ['relance'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise facile', W, H); good(pg, '.dfp.p1 .sk', ['bouclier'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise difficile', W, H); pg.locator('.dfp').first.click(); pg.click('#dOk'); pg.wait_for_timeout(1500)
-            good(pg, '.band.bandD .bi', ['defi'], 44, f'{T} bandeau du défi', W, H)
+            band(pg, ['defi'], f'{T} bandeau du défi', W)
             if pg.locator('#ovBody .pk[aria-pressed=true]').count() == 0: pg.locator('#ovBody .pk:not(.fog)').first.click()
             pg.click('#gW' if win else '#gL'); pg.wait_for_timeout(350)
             if not win: pg.click('#ovBody button.defeat'); pg.wait_for_timeout(450)

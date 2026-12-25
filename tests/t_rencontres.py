@@ -53,12 +53,12 @@ with sync_playwright() as p:
         # sceller, refuser
         pg.locator('.rco').nth(1).click(); pg.click('#pOk'); pg.wait_for_selector('#gW', timeout=8000); pg.wait_for_timeout(200); r = st(); chk(r['rerolls'] == 1 and all(r['fz'][c] == 1 for c in T4) and r['ev']['st'] == 1, f'{T} relance contre fatigue'); chk(pg.locator('#gW').count() == 1 and pg.locator('.flm.fl1').count() >= 4, f'{T} écran de la game ouvert, flammes')
         pg.evaluate('close()'); pg.wait_for_timeout(300); chk(pg.locator('.evstep').count() == 0 and pg.locator('#cur.wait').count() == 0, f'{T} étape franchie, game allumée')
-        put(mk(7, ev={'g': 8, 'k': 'pact', 'st': 0, 'o': O})); pg.click('.evstep'); pg.wait_for_timeout(300); pg.click('#pNo'); pg.wait_for_timeout(500); r = st(); chk(not r['rerolls'] and not r.get('bon') and not r.get('fz') and pg.locator('#gW').count() == 1 and pg.locator('.band').count() == 0, f'{T} refus : rien ne change')
+        put(mk(7, ev={'g': 8, 'k': 'pact', 'st': 0, 'o': O})); pg.click('.evstep'); pg.wait_for_timeout(300); pg.click('#pNo'); pg.wait_for_timeout(500); r = st(); chk(not r['rerolls'] and not r.get('bon') and not r.get('fz') and pg.locator('#gW').count() == 1 and pg.locator('.arb').count() == 0, f'{T} refus : rien ne change')
         put(mk(7, ev={'g': 8, 'k': 'pact', 'st': 0, 'o': O})); pg.click('.evstep'); pg.wait_for_timeout(300); pg.click('#pOk'); pg.wait_for_selector('#gW', timeout=8000); pg.wait_for_timeout(200); r = st(); chk(r['bon'] == {'bouclier': 1} and r['fz'] == {'Ahri': 2} and pg.locator('.pk[data-c=Ahri] .fl2').count() == 1, f'{T} coup de chaud')
-        pg.click('.pk[data-c=Ahri]'); chk('Encore une game avec Ahri' in pg.inner_text('#fWarn'), f'{T} avertissement')
+        pg.click('.pk[data-c=Ahri]'); chk('Encore une game et elle sera surmenée' in pg.inner_text('.arc[data-c=Ahri] .ars i'), f'{T} avertissement')
         # défi, surprises : même étape
         put(mk(4)); pg.click('.evstep'); pg.wait_for_timeout(300); chk(pg.locator('.dfp').count() >= 1, f'{T} défi'); pg.click('#dNo'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1, f'{T} défi refusé : game')
-        for _ in range(4): put(mk(6)); pg.click('.evstep'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1 or pg.locator('#vNo').count() == 1, f'{T} surprise'); pg.evaluate('close()')
+        for _ in range(4): put(mk(6)); pg.click('.evstep'); pg.wait_for_timeout(400); chk(pg.locator('#gW').count() == 1 or pg.locator('#vNo').count() == 1 or pg.locator('#mGo').count() == 1, f'{T} surprise'); pg.evaluate('close()')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 393, 'height': 851}, service_workers='block'); srv.routes(ctx, ev=True); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", mk(7)); pg.reload(); pg.wait_for_timeout(350)
     chk(pg.locator('.evstep').count() == 0 and pg.locator('.evbig').count() == 1, 'téléphone : montagne inchangée'); pg.click('#cur'); pg.wait_for_timeout(300); chk(pg.locator('.pof').count() == 3, 'téléphone : fenêtre du pacte'); br.close()

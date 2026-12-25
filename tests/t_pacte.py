@@ -53,7 +53,7 @@ with sync_playwright() as p:
         chk(r['ev']['st'] == 1 and r['ev']['x']['k'] == 'relance' and r['rerolls'] == 1, f'{T} scellé une seule fois'); chk(pg.evaluate(bas), f'{T} animation lancée')
         pg.wait_for_timeout(1050); s = pg.evaluate(SUM, (590, 335, 164, 164)); chk(s[0] > 60, f'{T} éclat du sceau {s[0]:.0f}')
         for k in ('Escape', 'Tab', 'Space'): pg.keyboard.press(k)
-        pg.wait_for_selector('#gW', timeout=8000); pg.wait_for_timeout(150); chk(pg.locator('.rcC').count() == 0 and not pg.evaluate(bas) and pg.locator('.bandP').count() == 1, f'{T} écran de la game propre'); chk(st(pg)['rerolls'] == 1, f'{T} une seule relance')
+        pg.wait_for_selector('#gW', timeout=8000); pg.wait_for_timeout(150); chk(pg.locator('.rco').count() == 0 and pg.locator('.arn').count() == 1 and not pg.evaluate(bas) and pg.locator('.arb').count() == 1, f'{T} écran de la game propre'); chk(st(pg)['rerolls'] == 1, f'{T} une seule relance')
         chk([x[0] for x in pg.evaluate('window.__nzSnd')].count('pacte') <= 1, f'{T} son joué une fois')
         n = "()=>new Promise(f=>{let n=0;const o=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(){n++;return o.apply(this,arguments)};setTimeout(()=>{CanvasRenderingContext2D.prototype.clearRect=o;f(n)},400)})"
         chk(pg.evaluate("()=>window.__gl.every(g=>g.isContextLost())"), f'{T} carte graphique libérée'); pg.evaluate('close()'); pg.wait_for_timeout(200); chk(pg.locator('.evstep').count() == 0, f'{T} étape franchie')

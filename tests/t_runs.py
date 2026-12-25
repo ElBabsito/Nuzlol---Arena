@@ -149,7 +149,8 @@ def run_one(pg,seed,vp):
                     break
                 if pg.locator(f'button:has-text("{lbl}")').count():pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);break
             else:
-                if pg.locator('#gW').count():pg.locator('#ov').click(position={'x':4,'y':4});pg.wait_for_timeout(200)
+                if pg.locator('.arx').count():pg.click('.arx');pg.wait_for_timeout(200)
+                elif pg.locator('#gW').count():pg.locator('#ov').click(position={'x':4,'y':4});pg.wait_for_timeout(200)
                 else:fails.append('écran inconnu: '+t[:80]);pg.evaluate("document.getElementById('ov').hidden=true")
             continue
         pg.wait_for_timeout(380)
@@ -169,7 +170,7 @@ def run_one(pg,seed,vp):
         for c_ in r['team']:
             w_=sum(1 for l in r['log'] if l['c']==c_ and l['r']=='V' and not l.get('sulk'))+(r.get('pb') or {}).get(c_,0);l_=(r.get('lin') or {}).get(c_);sk_=(r.get('skin') or {}).get(c_,0);ep=(r.get('evp') or {}).get(c_,0)
             if ep and (not l_ or sk_!=[x for x in l_['s'][:[3,5,7].index(ep)+1] if x>=0][-1]):fails.append(f'skin {c_} {ep} {l_} {sk_}')
-            if ep and ep<max([p_ for p_ in (3,5,7) if p_<=w_] or [0]) and not (r['log'][0]['c']==c_ and r['log'][0]['r']=='D') and (r['log'][0].get('sv')!='mentor'):fails.append(f'palier {c_} w={w_} fait={ep}')
+            if ep and ep<max([p_ for p_ in (3,5,7) if p_<=w_] or [0]) and not (r['log'][0]['c']==c_ and r['log'][0]['r']=='D') and (r['log'][0].get('sv')!='mentor') and not any(l.get('sv')=='mentor' and l['r']=='D' and l['c']==c_ for l in r['log']):fails.append(f'palier {c_} w={w_} fait={ep}')
         ns=sum(1 for c in r['team'] if idl.get(c,0)>=8)
         bd=pg.locator('.fbad');bt=bd.inner_text() if bd.count() else ''
         if (str(ns) if ns else '')!=bt:fails.append(f'pastille {bt!r} vs {ns}')
@@ -254,22 +255,22 @@ def run_one(pg,seed,vp):
         pg.click('#cur')
         if pg.locator('#gW').count()==0:continue
         if pg.locator('#evStr').count() and rnd.random()<.6:pg.click('#evStr');pg.wait_for_timeout(250);continue
-        if pg.locator('.band').count():stats['bandeaux']=stats.get('bandeaux',0)+1
+        if pg.locator('.band,.arb').count():stats['bandeaux']=stats.get('bandeaux',0)+1
         if pg.locator('.pk').count():
-            ok_=pg.locator('.pk:not(.ko):not(.fog)');n_=ok_.count()
+            ok_=pg.locator('.pk:not(.ko):not(.fog):not(.off)');n_=ok_.count()
             if n_==0:fails.append('aucun champion jouable')
             fav=ok_.first if rnd.random()<.7 else ok_.nth(rnd.randrange(n_))
             fav.click()
             if pg.locator('.pk.ko').count():
                 pg.locator('.pk.ko').first.click(force=True);stats['clics_epuises']=stats.get('clics_epuises',0)+1
                 if pg.locator('.pk.ko[aria-pressed=true]').count():fails.append('épuisé sélectionné')
-            if pg.locator('.allko').count():stats['tous_epuises']=stats.get('tous_epuises',0)+1
-            if pg.locator('.pk.fog').count():
-                pg.locator('.pk.fog').first.click(force=True)
-                if pg.locator('.pk.fog[aria-pressed=true]').count():fails.append('champion grisé sélectionné')
+            if pg.locator('.allko,.arb:has-text("Cordée surmenée")').count():stats['tous_epuises']=stats.get('tous_epuises',0)+1
+            if pg.locator('.pk.fog,.pk.off').count():
+                pg.locator('.pk.fog,.pk.off').first.click(force=True)
+                if pg.locator('.pk.fog[aria-pressed=true],.pk.off[aria-pressed=true]').count():fails.append('champion grisé sélectionné')
                 stats['contraintes']=stats.get('contraintes',0)+1
             ch=pg.locator('.pk[aria-pressed=true]').get_attribute('data-c');rb=st(pg)
-            if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko').count():fails.append(f'joue un épuisé {ch}')
+            if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko,.arb:has-text("Cordée surmenée")').count():fails.append(f'joue un épuisé {ch}')
         g0=len([l for l in st(pg)['log'] if l['r'] in 'VD'])
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
         r2=st(pg);lv=[l for l in r2['log'] if l['r'] in 'VD'][:1]

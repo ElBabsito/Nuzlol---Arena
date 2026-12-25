@@ -63,7 +63,7 @@ with sync_playwright() as p:
     rep = [x[0] for x in f if not x[1]][0]; pick(pg, rep); chk(pg.inner_text('#fFz').strip() in ('Reposé', 'Reposée') and pg.locator('#fFz .flm').count() == 0, 'reposé : texte seul'); pick(pg, 'Yasuo')
     pg.hover('#fFz'); pg.wait_for_function("getComputedStyle(document.querySelector('#fzB')).opacity==='1'", timeout=5000); chk(pg.evaluate("()=>{const c=getComputedStyle(document.querySelector('#fzB')),n=getComputedStyle(document.querySelector('.pne'));return c.textAlign==='center'&&n.backgroundColor==='rgba(0, 0, 0, 0)'}"), 'phrase centrée, sans cadre')
     chk(pg.evaluate("()=>{const c=document.querySelector('.pcf');if(!c)return false;const s=getComputedStyle(c);return s.borderTopWidth==='0px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'}"), 'accueil : flamme sans rond')
-    chk('$(\'fClose\').onclick=closeS' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read() and 'closeS=()=>{SFX.tap();close()}' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read(), 'Fermer : son')
+    chk('$(\'fClose\').onclick=closeS' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read() and 'closeS=()=>{if(!$(\'jBody\'))SFX.tap();close()}' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read(), 'Fermer : son')
     # ---- 3. builds
     pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté dans 1 victoire', 'Yasuo : changement déjà utilisé')
     pick(pg, 'AurelionSol'); pg.click('#pnB'); chk(pg.inner_text('.ftoast') == 'Encore 1 victoire pour changer de build' and pg.locator('.pnb.no').count() == 1, 'Aurelion verrouillé')

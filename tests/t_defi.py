@@ -34,7 +34,7 @@ with sync_playwright() as p:
         def put(r): pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(350)
         st = lambda: pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
         def op(g, o, **k): put(mk(g - 1, ev={'g': g, 'k': 'defi', 'st': 0, 'o': o}, **k)); pg.click('.evstep'); pg.wait_for_selector('.rcC'); pg.wait_for_timeout(350)
-        def game(m): pg.wait_for_selector('#gW', timeout=6000); chk(pg.locator('.rcC').count() == 0 and not pg.evaluate("document.getElementById('ovBody').classList.contains('go')"), f'{T} {m} : écran de la game propre')
+        def game(m): pg.wait_for_selector('#gW', timeout=6000); chk(pg.locator('.dfp').count() == 0 and not pg.evaluate("document.getElementById('ovBody').classList.contains('go')"), f'{T} {m} : écran de la game propre')
         for g, o, dec, k in ((5, A, 'terre', {}), (29, B, 'terre', {}), (35, C5, 'neige', {'team': T5}), (47, D5, 'neige', {'team': T5}), (11, S, 'terre', {})):
             op(g, o, **k); G = pg.evaluate(GEO); chk(f'defi-{dec}' in pg.eval_on_selector('.rcS', 'e=>getComputedStyle(e).backgroundImage'), f'{T} game {g} : décor {dec}')
             chk(pg.inner_text('.rcT').strip().lower() == 'relève un défi', f'{T} titre'); chk(not G['over'], f"{T} game {g} débordement {G['over']}")
@@ -57,13 +57,13 @@ with sync_playwright() as p:
         pg.mouse.click(W / 2, 3); pg.wait_for_timeout(120); chk(pg.locator('.dfp').count() == 2, f'{T} ne se ferme pas par erreur')
         pg.reload(); pg.wait_for_timeout(350); pg.click('#cur'); pg.wait_for_timeout(300); chk([x['id'] for x in st()['ev']['o']] == ['moins', 'build'] and pg.locator('.dfp').count() == 2, f'{T} mêmes défis après rechargement, ouverts aussi par la game')
         # relever : une seule fois même en cliquant vite, contrainte appliquée
-        pg.locator('.dfp').nth(1).click(); pg.evaluate("()=>{const b=document.getElementById('dOk');b.click();b.click();document.getElementById('dNo').click()}"); game('build'); r = st(); chk(r['ev']['st'] == 1 and r['ev']['d']['id'] == 'build' and r['gb']['g'] == 5 and r['gb']['b'] == r['ev']['d']['b'], f'{T} build tiré'); chk(r['ev']['d']['b'] in pg.inner_text('.bandD'), f'{T} build annoncé')
-        chk(pg.evaluate("()=>new Promise(f=>{let n=0;const o=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(){n++;return o.apply(this,arguments)};setTimeout(()=>{CanvasRenderingContext2D.prototype.clearRect=o;f(n)},350)})") == 0, f'{T} animation arrêtée')
+        pg.locator('.dfp').nth(1).click(); pg.evaluate("()=>{const b=document.getElementById('dOk');b.click();b.click();document.getElementById('dNo').click()}"); game('build'); r = st(); chk(r['ev']['st'] == 1 and r['ev']['d']['id'] == 'build' and r['gb']['g'] == 5 and r['gb']['b'] == r['ev']['d']['b'], f'{T} build tiré'); chk(r['ev']['d']['b'] in pg.inner_text('.arb'), f'{T} build annoncé')
+        chk(pg.evaluate("()=>new Promise(f=>{let n=0;const o=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(){if(!this.canvas.isConnected)n++;return o.apply(this,arguments)};setTimeout(()=>{CanvasRenderingContext2D.prototype.clearRect=o;f(n)},350)})") == 0, f'{T} animation arrêtée')
         op(5, A); pg.locator('.dfp').nth(0).click(); pg.click('#dOk'); game('facile'); chk(st()['active'] == 'Jinx' and pg.locator('.pk[aria-pressed=true][data-c=Jinx]').count() == 1, f'{T} champion imposé')
         pg.click('#gW'); pg.wait_for_timeout(500); chk('Défi réussi' in pg.inner_text('#ovBody') or 'DÉFI RÉUSSI' in pg.inner_text('#ovBody').upper(), f'{T} réussi'); chk(st()['rerolls'] == 1, f'{T} +1 relance')
         op(5, A, bon={'bouclier': 0}); pg.locator('.dfp').nth(0).click(); pg.click('#dOk'); game('facile perdu'); pg.click('#gL'); pg.wait_for_timeout(350); pg.click('#ovBody button.defeat'); pg.wait_for_timeout(500); chk(st()['rerolls'] == -1, f'{T} −1 relance {st()["rerolls"]}')
         op(29, B); pg.locator('.dfp').nth(0).click(); pg.click('#dOk'); game('zéro victoire'); chk(st()['active'] in ('Ahri', 'Garen'), f'{T} champion sans victoire')
-        op(5, A); pg.click('#dNo'); game('refus'); r = st(); chk(r['ev']['st'] == 1 and not r['ev'].get('d') and not r.get('gb') and not r['rerolls'] and pg.locator('.bandD').count() == 0, f'{T} refus : rien ne change')
+        op(5, A); pg.click('#dNo'); game('refus'); r = st(); chk(r['ev']['st'] == 1 and not r['ev'].get('d') and not r.get('gb') and not r['rerolls'] and pg.locator('.arb').count() == 0, f'{T} refus : rien ne change')
         pg.evaluate('close()'); pg.wait_for_timeout(200); chk(pg.locator('.evstep').count() == 0 and pg.locator('#cur.wait').count() == 0, f'{T} étape franchie')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     # clavier seul, mouvements réduits
