@@ -39,7 +39,7 @@ with sync_playwright() as p:
         pg.evaluate("openBuilds('Ahri')"); pg.wait_for_timeout(250); good(pg.evaluate(IM, '.pnl' if pc else '.blist'), BN, 25 if pc else 34, f'{T} liste')
         if pc: q = pg.locator('.pnl').bounding_box(); chk(q['y'] + q['height'] <= H and q['x'] + q['width'] <= W, f'{T} liste entière à l’écran {q}')
         put(run('Support', 1)); pg.evaluate("openFiche('Ahri')"); pg.wait_for_timeout(120); r = pg.evaluate(IM, '.pnb' if pc else '.frow'); good(r, ['Support'], 22 if pc else 34, f'{T} verrouillé'); chk('saturate' in r[0]['f'], f'{T} verrouillé : icône ternie')
-        put(run('AP')); pg.evaluate("openStratege();document.getElementById('ov').hidden=false"); pg.wait_for_timeout(120); good(pg.evaluate(IM, '.blist'), BN, 34, f'{T} Stratège')
+        put(run('AP')); pg.evaluate("openStratege();document.getElementById('ov').hidden=false"); pg.wait_for_timeout(120); chk(pg.locator('.asW').count() == 9, f'{T} Stratège : armurerie (voir t_armurerie)') if pc else good(pg.evaluate(IM, '.blist'), BN, 34, f'{T} Stratège')
         put(run('AP')); pg.evaluate("shinyBuild('Ahri',()=>{});document.getElementById('ov').hidden=false"); pg.wait_for_timeout(120); good(pg.evaluate(IM, '.blist'), ['AP', 'Enclume'], 34, f'{T} shiny')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     # hors connexion : les 9 images sont déjà dans le cache, sans jamais avoir été affichées

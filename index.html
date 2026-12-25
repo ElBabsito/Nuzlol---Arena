@@ -593,7 +593,7 @@ button.arb{cursor:pointer}button.arb:hover{background:linear-gradient(90deg,tran
 .arc:not([aria-disabled]):hover{transform:translateY(calc(-8*var(--u)))}.arc:not([aria-disabled]):hover .pnw:not(.hot):not(.shy)>i{background:linear-gradient(135deg,#C8A85A,#F8EBBE 50%,#C8A85A)}
 .arc[aria-pressed=true]:not(.go){transform:translateY(calc(-24*var(--u)))!important}.arc[aria-pressed=true] .pnw{filter:drop-shadow(0 0 calc(24*var(--u)) rgba(255,214,120,.9))}
 .arc.off{filter:brightness(.4) saturate(.45)}.arc[aria-disabled]{cursor:not-allowed}.arc:focus-visible{outline-offset:6px}
-.arg{position:absolute;z-index:4;left:calc(15*var(--u));top:calc(15*var(--u));width:calc(46*var(--u));height:calc(46*var(--u));filter:drop-shadow(0 2px 5px #000)}.arg svg{display:block;width:100%;height:100%}
+.arg{position:absolute;z-index:4;left:calc(27*var(--u));top:calc(27*var(--u));width:calc(42*var(--u));height:calc(42*var(--u));filter:drop-shadow(0 2px 5px #000)}.arg svg{display:block;width:100%;height:100%}
 .arc .png.d{left:auto;right:calc(22*var(--u))}
 .ars{display:block;height:calc(45*var(--b));padding-top:calc(6*var(--b));text-shadow:0 1px 5px #000,0 0 12px #000}.ars b{display:block;font:700 calc(15*var(--b))/1.2 Cinzel,serif;color:var(--gold2)}.arc .flm{font-size:inherit}.ars i{display:flex;justify-content:center;font:600 calc(14*var(--b))/1.25 Inter,sans-serif;white-space:nowrap;color:#FF9A85}
 .arR{display:grid;gap:calc(15*var(--b));margin-top:calc(6*var(--b))}.arR.two{grid-template-columns:2fr 1fr}.arR button{display:flex;align-items:center;justify-content:center;gap:calc(13*var(--b));height:calc(60*var(--b));min-height:0;border-radius:calc(11*var(--b));font:700 calc(24*var(--b))/1 Cinzel,serif}.arR small{font:600 calc(16*var(--b))/1 Inter,sans-serif;opacity:.72}.arR svg{width:calc(32*var(--b));height:auto}
@@ -1591,9 +1591,69 @@ function evLock(r){
   if(e.k==='defi'&&e.d){if(e.d.c&&r.team.includes(e.d.c))L=[e.d.c];else if(e.d.cs){const x=e.d.cs.filter(c=>r.team.includes(c));if(x.length)L=x}}
   return L;
 }
+/* ===== L'ARMURERIE (25/12) : [build, image, [x,y,l,h] de l'image, clous, chaîne [x,y,l,h], plaque [x,y], [milieu, échelle et décalage une fois choisie]] dans la scène 1440×810 ===== */
+const ASM=[["AP","ap",[177.8,186,63.2,160.6],[[196.5,249.4],[222.9,249.4]],0,[213,376],[266.3,1.21,8.7]],["Tank","tank",[386.6,192,124.2,150.0],[],0,[449,376],[267.0,1.27,8.0]],["Bruiser","bruiser",[173.8,405,92.4,160.7],[[194.0,469.5],[233.2,469.5]],0,[213,590],[485.4,1.21,3.6]],["Létalité","letalite",[420.4,403,56.7,163.3],[[432.9,473.6],[465.1,473.6]],0,[449,590],[484.6,1.19,4.4]],["Tireur","tireur",[930.0,166,136.1,182.0],[[1009.4,234.2],[1059.1,234.2],[953.0,210.0]],0,[991,376],[257.0,1.07,18.0]],["On-hit","onhit",[1181.2,214,82.2,130.0],[[1233,185]],[1175.2,179,94,50],[1227,376],[260.5,1.16,14.5]],["AD","ad",[955.5,401,70.5,171.0],[[970.5,467.0],[1011.5,467.0]],0,[991,590],[486.5,1.13,2.5]],["Support","support",[1152.0,449,150.0,102.0],[[1233,406]],[1146.0,400,162,94],[1227,590],[474.5,1.27,14.5]],["Enclume","enclume",[635,467.9,170,106.1],[],0,[720,622],[574,1.2,0]]];
+/* son au décrochage ; pose sur l'enclume : [angle, échelle, y du milieu, hauteur en plus pour le marteau] */
+const ASS={AP:'bois',Tank:'grave',Bruiser:'bois','Létalité':'metal',Tireur:'arc','On-hit':'chaine',AD:'metal',Support:'chaine',Enclume:'grave'},ASP={AP:[97,1.12,461,0],Tank:[0,.62,429,-72],Bruiser:[97,1.05,455,-10],'Létalité':[97,1.12,461,0],Tireur:[0,.6,421,-86],'On-hit':[68,.8,440,-46],AD:[97,1.05,461,0],Support:[0,.8,433,-60],Enclume:[0,1,0,0]};
+const ASFS=`precision highp float;uniform sampler2D i;uniform float t,b;varying vec2 p;
+float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}float n(vec2 v){vec2 f=fract(v);v=floor(v);f=f*f*(3.-2.*f);return mix(mix(h(v),h(v+vec2(1,0)),f.x),mix(h(v+vec2(0,1)),h(v+1.),f.x),f.y);}
+void main(){float H=clamp((520.-p.y)/300.,0.,1.);
+float m=(1.-smoothstep(66.,86.,abs(p.x-672.)))*smoothstep(196.,235.,p.y)*(1.-smoothstep(.72,.9,length(vec2((p.x-672.)/88.,min(0.,p.y-288.)/92.))))*(1.-smoothstep(508.,520.,p.y));vec2 q=p;
+if(m>.001){float a=n(vec2(p.x/34.,p.y/46.+t*2.6))-.5,c=n(vec2(p.x/15.+7.,p.y/22.+t*4.4))-.5,e=n(vec2(p.x/60.+3.,p.y/80.+t*1.5))-.5;
+q.x=clamp(p.x+m*(a*26.+c*9.)*pow(H,.7)*(1.+b*.5),594.,750.);float g=1.+e*.34*smoothstep(0.,.4,H)+b*.42;q.y=mix(p.y,520.-(520.-p.y)/g+c*10.*H,m);float tc=294.-84.*sqrt(max(0.,1.-pow((q.x-672.)/82.,2.)));q.y=max(q.y,min(tc,p.y));}
+vec3 k=texture2D(i,q/vec2(1344.,756.)).rgb;float w=.5+.5*n(vec2(t*3.1,1.))+.25*n(vec2(t*9.,5.))-.85;float d=length((p-vec2(672.,430.))*vec2(1.,1.15)),L=exp(-d*d/90000.),z=1.-smoothstep(.55,1.,k.r);
+k*=1.+L*z*(w*.32+b*.6)*vec3(1.,.74,.46);k+=vec3(1.,.42,.12)*L*b*.06*z;k+=(1.-z)*m*b*vec3(.05,.07,.1);gl_FragColor=vec4(k,1.);}`;
+/* la forge : feu de l'image déformé (WebGL), braises et étincelles (2D) ; up(n) = le feu monte, hit() = coup de marteau */
+function forgeFx(cv,c2){
+  const W=PH?960:1344,H=PH?540:756,K=W/1344,x=c2.getContext('2d'),P=[],E=[],calm=ivReduced();cv.width=c2.width=W;cv.height=c2.height=H;let g=null,U={},on=true,raf=0,t0=0,b=0,to=0;
+  for(let i=0;i<(PH?30:46);i++)E.push([Math.random(),2.2+Math.random()*2.6,672+(Math.random()-.5)*160,.9+Math.random()*1.5,Math.random()*6.3,12+Math.random()*28,270+Math.random()*270]);
+  const im=new Image;im.onload=()=>{if(!on||calm)return;try{g=cv.getContext('webgl',{alpha:false,antialias:false})}catch(_){}if(!g)return;const Q=g.createProgram();
+    for(const [k,c] of [[g.VERTEX_SHADER,'attribute vec2 v;varying vec2 p;void main(){p=vec2(v.x*.5+.5,.5-v.y*.5)*vec2(1344.,756.);gl_Position=vec4(v,0,1);}'],[g.FRAGMENT_SHADER,ASFS]]){const z=g.createShader(k);g.shaderSource(z,c);g.compileShader(z);if(!g.getShaderParameter(z,g.COMPILE_STATUS)){g=null;cv.remove();return}g.attachShader(Q,z)}
+    g.linkProgram(Q);if(!g.getProgramParameter(Q,g.LINK_STATUS)){g=null;cv.remove();return}g.useProgram(Q);g.viewport(0,0,W,H);
+    g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(Q,'v');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+    g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const [k,z] of [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,k,z);
+    U={t:g.getUniformLocation(Q,'t'),b:g.getUniformLocation(Q,'b')};cv.style.opacity=1};
+  cv.style.opacity=0;im.src='img/renc/armurerie.webp';
+  const sp=document.createElement('canvas');sp.width=sp.height=32;{const z=sp.getContext('2d'),r=z.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,190,90,.8)');r.addColorStop(1,'rgba(255,110,20,0)');z.fillStyle=r;z.fillRect(0,0,32,32)}
+  const dot=(X,Y,r,a,vx,vy)=>{x.globalAlpha=Math.max(0,Math.min(1,a));x.drawImage(sp,X-r*3.6,Y-r*3.6,r*7.2,r*7.2);x.lineWidth=r;x.beginPath();x.moveTo(X,Y);x.lineTo(X-vx*.018,Y-vy*.018+.01);x.stroke()};
+  const loop=t=>{if(!on)return;if(!c2.isConnected||$('ov').hidden)return off();t/=1000;const dt=Math.max(0,Math.min(.05,t0?t-t0:0));t0=t;b+=((to>b?to:0)-b)*(to>b?Math.min(1,dt*14):Math.min(1,dt*1.7));if(b>=to*.95)to=0;
+    if(g){if(g.isContextLost()){g=null;cv.style.opacity=0}else{g.uniform1f(U.t,t%600);g.uniform1f(U.b,Math.min(1.7,b));g.drawArrays(g.TRIANGLE_STRIP,0,4)}}
+    x.setTransform(K,0,0,K,0,0);x.clearRect(0,0,1344,756);x.globalCompositeOperation='lighter';x.strokeStyle='#FFE9B4';x.lineCap='round';
+    for(const e of E){const u=(t/e[1]+e[0])%1;dot(e[2]+Math.sin(u*7+e[4])*e[5]*u,512-e[6]*u*(1+b*.2),e[3],Math.min(1,u*8)*Math.pow(1-u,1.2)*(.75+b*.3),0,0)}
+    for(let i=P.length;i--;){const p=P[i];p.l+=dt;if(p.l>=p.m){P.splice(i,1);continue}const f=Math.exp(-dt*1.2);p.vx*=f;p.vy=p.vy*f+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;dot(p.x,p.y,p.s,Math.pow(1-p.l/p.m,1.1),p.vx,p.vy)}
+    raf=requestAnimationFrame(loop)};
+  const off=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);if(g){const e=g.getExtension('WEBGL_lose_context');if(e)e.loseContext()}};
+  if(!calm)raf=requestAnimationFrame(loop);
+  const add=(N,X,Y,v,up)=>{if(!calm)for(let i=0;i<(PH?N*.6:N);i++){const a=up?-Math.PI/2+(Math.random()-.5)*1.3:-Math.PI*Math.random(),q=v*(.35+Math.random()*.9);P.push({x:X+(Math.random()-.5)*(up?126:26),y:Y,vx:Math.cos(a)*q*(up?.7:1.25),vy:Math.sin(a)*q,l:up?-Math.random()*.0:0,m:(up?1:.55)+Math.random()*(up?1.1:.75),s:1.1+Math.random()*1.9,g:up?-34:880})}};
+  return{up(n){to=n;add(n<.6?22:38,672,470,218,1)},hit(){to=1.7;b=Math.max(b,1.2);add(130,668,430,640,0)},off};
+}
+/* passage d'une salle à l'autre : fondu au noir, f() sous le noir */
+let asPre=0;const asLoad=()=>{if(asPre)return;asPre=['armurerie','arme/clou','arme/marteau','arme/chaine-onhit','arme/chaine-support',...ASM.map(m=>'arme/'+m[1])].map(n=>{const i=new Image;i.src='img/renc/'+n+'.webp';return i})};
+function asVeil(f){if(ivReduced()||window.__nzArFast)return f();let v=$('asV');if(!v){v=document.createElement('div');v.id='asV';document.body.append(v)}v.className='';void v.offsetWidth;v.className='on';setTimeout(()=>{f();requestAnimationFrame(()=>{v.className='of'})},300)}
+function armurerie(){
+  const r=S.run,n=games(r)+1,ov=$('ov'),B=$('ovBody'),calm=ivReduced()||window.__nzArFast,u=v=>`calc(${v}*var(--u))`,bx=(x,y,w,h)=>`left:${u(x)};top:${u(y)};width:${u(w)};height:${u(h)}`;let sel=null,fin=false;
+  ov.className='ov renc';ov.dataset.dismiss='';B.className='rc asm';const D='img/renc/arme/';
+  const arme=([b,f,I,N,C,L,[mid,k,sy]])=>{const an=b==='Enclume',X=an?620:L[0]-112,Y=an?462:L[1]-200,W=an?200:224,H=an?178:218,R=v=>+v.toFixed(1);
+    return `<button class="asW${an?' anv':''}" data-b="${esc(b)}" aria-pressed="false" aria-label="${esc(b)}" style="${bx(X,Y,W,H)};--k:${k};--sy:${sy};--ly:${an?0:12}"><span class="asA" style="transform-origin:${u(R(I[0]+I[2]/2-X))} ${u(R(mid-Y))}">${C?`<img class="asC" alt="" src="${D}chaine-${f}.webp" style="${bx(R(C[0]-X),R(C[1]-Y),C[2],C[3])}">`:''}<img alt="" src="${D}${f}.webp" style="${bx(R(I[0]-X),R(I[1]-Y),I[2],I[3])}"></span>${N.map(([x,y])=>`<img class="asN" alt="" src="${D}clou.webp" style="left:${u(R(x-X))};top:${u(R(y-Y))}">`).join('')}<span class="asL" style="left:${u(R(L[0]-64-X))};top:${u(R(L[1]-16-Y))}">${esc(b)}</span></button>`};
+  B.innerHTML=`<div class="asZ"><div class="rcS"><canvas aria-hidden="true"></canvas>${ASM.map(arme).join('')}<img class="asH" alt="" src="${D}marteau.webp"><span class="asF"></span><canvas class="asP" aria-hidden="true"></canvas></div></div><div class="rcV"></div><div class="rcT"><h2>Choisis ton arme</h2></div><div class="rcB"><div class="asR rcA"><button class="top1" id="stOk" disabled>Prendre</button><button class="ghost" id="stNo">Annuler</button></div></div>`;
+  ov.hidden=false;const q=c=>B.querySelector(c),fx=forgeFx(...B.querySelectorAll('canvas')),out=()=>{fx.off();fire(false)};fire(true);
+  B.querySelectorAll('.asW').forEach(t=>t.onclick=()=>{if(fin||sel===t.dataset.b)return;sel=t.dataset.b;B.classList.add('has');B.querySelectorAll('.asW').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t)});$('stOk').disabled=false;$('stOk').textContent='Prendre '+sel;snd('as-'+ASS[sel]);fx.up(1)});
+  $('stNo').onclick=()=>{if(fin)return;fin=true;SFX.tap();asVeil(()=>{out();close();gameMenu()})};
+  $('stOk').onclick=()=>{if(!sel||fin)return;fin=true;bonAdd(r,'stratege',-1);r.gb={g:n,b:sel};save();
+    const end=()=>asVeil(()=>{out();close();render();gameMenu()});if(calm){SFX.forge();return end()}
+    const U=q('.rcS').clientWidth/1440,el=q('.asW.on .asA'),[an,k,y,hy]=ASP[sel],m=ASM.find(a=>a[0]===sel),cx=m[2][0]+m[2][2]/2,ham=q('.asH'),alive=()=>B.classList.contains('asm')&&el.isConnected&&!ov.hidden;
+    B.classList.add('go');snd('as-forge');fx.up(.4);
+    if(y){const T0=getComputedStyle(el).transform,dx=(722-cx)*U,dy=(y-m[6][0])*U,ch=el.querySelector('.asC');if(ch)ch.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});
+      el.animate([{transform:T0},{transform:`translate(${dx*.5}px,${dy*.5-70*U}px) rotate(${an*.5}deg) scale(${(k+m[6][1])/2})`,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(${an}deg) scale(${k})`}],{duration:570,easing:'ease-in-out',fill:'forwards'})}
+    const hT=(a,o)=>({transform:`translateY(${hy*U}px) rotate(${a}deg)`,opacity:o});
+    ham.animate([{...hT(46,0),offset:0},{...hT(48,1),offset:.14},{...hT(62,1),offset:.3,easing:'cubic-bezier(.6,0,.9,.5)'},{...hT(0,1),offset:.423},{...hT(16,1),offset:.72},{...hT(18,0),offset:1}],{duration:1300,delay:500,fill:'both'});
+    setTimeout(()=>{if(!alive())return;fx.hit();buzz(45);B.classList.add('hit');q('.asF').animate([{opacity:1,transform:'scale(.55)'},{opacity:0,transform:'scale(1.1)'}],{duration:380,easing:'ease-out'});el.animate([{filter:'brightness(2.6) drop-shadow(0 0 12px #FFE2A0)'},{filter:'brightness(1) drop-shadow(0 0 12px #FFE2A0)'}],{duration:900,easing:'ease-out'})},1050);
+    setTimeout(()=>{if(!alive())return;B.classList.remove('hit');B.classList.add('bye');end()},2050)};
+}
 function openStratege(){
+  if(isPC())return armurerie();
   const r=S.run,n=games(r)+1;let sel=null;const ov=$('ov'),B=$('ovBody');ov.className='ov mid';ov.dataset.dismiss='';B.className='box';
-  B.innerHTML=`<span class="stag">${BON.stratege[2]}Stratège · game ${n}</span><h2 style="margin:0">Build de cette game</h2><div class="blist mini" role="radiogroup">${BN.map(b=>`<button class="brw" data-b="${esc(b)}" role="radio" aria-checked="false"><i>${bico(b,22)}</i><b>${esc(b)}</b><span class="ck" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('')}</div><div class="row2" style="width:100%"><button class="ghost" id="stNo">Plus tard</button><button class="big" id="stOk" disabled>Prendre</button></div>`;
+  B.innerHTML=`<span class="stag">${BON.stratege[2]}Stratège · game ${n}</span><h2 style="margin:0">Build de cette game</h2><div class="blist mini" role="radiogroup">${BN.map(b=>`<button class="brw" data-b="${esc(b)}" role="radio" aria-checked="false"><i>${bico(b,22)}</i><b>${esc(b)}</b><span class="ck" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('')}</div><div class="row2" style="width:100%"><button class="big" id="stOk" disabled>Prendre</button><button class="ghost" id="stNo">Plus tard</button></div>`;
   B.querySelectorAll('.brw').forEach(t=>t.onclick=()=>{sel=t.dataset.b;B.querySelectorAll('.brw').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-checked',x===t)});$('stOk').disabled=false;$('stOk').textContent='Prendre '+sel;SFX.tap()});
   $('stNo').onclick=()=>{close();setTimeout(gameMenu,150)};
   $('stOk').onclick=()=>{if(!sel)return;bonAdd(r,'stratege',-1);r.gb={g:n,b:sel};save();close();render();SFX.forge();setTimeout(gameMenu,200)};
@@ -1636,7 +1696,7 @@ function evSettle(r,e,won){
 const chainQ=(Q,done)=>{const step=()=>{const f=Q.shift();if(f)setTimeout(()=>f(step),300);else done()};step()};
 
 /* sons : vrais enregistrements CC0 (snd/, voir snd/CREDITS.txt), joués avec Web Audio */
-const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny','pacte','mentor','ar-v','ar-t','ar-d'];
+const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny','pacte','mentor','ar-v','ar-t','ar-d','as-arc','as-bois','as-chaine','as-metal','as-grave','as-forge'];
 const JING={win:1,top:1,lose:1,cap:1,start:1,camp:1,palier:1,over:1};
 const SNDA={legend:['top'],summit:['cap','top']};
 let AC=null,AG={},ABUF={},nappe=null,feuN=null,windT=null,campFire=false,jEnd=0,unlocked=false;
@@ -2021,7 +2081,7 @@ function arene(r,LK,gb,fogC){
   const W=q('.arB');if(W.firstChild){let z=1;while(W.scrollWidth>W.clientWidth+1&&z>.6){z-=.04;W.style.setProperty('--z',z.toFixed(2))}}
   B.querySelectorAll('.arc .nn').forEach(n=>{const p=n.querySelector('.pntx');let z=100;while(p&&p.scrollWidth>n.clientWidth*.86&&z>55){z-=5;p.style.fontSize=z+'%'}});
   B.querySelectorAll('.arc').forEach(b=>b.onclick=()=>{if(fin)return;const c=b.dataset.c;if(no(c)){SFX.tap();return}if(r.active!==c){r.active=c;save()}B.querySelectorAll('.arc').forEach(x=>x.setAttribute('aria-pressed',x===b));hx.pick();SFX.card()});
-  const st=$('evStr');if(st)st.onclick=()=>{if(fin)return;close();SFX.tap();openStratege()};q('.arx').onclick=()=>{if(!fin)closeS()};
+  const st=$('evStr');if(st)asLoad();if(st)st.onclick=()=>{if(fin||B.classList.contains('ent'))return;fin=true;SFX.tap();asVeil(()=>{fx.off();hx.off();close();openStratege()})};q('.arx').onclick=()=>{if(!fin)closeS()};
   const end=(k,f)=>{if(fin)return;fin=true;const done=()=>{fx.off();hx.off();close();ov.dataset.dismiss='1';f()};ov.dataset.dismiss='';
     if(calm||window.__nzArFast)return done();B.classList.remove('sink');
     B.classList.add('fin','f-'+k);snd('ar-'+k);buzz(k==='d'?[0,0,1150,60]:25);hx.end(k);setTimeout(()=>B.classList.contains('fin')&&B.classList.add('bye'),ART[k]-430);setTimeout(()=>{if(B.classList.contains('fin')&&!ov.hidden)done()},ART[k])};
@@ -2830,6 +2890,29 @@ addEventListener('resize',()=>render());
 }
 </script>
 <style>
+/* ===== L'ARMURERIE (bonus Stratège, 25/12) : une arme par build, pendue à ses clous ; .on = choisie, .go = forgée ===== */
+#asV{position:fixed;inset:0;z-index:90;background:#05070d;opacity:0;pointer-events:none;transition:opacity .28s}#asV.on{opacity:1;pointer-events:auto}#asV.of{transition-duration:.45s}
+.asm .asZ{position:absolute;inset:0;transform-origin:50% 62%;animation:asin 1.1s cubic-bezier(.2,.7,.3,1)}@keyframes asin{from{transform:scale(1.07)}}
+.asm .rcS{background-image:url(img/renc/armurerie.webp)}.asm .rcS canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.asm .asP{z-index:8}
+.asm .rcV{background:linear-gradient(rgba(5,8,16,.6),transparent 17%,transparent 74%,rgba(5,8,16,.82) 95%)}
+.asW{position:absolute;padding:0;border:0;background:none;min-height:0;border-radius:4px;cursor:pointer;transition:filter .25s}.asW img{position:absolute;max-width:none;pointer-events:none}
+.asA{position:absolute;inset:0;filter:drop-shadow(calc(6*var(--u)) calc(8*var(--u)) calc(4*var(--u)) rgba(0,0,0,.65));transition:transform .34s cubic-bezier(.4,0,.3,1),filter .3s}
+.asW:not(.on):hover .asA{transform:translateY(calc(-4*var(--u)))}
+.asN{position:absolute;width:calc(11.5*var(--u));height:calc(11.5*var(--u));margin:calc(-5.75*var(--u)) 0 0 calc(-5.75*var(--u));filter:drop-shadow(calc(2*var(--u)) calc(3*var(--u)) calc(1.5*var(--u)) rgba(0,0,0,.7))}
+.asL{position:absolute;display:grid;place-items:center;width:calc(128*var(--u));height:calc(32*var(--u));border:1.5px solid #8d7338;border-radius:3px;background:#17110a;color:#E6CB86;font:700 calc(19*var(--u))/1 Cinzel,serif;transition:transform .3s,background .25s,color .25s}
+.asm.has .asW:not(.on){filter:brightness(.5) saturate(.8)}.asW.on{z-index:3}
+.asW.on .asA{transform:translateY(calc(var(--sy)*var(--u))) rotate(-4deg) scale(var(--k));animation:ason .44s linear;filter:drop-shadow(0 0 calc(7*var(--u)) #FFE2A0) drop-shadow(0 0 calc(18*var(--u)) rgba(245,181,68,.9))}
+@keyframes ason{0%{transform:none}24%{transform:translateY(calc(-13*var(--u)))}72%{transform:translateY(calc(var(--sy)*var(--u))) rotate(-6deg) scale(calc(var(--k)*1.05))}}
+.asW.on .asN{z-index:-1}.asW.on .asL{z-index:2;transform:translateY(calc(var(--ly)*var(--u)));background:#E3C06C;border-color:#FFE9B0;color:#1B1405}
+.asm .asR{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--b))}
+.asm .asR .ghost{border-color:rgba(200,168,90,.55);color:#E3DAC2}.asm #stOk:disabled{background:#24242a;color:#7d7868;box-shadow:none;opacity:1;cursor:default}
+.asm .rcT,.asm .asR{transition:opacity .3s,transform .3s}.asm.go .rcT,.asm.go .asR{opacity:0;transform:translateY(calc(16*var(--u)));pointer-events:none}.asm.go .asW{cursor:default}.asm.go .asW.on{z-index:5}.asm.go .asW.anv{filter:none}
+.asH{position:absolute;left:calc(690*var(--u));top:calc(364*var(--u));width:calc(222*var(--u));height:calc(107*var(--u));opacity:0;z-index:6;transform-origin:94% 50%;pointer-events:none;filter:drop-shadow(calc(6*var(--u)) calc(8*var(--u)) calc(5*var(--u)) rgba(0,0,0,.6))}
+.asF{position:absolute;left:calc(715*var(--u));top:calc(462*var(--u));width:calc(620*var(--u));height:calc(620*var(--u));margin:calc(-310*var(--u)) 0 0 calc(-310*var(--u));border-radius:50%;opacity:0;z-index:7;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,231,166,.9) 25%,rgba(255,154,46,0))}
+.asm.hit .asZ{animation:ashit .4s linear}@keyframes ashit{0%{transform:translate(0,9px)}15%{transform:translate(-7px,-5px)}32%{transform:translate(5px,4px)}50%{transform:translate(-3px,-2px)}70%{transform:translate(2px,1px)}}
+.asm.bye .asZ{transform:scale(1.3);transition:transform .45s ease-in}
+@media(prefers-reduced-motion:reduce){.asm *{animation:none!important;transition:none!important}}
+html.ph .asL{font-size:calc(22*var(--u))}
 /* ===== TÉLÉPHONE EN PAYSAGE (validé le 25/12) : mêmes écrans que le PC, page de 1280 px réduite à environ 68 %, donc textes grossis ici ===== */
 :where(html.ph :not(input)){touch-action:pan-x pan-y}/* ni zoom à deux doigts ni double appui */
 html.ph .arc .ars{height:calc(66*var(--b));padding-top:calc(4*var(--b))}

@@ -116,7 +116,7 @@ def run_one(pg,seed,vp):
                 tx=pg.inner_text('#ovBody');stats['res '+('brouillard' if 'brouillard' in tx else 'défi ok' if 'réussi' in tx else 'défi raté')]=stats.get('res '+('brouillard' if 'brouillard' in tx else 'défi ok' if 'réussi' in tx else 'défi raté'),0)+1
                 pg.click('#erOk');pg.wait_for_timeout(400);continue
             if pg.locator('#stOk').count():
-                pg.locator('.brw').nth(rnd.randrange(9)).click();pg.click('#stOk');pg.wait_for_timeout(400);stats['strateges']=stats.get('strateges',0)+1
+                pg.locator('.brw,.asW').nth(rnd.randrange(9)).click();pg.click('#stOk');pg.wait_for_timeout(400);stats['strateges']=stats.get('strateges',0)+1
                 if not (st(pg).get('gb') or {}).get('b'):fails.append('stratège sans build')
                 continue
             if pg.locator('#bkOk').count():

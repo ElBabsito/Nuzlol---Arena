@@ -1,0 +1,2 @@
+Outils du 25/12 (armurerie), à lancer dans un dossier de travail : arc.py et cut.py détourent, build.py place, export.py écrit img/renc/arme, sons.py écrit snd/as-*. Les coordonnées finales sont dans ASM (index.html).
+sources/ : décor et planche peints par Gemini.

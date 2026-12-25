@@ -28,7 +28,7 @@ b('gT',()=>{pl(1);q('#gV').click()});b('gW',()=>{pl(2);q('#gV').click()});b('gL'
 def routes(ctx,ev=False,inv=False,evo=False,ph=False):
     # téléphone en paysage (25/12) : les anciens tests gardent l'ancien affichage du téléphone ; t_paysage essaie le nouveau (ph=True)
     if not ph: ctx.add_init_script('window.__nzNoPh=1')
-    if os.path.basename(sys.argv[0]).startswith('t_') and 't_arene' not in sys.argv[0] and 't_paysage' not in sys.argv[0]: ctx.add_init_script(ARENE)
+    if os.path.basename(sys.argv[0]).startswith('t_') and 't_arene' not in sys.argv[0] and 't_paysage' not in sys.argv[0] and 't_armurerie' not in sys.argv[0]: ctx.add_init_script(ARENE)
     # évolutions coupées pour les anciens tests ; t_evolutions et t_runs les gardent (evo=True)
     if not evo: ctx.add_init_script('window.__nzNoEvo=1')
     # invocation (rareté, animation, shiny) coupée pour les anciens tests ; t_invocation la garde (inv=True)
