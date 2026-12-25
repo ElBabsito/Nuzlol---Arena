@@ -1319,7 +1319,7 @@ function voyOffers(r,e,L){
   const best=Math.max(...r.team.map(rkOf)),top=Math.min(4,best+1),shy=r.team.some(c=>shyOf(c)),P=shuf(voyPool(r)).slice(0,3),lo=Math.max(0,best-2);
   const O=P.map((c,i)=>({c,k:i?lo+Math.floor(Math.random()*(top-lo+1)):Math.floor(Math.random()*(best+1)),sh:(i||shy)&&Math.random()<VSHY?1:0}));/* la première est toujours à portée */
   e.vo=[];e.vr={};e.vb={};shuf(O).forEach(o=>{const v={k:o.k,s:0};if(o.sh)v.sh=1;
-    const A=L&&L[o.c]&&L[o.c].l||[];if(o.k>=2&&A.length){const l=pick(A);v.l={s:l.s,e:l.e,n:l.n};for(let i=0;i<=o.k-2;i++)if(l.s[i]>0)v.s=l.s[i]}
+    const A=L&&L[o.c]&&L[o.c].l||[];if(o.k>=2&&A.length){const l=pick(A);v.l={s:l.s,e:l.e,n:l.n};if(l.b&&l.b[0]>o.k-2)v.l.b=l.b;for(let i=0;i<=o.k-2;i++)if(l.s[i]>0)v.s=l.s[i]}
     e.vo.push(o.c);e.vr[o.c]=v;e.vb[o.c]=drawBuild(o.c)});save()}
 /* balance : > 0 = il manque du poids de ton côté ; null = échange impossible (il veut un shiny) */
 const voyGap=(r,v,c,bon)=>{const mine=shyOf(c,r);if(v.sh)return mine?0-Object.keys(bon).reduce((a,k)=>a+bonW(k)*bon[k],0):null;return v.k+1-((mine?5:rkOf(c)+1)+Object.keys(bon).reduce((a,k)=>a+bonW(k)*bon[k],0))};
@@ -2078,8 +2078,11 @@ async function evoRun(next){
   const q=r.evq[0],c=q.c;if(!L[c]||!r.team.includes(c)&&!resv(r).includes(c)){r.evq.shift();save();return evoRun(next)}
   let l=(r.lin||{})[c];
   if(!l){const A=L[c].l;if(!q.b){q.b=A.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,q.ch?3:1);save()}
-    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B).catch(()=>pick(B)):B[0]||A[0];if(S.run!==r||j!==EVR1)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n}}
+    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B).catch(()=>pick(B)):B[0]||A[0];if(S.run!==r||j!==EVR1)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n,...(l.b?{b:l.b}:{})}}
   let i=EVP.indexOf(q.p);while(i>0&&l.s[i]<0)i--;/* pas d'évolution à ce palier : le skin reste */
+  if(l.b&&l.b[0]===i&&EVP[i]===q.p){/* 2e choix : le joueur choisit son skin, la lignée du champion garde ce choix */
+    await evTo(loadSkins(),3000).catch(()=>{});const P=[[l.s[i],l.e[i]],[l.b[1],l.b[2]]].map(([n,e])=>({s:[n],e:[e||'lumiere'],n:evNom(c,n)})),z=await evTree(c,P,{t:'Choisis son évolution'}).catch(()=>pick(P));if(S.run!==r||j!==EVR1)return;
+    l={s:l.s.slice(),e:l.e.slice(),n:l.n};l.s[i]=z.s[0];l.e[i]=z.e[0];(r.lin=r.lin||{})[c]=l;save()}
   const n=l.s[i],av=skinOf(c);r.evq.shift();if(!r.evq.length)delete r.evq;
   if(n===av||n<0){if(r.ux&&r.ux[c])delete r.ux[c][av];save();render(true);SFX[q.p===P3?'legend':'palier']();return evoRun(next)}
   const el=l.e[i]||'lumiere',x=q.p<P3&&q.x||0;(r.skin=r.skin||{})[c]=n;if(x)((r.ux=r.ux||{})[c]=r.ux[c]||{})[n]=[x,av,el,q.p];else if(r.ux&&r.ux[c])delete r.ux[c][n];
@@ -2109,12 +2112,13 @@ async function evPlay(o){
     setTimeout(()=>{if(st.isConnected)fini()},(F+4)*1000/fast);/* onglet caché : jamais bloqué */
   })}
 /* arbre des lignées : une branche par lignée. Souris : survol puis clic ; doigt : un appui montre, le second choisit */
-async function evTree(c,L){
+/* L = lignées (choix de la lignée) ou, avec o={t,noms}, les deux skins d'un même palier (2e choix, 25/12) */
+async function evTree(c,L,o){
   const st=evScr(),n=L.length,X=n===3?[390,960,1530]:n===2?[600,1320]:[960];let N=null,B=null;
   try{N=await evTo(loadEvo(),9000);B=await evTo(Promise.all(L.map(l=>N.charge(pUrl(c,l.s[0]))).concat(N.charge('img/sommet-v1.webp'))),9000)}catch(e){N=null}
   const COL={feu:'255,120,40',glace:'105,190,255',nature:'255,120,175',ombre:'214,22,44',machine:'40,215,255',etoiles:'255,120,225',eau:'38,150,235',lumiere:'255,196,92',acier:'150,185,225',victoire:'255,200,80',farce:'255,70,150'},col=l=>`rgb(${COL[l.e[0]]||COL.lumiere})`;
-  st.innerHTML=`<canvas class="ecv" aria-hidden="true"></canvas><div class="ear"><svg class="br" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="evfo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#E6CB86" stop-opacity="0"/><stop offset="1" stop-color="#E6CB86"/></linearGradient></defs>${X.map((x,i)=>{const d=x===960?'M960 870V700':`M960 870C960 770 ${x} 850 ${x} 700`;return `<g style="--c:${col(L[i])}"><path stroke="url(#evfo)" stroke-width="5" stroke-dasharray="3 15" d="M${x} 118V0.1"/><path class="o" d="${d}"/><path class="g" d="${d}"/><path class="p" d="${d}"/><path class="f" d="${d}"/></g>`}).join('')}</svg><div class="elis">${L.map((l,i)=>{const m=/^(Lignée)\s+(.*)$/.exec(l.n||'')||[0,'Lignée',l.n||''];return `<button class="li" data-l="${i}" aria-label="${esc(l.n)}" style="left:calc(${X[i]} * var(--e));--c:${col(l)}"><span class="ca"><span style="background-image:url('${pUrl(c,l.s[0])}')"></span>${pnFrame(376,588,.8,'or')}</span><b><i>${esc(m[1])}</i> ${esc(m[2])}</b></button>`}).join('')}</div><span class="ra" style="background-image:url('${pUrl(c,skinOf(c))}')"></span><h2>Choisis sa lignée</h2></div>`;
-  const cv=st.firstChild,R=st.querySelector('.ear'),li=[...R.querySelectorAll('.li')],br=[...R.querySelectorAll('.br g')];let on=-1,vu=-1,clos=false;LG('evo:arbre:'+n,0);
+  st.innerHTML=`<canvas class="ecv" aria-hidden="true"></canvas><div class="ear"><svg class="br" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="evfo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#E6CB86" stop-opacity="0"/><stop offset="1" stop-color="#E6CB86"/></linearGradient></defs>${X.map((x,i)=>{const d=x===960?'M960 870V700':`M960 870C960 770 ${x} 850 ${x} 700`;return `<g style="--c:${col(L[i])}"><path stroke="url(#evfo)" stroke-width="5" stroke-dasharray="3 15" d="M${x} 118V0.1"/><path class="o" d="${d}"/><path class="g" d="${d}"/><path class="p" d="${d}"/><path class="f" d="${d}"/></g>`}).join('')}</svg><div class="elis">${L.map((l,i)=>{const m=o?[0,'',l.n]:/^(Lignée)\s+(.*)$/.exec(l.n||'')||[0,'Lignée',l.n||''];return `<button class="li" data-l="${i}" aria-label="${esc(l.n)}" style="left:calc(${X[i]} * var(--e));--c:${col(l)}"><span class="ca"><span style="background-image:url('${pUrl(c,l.s[0])}')"></span>${pnFrame(376,588,.8,'or')}</span><b><i>${esc(m[1])}</i> ${esc(m[2])}</b></button>`}).join('')}</div><span class="ra" style="background-image:url('${pUrl(c,skinOf(c))}')"></span><h2>${o?esc(o.t):'Choisis sa lignée'}</h2></div>`;
+  const cv=st.firstChild,R=st.querySelector('.ear'),li=[...R.querySelectorAll('.li')],br=[...R.querySelectorAll('.br g')];let on=-1,vu=-1,clos=false;LG(o?'evo:choix':'evo:arbre:'+n,0);
   return new Promise(done=>{
     const vise=i=>{if(clos||i===on)return;on=i;if(i>=0)vu=i;R.classList.toggle('v',i>=0);li.forEach((b,x)=>b.classList.toggle('on',x===i));br.forEach((b,x)=>b.classList.toggle('on',x===i))};
     li.forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType==='mouse')vise(i)};b.onfocus=()=>{if(b.matches(':focus-visible'))vise(i)};
