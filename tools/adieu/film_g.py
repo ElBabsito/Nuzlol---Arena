@@ -10,6 +10,10 @@ rep("if(S.run&&S.run.rez){delete S.run.rez;save()}","if(S.run&&S.run.rez){delete
 rep("const HX=474.5,HY=631-484-Y;if(H){","window.__ADh&&window.__ADh(x,q);const HX=474.5+(window.__HXo||0),HY=631-484-Y;if(H){")
 rep("if(HN){g.globalCompositeOperation='source-over'","window.__ADl&&window.__ADl(g,dot);if(HN){g.globalCompositeOperation='source-over'")
 rep("hx.end(k);setTimeout(()=>B.classList.contains('fin')","hx.end(k);if(k==='d'&&window.__AD){window.__AD();return}setTimeout(()=>B.classList.contains('fin')")
+rep("else{if(q<.95){y=152*sm(.1,.8,q)+(q>.8?Math.sin(q*90)*1.6:0)}else{const z=q-.95,h=152-3800*z*z;y=z<.2&&h>0?h:Math.max(0,15*Math.abs(Math.sin((q-1.15)*15))*Math.exp(-(q-1.15)*9))}","else{if(q<2.29){const u=sm(.15,1.5,q);y=330*u+(u>0&&u<1?Math.abs(Math.sin(u*24))*3:0)}else{const z=q-2.29,h=330-7500*z*z;y=z<.21&&h>0?h:Math.max(0,15*Math.abs(Math.sin((q-2.5)*15))*Math.exp(-(q-2.5)*9))}")
+rep("l=.42+.3*sm(.1,.8,q)*(1-sm(.95,1.15,q))-.34*sm(1.1,1.35,q);f=.86+.15*sm(.1,.8,q)-.62*sm(1.12,1.5,q)}","l=.42+.3*sm(.1,1.4,q)*(1-sm(2.3,2.5,q))-.34*sm(2.45,3.3,q);f=.86+.15*sm(.1,1.4,q)-.62*sm(2.47,3.4,q)}")
+rep("if((k==='d'||k==='e')&&q>1.15&&!hit)","if((k==='d'||k==='e')&&q>(k==='d'?2.5:1.15)&&!hit)")
+rep("z=kd?q-1.15:","z=kd?q-(k==='d'?2.5:1.15):")
 SEED="(()=>{let s=12345;Math.random=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();"
 rr=run(8,bon={});rr.pop('ev');rr['active']='Jinx';rr['ar']={'g':8,'c':'Jinx'}
 def page(b,clk=True):
@@ -29,8 +33,8 @@ with sync_playwright() as p:
         pg.evaluate("__E('gameMenu()')");pg.wait_for_selector('.st');pg.wait_for_timeout(700);pg.click('.st[data-p="5"]');pg.wait_for_timeout(600)
         pg.evaluate(SEED+"window.__vt0(performance.now());window.__on=1;window.__log.length=0");pg.wait_for_timeout(150);cd=c.new_cdp_session(pg);F=[]
         V0=pg.evaluate('__vtn()');z=pg.locator('#gV').bounding_box();cx,cy=z['x']+z['width']/2,z['y']+z['height']/2
-        PRE=20;IMP=PRE+17;N=IMP+int(6.9*30)
-        KEEP=set(range(N)) if MODE=='film' else {IMP+int(30*z) for z in (.3,.6,.85,1.0,1.15,1.25,1.4,1.8,2.1,2.7,3.2,3.7,4.2,4.8,6.5)}
+        PRE=20;IMP=PRE+17;N=IMP+int(9*30)
+        KEEP=set(range(N)) if MODE=='film' else {IMP+int(30*z) for z in (.2,.6,.9,1.3,1.9,2.4,2.55,3.3,3.9,4.5,5.1,5.7,6.3,6.8,8.5)}
         for i in range(N):
             if i==PRE:pg.evaluate("document.querySelector('#gV').click()")
             u=min(1,i/14);u=u*u*(3-2*u)

@@ -34,10 +34,11 @@ def herse(f):
         n=int(1.2*SR);u=np.arange(n)/SR;add(a,np.sin(6.283*g*f*u)*np.exp(-u/q),.002,.26)
     for k in range(9):add(a,tick(rg.uniform(700,1700),rg.uniform(.008,.02),.8),.05+.055*k+rg.uniform(-.012,.012),.5*.76**k)
     return a
-w('ad-g1',herse(1),.75);w('ad-g2',herse(1.05),.6)
+# herse lente : le bruit de levée du jeu (ar-d) ralenti, puis le choc à 2,5 s
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i',S+'ar-d.mp3','-filter_complex','[0:a]asplit[p][q];[p]atrim=0:1.1,atempo=0.76,afade=t=out:st=1.3:d=0.14,adelay=60:all=1[u];[q]atrim=1.14,asetpts=PTS-STARTPTS,adelay=2490:all=1[v];[u][v]amix=inputs=2:normalize=0:duration=longest[a]','-map','[a]','/tmp/ad/ad-h.wav'],check=True)
 N={'G':'4-Enferme-derriere-la-herse'}
 for V in 'G':
-    n,l,v0=json.load(open(f'/tmp/ad/film1600-{V}.json'));d=n/30;inp=['-framerate','30','-i',f'/tmp/ad/film1600-{V}/%04d.jpg','-stream_loop','-1','-i',S+'amb.mp3'];f=[f'[1:a]atrim=0:{d},volume=0.35[m0]'];k=['[m0]']
+    n,l,v0=json.load(open(f'/tmp/ad/film1600-{V}.json'));l=[('ad-h' if x[0]=='ar-d' else x[0],x[1]) for x in l if x[0]!='vent'];d=n/30;inp=['-framerate','30','-i',f'/tmp/ad/film1600-{V}/%04d.jpg','-stream_loop','-1','-i',S+'amb.mp3'];f=[f'[1:a]atrim=0:{d},volume=0.35[m0]'];k=['[m0]']
     for i,(s,t) in enumerate(l):
         p=f'/tmp/ad/{s}.wav';inp+=['-i',p if os.path.exists(p) else S+s+'.mp3'];f.append(f'[{i+2}:a]volume={.7 if s=="lose" else 1},adelay={max(0,int(t-v0))}:all=1[s{i}]');k.append(f'[s{i}]')
     f.append(''.join(k)+f'amix=inputs={len(k)}:normalize=0:duration=longest,atrim=0:{d},alimiter=limit=0.95,afade=t=out:st={d-.5}:d=0.5,aformat=sample_rates=44100:channel_layouts=stereo[a]')
