@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B111C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Nuzlocke Arena</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<script>
+/* TÉLÉPHONE EN PAYSAGE (25/12) : le jeu (index.html) dans un cadre de 1280 px de large réduit à la taille de l'écran. Un « viewport width=1280 » ne suffit pas :
+   Chrome l'ignore en plein écran. En portrait : « Tourne ton téléphone », et le cadre garde sa taille de paysage. Sur ordinateur, retour au jeu normal. */
+if(!(!window.__nzNoPh&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent))))location.replace('./');
+</script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#0B111C;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+iframe{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#0B111C}
+.phr{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:6vw;text-align:center;font-family:Inter,system-ui,sans-serif;background:linear-gradient(rgba(7,11,20,.62),rgba(7,11,20,.9)),url(img/montagne-v1.webp) center/cover #0B111C}
+.phr svg{width:48vw;height:48vw}.phr h1{margin:0;width:76vw;font:700 7vw/1.25 Cinzel,serif;color:#E6CB86}.phr p{margin:0;width:80vw;font-size:4.3vw;color:#CFC8B4}
+.port .phr{display:grid}.port iframe{visibility:hidden}
+</style>
+</head>
+<body>
+<iframe id="jeu" src="index.html" title="Nuzlocke Arena" allow="fullscreen; autoplay; web-share; clipboard-write; clipboard-read"></iframe>
+<div class="phr"><svg viewBox="0 0 190 190" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="63" y="35" width="64" height="120" rx="11" stroke="#6B5A2C" stroke-width="3" stroke-dasharray="7 8"/><rect x="35" y="63" width="120" height="64" rx="11" fill="#0E1525" stroke="#E6CB86" stroke-width="4"/><path d="M62 114l22-30 13 17 9-10 18 23z" fill="#C8A85A"/><path d="M143 34a72 72 0 0 1 28 42M159 72l13 6 6-13" stroke="#E6CB86" stroke-width="4"/></svg><h1>Tourne ton téléphone</h1><p>L'ascension se joue à l'horizontale.</p></div>
+<script>
+{
+  const D=document;
+  const F=D.getElementById('jeu');let w0=0;
+  const fit=()=>{const w=innerWidth,h=innerHeight,E=D.documentElement;
+    /* clavier ouvert : la hauteur baisse mais la largeur ne bouge pas, le jeu garde sa taille */
+    let a=null;try{a=F.contentDocument.activeElement}catch(e){}
+    if(w===w0&&a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=='range')return;w0=w;
+    const port=h>w,W=Math.max(w,h),H=Math.min(w,h),k=W/1280;E.classList.toggle('port',port);
+    F.style.width='1280px';F.style.height=Math.round(H/k)+'px';F.style.transform='scale('+k+')'};
+  /* plein écran et paysage, appelé au premier appui (ici ou dans le jeu) */
+  window.phFs=()=>{const E=D.documentElement;if(D.fullscreenElement||!E.requestFullscreen)return;E.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})};
+  addEventListener('resize',fit);addEventListener('click',phFs);fit();
+}
+</script>
+</body>
+</html>

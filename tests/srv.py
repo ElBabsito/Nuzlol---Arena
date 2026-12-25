@@ -25,8 +25,10 @@ FONT6=open(os.path.join(FD,'cinzel-latin-600-normal.woff2'),'rb').read() if FD e
 ARENE="""(()=>{window.__nzArFast=1;const go=()=>{const B=document.getElementById('ovBody');if(!B)return;new MutationObserver(()=>{if(!B.classList.contains('arn')||B.querySelector('.tst'))return;const d=document.createElement('div');d.className='tst';d.style.cssText='position:absolute;left:0;top:45%;z-index:9;display:grid;width:30px;opacity:.5';
 const q=s=>B.querySelector(s),pl=n=>{if(B.classList.contains('p1'))q('#gE').click();q('.st[data-p="'+n+'"]').click()},b=(id,f)=>{const e=document.createElement('button');e.id=id;e.textContent='.';e.style.cssText='width:30px;height:24px;min-height:0;padding:0';e.onclick=f;d.appendChild(e);return e};
 b('gT',()=>{pl(1);q('#gV').click()});b('gW',()=>{pl(2);q('#gV').click()});b('gL',()=>{pl(5);if(!q('.tst .defeat')){const e=b('gO',()=>q('#gV').click());e.className='defeat';e.textContent='Oui, défaite'}});B.appendChild(d)}).observe(B,{childList:true})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})()"""
-def routes(ctx,ev=False,inv=False,evo=False):
-    if os.path.basename(sys.argv[0]).startswith('t_') and 't_arene' not in sys.argv[0]: ctx.add_init_script(ARENE)
+def routes(ctx,ev=False,inv=False,evo=False,ph=False):
+    # téléphone en paysage (25/12) : les anciens tests gardent l'ancien affichage du téléphone ; t_paysage essaie le nouveau (ph=True)
+    if not ph: ctx.add_init_script('window.__nzNoPh=1')
+    if os.path.basename(sys.argv[0]).startswith('t_') and 't_arene' not in sys.argv[0] and 't_paysage' not in sys.argv[0]: ctx.add_init_script(ARENE)
     # évolutions coupées pour les anciens tests ; t_evolutions et t_runs les gardent (evo=True)
     if not evo: ctx.add_init_script('window.__nzNoEvo=1')
     # invocation (rareté, animation, shiny) coupée pour les anciens tests ; t_invocation la garde (inv=True)

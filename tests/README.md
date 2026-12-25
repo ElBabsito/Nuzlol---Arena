@@ -11,6 +11,7 @@ Ils tournent aussi sans l'invocation (srv.routes pose window.__nzNoInv) ; t_invo
     python3 t_build.py   # build : données, tirage (Enclume 1/5), pastilles sur les 5 écrans, chevauchements (967 vérifs, ~3 min)
     python3 t_paliers.py # paliers : verrou, 1 changement à 2, à volonté à 5, légende à 7, relance seulement au top 1 (129 vérifs)
     python3 t_sons.py    # sons : bon son à chaque moment, file des jingles, ambiance/vent/feu du camp, Options (curseurs), hors connexion (74 vérifs, ~1 min)
+    python3 t_paysage.py # téléphone en paysage (tel.html + html.ph) : tous les écrans à 3 tailles, textes, portrait, rotation, vrai plein écran, game, évolution et invocation au doigt, hors connexion (~7 min ; NZSUITE=parcours = 2 min). Les autres tests gardent l'ancien affichage du téléphone (srv.routes pose window.__nzNoPh)
     python3 t_pwa.py     # appli installable + hors ligne
     python3 t_insp.py    # note « Inspiration » (Splinter) dans Options : texte, place, 360/390 px (26 vérifs)
     python3 t_apk.py     # appli Android : projet android/ + fabrication (41 vérifs) ; NZAPK=nuzlocke.apk python3 t_apk.py pour analyser l'APK (52 vérifs, pip install androguard)

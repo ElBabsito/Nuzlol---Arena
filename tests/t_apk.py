@@ -20,7 +20,7 @@ chk(m['packageId'] == PKG, 'identifiant')
 chk(m['host'] == 'elbabsito.github.io', 'domaine')
 chk(m['startUrl'] == '/Nuzlol---Arena/', 'adresse de départ')
 chk(m['launcherName'] == 'Nuzlocke' and m['name'] == 'Nuzlocke Arena', 'noms')
-chk(m['orientation'] == 'portrait' and m['display'] == 'standalone', 'portrait / plein écran')
+chk(m['orientation'] == 'landscape' and m['display'] == 'standalone', 'paysage / plein écran')
 for k in ['themeColor', 'navigationColor', 'backgroundColor', 'navigationDividerColor']:
     chk(m[k].upper() == BG, 'couleur ' + k)
 chk(m['enableNotifications'] is False, 'pas de notifications')

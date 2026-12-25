@@ -9,6 +9,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Nuzlocke Arena</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<script>
+/* TÉLÉPHONE (25/12) : la version PC telle quelle, en paysage seulement. Sur un écran tactile, on passe par tel.html : un cadre de 1280 px de large (ce jeu)
+   réduit à la taille de l'écran. Ici, html.ph = retouches du téléphone (textes grossis, montagne rapprochée). __nzNoPh = ancien affichage, pour les anciens tests. */
+const PH=!window.__nzNoPh&&(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent));
+if(PH){document.documentElement.classList.add('ph');if(window===top){document.documentElement.style.visibility='hidden';location.replace('tel.html')}}
+</script>
 <style>
 /* VOICE épique et sobre, carnet d'expédition
    IDEA une ascension : chaque victoire est une étape gravie
@@ -2089,7 +2095,7 @@ async function evoRun(next){
   await evPlay({c,av,ap:n,el,x,p:q.p,k:q.p===P3?'leg':x?'ins':shyOf(c)?'shy':'nor'}).catch(()=>{});
   if(S.run!==r||j!==EVR1)return;close();if(x){pSrc(c,n);img(c,n)}render(true);evoRun(next)}
 function evScr(){const ov=$('ov'),B=$('ovBody');invClean();ov.className='ov evov';ov.dataset.dismiss='';B.className='escr'+(innerHeight>innerWidth?' ph':'');B.innerHTML='<div class="est"></div>';ov.hidden=false;return B.firstChild}
-const evCv=cv=>{const w=cv.clientWidth*(devicePixelRatio||1),W=Math.min(isPC()?1920:1280,Math.max(960,Math.round(w/160)*160));if(cv.width!==W){cv.width=W;cv.height=W*9/16}};
+const evCv=cv=>{const w=cv.clientWidth*(devicePixelRatio||1),W=Math.min(isPC()&&!PH?1920:1280,Math.max(960,Math.round(w/160)*160));if(cv.width!==W){cv.width=W;cv.height=W*9/16}};
 /* l'animation plein écran, puis le nom du skin et la raison s'il est instable */
 async function evPlay(o){
   const st=evScr(),rm=ivReduced(),fast=window.__nzEvoFast||1;st.innerHTML='<canvas class="ecv" role="img" aria-label="Animation d\u2019évolution"></canvas><div class="ein" aria-live="polite"></div>';
@@ -2678,7 +2684,7 @@ function mountain0(r,smooth,T){
   T=T||{inn:$('mtnIn'),box:$('mtn')};const inn=T.inn,ro=!!T.ro,M=MIMG;
   const W=inn.clientWidth||390,X=p=>p*W/100,PCm=isPC()&&!ro,BW=T.box.clientWidth||W;
   // PC : l'image couvre tout l'écran (moins zoomée) ; téléphone : zoom plus fort, centré sur le sentier
-  const S=PCm?Math.max(2,BW/M.w):Math.max(1.75,W/222),CX=PCm?M.w/2:M.cx;
+  const S=PCm?Math.max(2,BW/M.w)*(PH?1.45:1):Math.max(1.75,W/222),CX=PCm?M.w/2:M.cx;
   const H=Math.round(M.h*S),sx=xs=>W/2+(xs-CX)*S;
   // position d'une game (i peut être fractionnaire : caméra de « Rejouer l'ascension »)
   const gp=(i,k)=>{i=Math.min(Math.max(i,0),SUMMIT);const a=Math.floor(i),b=Math.min(SUMMIT,a+1),t=i-a;return M.G[a][k]+(M.G[b][k]-M.G[a][k])*t};
@@ -2808,6 +2814,8 @@ function pcFsGo(){const d=document.documentElement;if(!d.requestFullscreen)retur
 function pcFS(){if(pcFsOn()){O.fs=false;saveO();document.exitFullscreen().catch(()=>{})}else{O.fs=true;saveO();pcFsGo()}}
 document.addEventListener('fullscreenchange',()=>{if(!pcFsOn()&&!pcFsAsk&&document.visibilityState==='visible'&&O.fs){O.fs=false;saveO()}});
 addEventListener('pointerdown',()=>{if(pcFsTried)return;pcFsTried=true;if(O.fs&&!pcFsOn()&&isPC())pcFsGo()},{capture:true});
+/* téléphone : plein écran et paysage au premier appui (sur la montagne, l'accueil ou l'écran « Tourne ton téléphone »), pas dans une fenêtre : un partage ou un choix de fichier a besoin du même appui */
+if(PH)addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#ov'))&&parent.phFs)parent.phFs()},true);
 PCQ.addEventListener('change',()=>{SKYK='';pcSky();render()});
 addEventListener('resize',pcSky);pcSky();
 $('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');svHome();svToast();
@@ -2821,6 +2829,36 @@ else if(S.run&&campDue(S.run))setTimeout(postCapture,300);
 addEventListener('resize',()=>render());
 }
 </script>
+<style>
+/* ===== TÉLÉPHONE EN PAYSAGE (validé le 25/12) : mêmes écrans que le PC, page de 1280 px réduite à environ 68 %, donc textes grossis ici ===== */
+:where(html.ph :not(input)){touch-action:pan-x pan-y}/* ni zoom à deux doigts ni double appui */
+html.ph .arc .ars{height:calc(66*var(--b));padding-top:calc(4*var(--b))}
+html.ph .arc .ars b{font-size:calc(19*var(--b))}
+html.ph .arc .ars i{font-size:calc(18.5*var(--b));line-height:1.12;white-space:normal;text-wrap:balance;margin:0 calc(-16*var(--b))}
+html.ph .arn .arb{font-size:17px}
+html.ph .arc .png,html.ph .arc .pnw .kk{font-size:16px!important}
+html.ph .rcA button{font-size:calc(23*var(--b))}
+html.ph .rco b{font-size:calc(20*var(--b))}
+html.ph .rcX p{font-size:calc(19.5*var(--u))}html.ph .rcX em{font-size:calc(16*var(--u))}
+html.ph .dfp b{font-size:calc(20*var(--u))}html.ph .dfp .sk{font-size:calc(18.5*var(--u))}
+html.ph .dfp .skA u{margin-bottom:calc(5*var(--u))}
+html.ph .arx,html.ph .pscr .pnx{overflow:visible}html.ph .arx::after,html.ph .pscr .pnx::after,html.ph .evstep::before{content:"";position:absolute;inset:-14px}/* croix et icônes de rencontre plus faciles à toucher */
+html.ph .voK{height:calc(128*var(--b))}
+html.ph .voK .med{width:calc(58*var(--b));height:calc(58*var(--b))}
+html.ph .voK b{font-size:calc(19*var(--b))}html.ph .voK small,html.ph .voX,html.ph .voX em{font-size:calc(17.5*var(--b))}
+html.ph .voX span{font-size:calc(17.5*var(--b))}html.ph .voC h3{font-size:calc(19*var(--b))}
+html.ph .voN small{font-size:calc(20*var(--u))}html.ph .rcS .voE{font-size:calc(21*var(--u))}
+html.ph .mnB,html.ph .mnQ{font-size:calc(23*var(--u))}
+html.ph .escr .li b i{font-size:calc(29*var(--e))}
+html.ph .cards .cd .bp{font-size:16px}html.ph .sel .stp{font-size:17px}
+html.ph .pscr .pnk em{font-size:15px}html.ph .pscr .pne{font-size:17px}html.ph .pscr .pnk b{font-size:18px}
+html.ph .mtn .nd{width:50px;height:50px;margin:-25px 0 0 -25px}
+html.ph .mtn .next{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:16px}
+html.ph .bk i{font-size:15px;min-width:21px;height:21px}
+html.ph .start{width:980px;bottom:auto;top:50%;transform:translate(-50%,-50%)}
+html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}html.ph .start .rules li{break-inside:avoid;margin-bottom:6px}
+html.ph .start button{font-size:18px}
+</style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

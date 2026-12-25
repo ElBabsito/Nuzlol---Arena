@@ -20,7 +20,7 @@
     "path": "./nuzlocke.keystore",
     "alias": "nuzlocke"
   },
-  "appVersionCode": 4,
+  "appVersionCode": 5,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://elbabsito.github.io/Nuzlol---Arena/manifest.webmanifest",
@@ -34,11 +34,11 @@
   "isMetaQuest": false,
   "fullScopeUrl": "https://elbabsito.github.io/Nuzlol---Arena/",
   "minSdkVersion": 24,
-  "orientation": "portrait",
+  "orientation": "landscape",
   "fingerprints": [],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersionName": "1.0.3",
-  "appVersion": "1.0.3"
+  "appVersionName": "1.0.4",
+  "appVersion": "1.0.4"
 }
