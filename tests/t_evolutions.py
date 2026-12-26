@@ -57,7 +57,7 @@ with sync_playwright() as pw:
     for x, mot in (('s', 'Surmenage'), ('b', 'Bouclier'), ('d', 'Délaissé')):
         for pal in (3, 5):
             v, r = cas('instable', mk({'Warwick': pal - 1, 'Garen': 1}, fau={'Warwick': x}, **({'lin': lin('Warwick'), 'evp': {'Warwick': 3}, 'skin': {'Warwick': LIN['Warwick']['l'][0]['s'][0]}} if pal == 5 else {})), 'Warwick'); n = r['skin']['Warwick']
-            chk(len(v) == 1 and v[0][1] == 'ins' and mot in v[0][2] and ('Rattrapage à 5' in v[0][2] if pal == 3 else 'À 7 victoires' in v[0][2]) and r['ux']['Warwick'][str(n)][0] == x and r['ux']['Warwick'][str(n)][3] == pal and not (r.get('fau') or {}).get('Warwick') and r['log'][0]['evo'] == [pal, x, n], f'instable {x} à {pal} {v} {r.get("ux")}')
+            chk(len(v) == 1 and v[0][1] == 'ins' and mot in v[0][2] and 'Rattrapage' not in v[0][2] and v[0][2].startswith('Warwick\n') and v[0][2].count('Warwick') == 1 and r['ux']['Warwick'][str(n)][0] == x and r['ux']['Warwick'][str(n)][3] == pal and not (r.get('fau') or {}).get('Warwick') and r['log'][0]['evo'] == [pal, x, n], f'instable {x} à {pal} {v} {r.get("ux")}')
     v, r = cas('top efface', mk({'Yasuo': 2, 'Garen': 1}, fau={'Yasuo': 's'}), 'Yasuo', 'T', 1)
     chk([x[0] for x in v] == ['arbre', 'anim'] and v[0][1] == 3 and v[1][1] == 'nor' and not r.get('ux'), f'top 1 : choix de la lignée (3 branches sur {len(LIN["Yasuo"]["l"])}) et faute effacée {v}')
     chk(r['lin']['Yasuo']['n'] == v[0][2][1], f'la branche cliquée est suivie {r["lin"]} {v[0][2]}')
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
     v, r = cas('shiny', mk({'Warwick': 2, 'Garen': 1}, shiny={'Warwick': 1}, fau={'Warwick': 's'}), 'Warwick'); chk([x[0] for x in v] == ['arbre', 'anim'] and v[1][1] == 'shy' and not r.get('ux'), f'shiny : choisit sa lignée, jamais instable {v}')
     A = next(i for i, l in enumerate(LIN['Ahri']['l']) if l['s'][2] >= 0)
     v, r = cas('légende', mk({'Ahri': 6, 'Garen': 1}, lin=lin('Ahri', A), evp={'Ahri': 5}, skin={'Ahri': LIN['Ahri']['l'][A]['s'][1]}, fau={'Ahri': 'b'}, ux={'Ahri': {str(LIN['Ahri']['l'][A]['s'][1]): ['b', 0, 'feu', 5]}}), 'Ahri')
-    chk(len(v) == 1 and v[0][1] == 'leg' and 'Légende' in v[0][2] and 'instable' not in v[0][2] and r['skin']['Ahri'] == LIN['Ahri']['l'][A]['s'][2], f'7 victoires : Légende, jamais instable {v}')
+    chk(len(v) == 1 and v[0][1] == 'leg' and 'Légende' not in v[0][2] and 'instable' not in v[0][2] and r['skin']['Ahri'] == LIN['Ahri']['l'][A]['s'][2], f'7 victoires : Légende, jamais instable {v}')
     Zs = LIN['Zeri']['l'][0]['s']
     v, r = cas('7 sans évolution', mk({'Zeri': 6, 'Garen': 1}, lin=lin('Zeri'), evp={'Zeri': 5}, skin={'Zeri': Zs[1]}, ux={'Zeri': {str(Zs[1]): ['b', Zs[0], 'ombre', 5]}}), 'Zeri'); chk(not v and r['skin']['Zeri'] == Zs[1] and not r['ux']['Zeri'] and r['evp']['Zeri'] == 7, f'7 sans skin de Légende : pas d\'animation, l\'image guérit {v} {r.get("ux")}')
     p.click('.fb[data-p=team]'); chk(p.locator('.pnw.leg[data-c=Zeri]').count() == 1 and p.locator('.evt').count() == 0, 'cadre légendaire quand même')

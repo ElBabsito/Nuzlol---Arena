@@ -2237,7 +2237,7 @@ async function evoRun(next){
   if(S.run!==r||j!==EVR1)return;close();if(x){pSrc(c,n);img(c,n)}render(true);evoRun(next)}
 function evScr(){const ov=$('ov'),B=$('ovBody');invClean();ov.className='ov evov';ov.dataset.dismiss='';B.className='escr'+(innerHeight>innerWidth?' ph':'');B.innerHTML='<div class="est"></div>';ov.hidden=false;return B.firstChild}
 const evCv=cv=>{const w=cv.clientWidth*(devicePixelRatio||1),W=Math.min(isPC()&&!PH?1920:1280,Math.max(960,Math.round(w/160)*160));if(cv.width!==W){cv.width=W;cv.height=W*9/16}};
-/* l'animation plein écran, puis le nom du skin et la raison s'il est instable */
+/* l'animation plein écran, puis le nom, le skin et la cause s'il est instable */
 async function evPlay(o){
   const st=evScr(),rm=ivReduced(),fast=window.__nzEvoFast||1;st.innerHTML='<canvas class="ecv" role="img" aria-label="Animation d\u2019évolution"></canvas><div class="ein" aria-live="polite"></div>';
   let N=null,I=null;try{N=await evTo(loadEvo(),9000);I=await evTo(Promise.all([N.charge(pUrl(o.c,o.av)),N.charge(pUrl(o.c,o.ap))]),9000)}catch(e){}
@@ -2245,7 +2245,7 @@ async function evPlay(o){
   const cv=st.firstChild,e=o.x?EVR[o.x]:null;LG('evo:'+o.el+':'+o.k+(o.x?':'+o.x:''),0);
   return new Promise(done=>{let raf=0,fin=false;
     const fini=()=>{if(fin)return;fin=true;
-      st.lastChild.innerHTML=`<div class="efin ${o.k}"><h2 class="tn"><span>${esc(dn(o.c))}</span></h2>${o.ap&&evCourt(o.c,o.ap)?`<p class="tp">${esc(evCourt(o.c,o.ap))}</p>`:''}${o.k==='leg'?'<p class="l">Légende</p>':''}${e?`<p class="i">Évolution instable</p><p><b>${e[0]} :</b> ${e[1]}<em>${o.p===PE?'Rattrapage à 5 victoires.':'À 7 victoires : Légende, quoi qu\u2019il arrive.'}</em></p>`:''}</div><button class="ecta" id="evGo">Continuer</button>`;
+      st.lastChild.innerHTML=`<div class="efin ${o.k}"><h2 class="tn"><span>${esc(dn(o.c))}</span></h2>${o.ap&&evCourt(o.c,o.ap)?`<p class="tp">${esc(evCourt(o.c,o.ap))}</p>`:''}${e?`<p class="i">Évolution instable</p><p>${e[0]}</p>`:''}</div><button class="ecta" id="evGo">Continuer</button>`;
       const b=$('evGo');b.onclick=()=>{b.onclick=null;cancelAnimationFrame(raf);N&&(N.coupe(),setTimeout(N.libere,50));SFX.tap();done()};b.focus({preventScroll:true})};
     if(!I){cv.style.background=`url('${pUrl(o.c,o.ap)}') center 20%/cover`;buzz(40);return fini()}
     const sc={el:o.el,k:o.k,av:I[0],ap:I[1],e:e?e[2]:0,bois:true};if(o.k==='ins'){sc.met='C';sc.dep=sc.e}
@@ -3026,7 +3026,7 @@ html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}h
 .tp{display:block;font:600 .74em/1.2 Cinzel,serif;color:#E9DDC0}
 .box .tn{font-size:28px;line-height:1.15;white-space:normal;color:var(--gold2)}.box .tp{font-size:19px;color:#E9DDC0;margin-top:-8px}
 .shd .tn{font-size:1.35em}.shd .tn>span{flex:none}.shd .tn::before,.shd .tn::after{flex:none;width:2.2em}.shd .tp{font-size:1em}.shd:has(.tn){text-align:center}.shd .tp~small{display:block;margin:3px 0 0}
-.efin{justify-content:flex-end}.efin .tn::before,.efin .tn::after{flex-basis:calc(190*var(--e))}.efin .tp{font-size:calc(46*var(--e));line-height:1.2;animation-delay:.25s}.efin.shy .tp{color:#FFE7C4}
+.efin{justify-content:flex-end}.efin .tn::before,.efin .tn::after{flex-basis:calc(190*var(--e))}.efin .tp{margin-top:calc(5*var(--e));font-size:calc(46*var(--e));line-height:1.2;animation-delay:.25s}.efin.shy .tp{color:#FFE7C4}.efin .i{margin-top:calc(6*var(--e))}
 .arn .rcT .tp{display:none}.arn.p2 .rcT .tp{display:block;margin:calc(-2*var(--b)) 0 0;font-size:calc(27*var(--b));line-height:1.15;text-shadow:0 2px 8px #000,0 0 30px #000}
 .arn .rcT h2>span{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}.arn.p2 .rcT{top:calc(8*var(--b))}.arn.p2 .rcT h2{font-size:calc(56*var(--b));line-height:1.08;text-shadow:0 2px 8px #000,0 0 40px #000}.arn.p2 .rcT .tn::before,.arn.p2 .rcT .tn::after{height:max(1px,calc(2*var(--b)));flex-basis:calc(150*var(--b));background:linear-gradient(90deg,transparent,#E6CB86);filter:drop-shadow(0 1px 3px #000)}
 /* ===== BOUTONS « NUIT ET OR » (validés le 25/12), sur PC et téléphone en paysage : à peine plus grands que leur texte, centrés, deux boutons d'un même écran = même largeur (le plus grand).
