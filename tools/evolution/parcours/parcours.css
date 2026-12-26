@@ -37,3 +37,4 @@
 .arb:not(.calme) .th g:not(:has(.g)){animation:pvo .6s var(--d) both}.arb:not(.calme) .th g:has(.g) .o,.arb:not(.calme) .th g:has(.g) .q{animation:pvo .5s var(--d) both}
 .arb:not(.calme) .au.ct{animation:pvu .7s var(--d) both ease-out}@keyframes pvu{from{opacity:0;transform:translateY(calc(24*var(--e)))}}
 }
+.est>.pvq.lg{top:calc(104*var(--e));right:calc(118*var(--e))}

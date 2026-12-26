@@ -7,15 +7,16 @@ import sys,os,json
 D=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(os.path.dirname(D)));sys.argv=[R+'/tools/captures/inventaire.py'];__file__=sys.argv[0]
 exec(open(__file__).read().split("if __name__")[0])
 # relecture d'une évolution : une croix permet de sortir avant la fin
-PVX='''if(o.re){const b=document.createElement('button');b.className='fx pvq';b.id='pvQ';b.setAttribute('aria-label','Fermer');b.innerHTML=pnSv('<path d="M6 6l12 12M18 6L6 18"/>');b.onclick=()=>{SFX.tap();N&&N.coupe();o.re()};st.insertBefore(b,st.lastChild)}'''
+PVX='''if(o.re){const b=document.createElement('button');b.className='fx pvq'+(o.k==='leg'?' lg':'');b.id='pvQ';b.setAttribute('aria-label','Fermer');b.innerHTML=pnSv('<path d="M6 6l12 12M18 6L6 18"/>');b.onclick=()=>{SFX.tap();N&&(N.coupe(),setTimeout(N.libere,50));o.re()};st.insertBefore(b,st.lastChild)}'''
 LJ=json.load(open(R+'/lignees.json'));css=open(D+'/parcours.css').read();js=open(D+'/parcours.js').read()
 k=HTML.rindex('</style>');HTML=HTML[:k]+css+HTML[k:]
 HTML=HTML.replace('const pnTop=','let pnTop=');HTML=HTML.replace('const pnRew=','let pnRew=');
-A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;if($("pvQ"))$("pvQ").remove();\n')
+A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;A3='b.focus({preventScroll:true})};\n    if(!I)';assert HTML.count(A3)==1;HTML=HTML.replace(A3,'(o.re?(b.hidden=true,b.style.display="none",$("pvQ")):b).focus({preventScroll:true})};\n    if(!I)')
 A2='const cv=st.firstChild,e=o.x?EVR[o.x]:null;';assert HTML.count(A2)==1;HTML=HTML.replace(A2,A2+PVX)
 M2='let PNL=0;function pnAnim';assert M2 in HTML
 HTML=HTML.replace(M+'\nwindow.__E=s=>eval(s);',js+'\n'+M+'\nwindow.__E=s=>eval(s);')
 T2=['Katarina','Blitzcrank','Corki','Garen','Ahri']
+BR='<div class="brand">Nuzlocke Arena</div>';assert BR in HTML;HTML=HTML.replace(BR,'')
 def lin(c,i,**b): z=LJ[c]['l'][i];return dict(s=list(z['s']),e=list(z['e']),n=z['n'],**b)
 def base():
     r=run(26);noev(r)

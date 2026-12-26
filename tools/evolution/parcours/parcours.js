@@ -16,8 +16,8 @@ async function evVoir(c,re){/* re = retour d'une animation : pas de nouvelle ouv
   const rejoue=async(av,ap,k,moi,j,el)=>{const u=moi&&uxOf(c,ap),p=EVP[k],E=u?u[2]:moi?l.e[k]:el;SFX.tap();
     await evPlay({c,av,ap,el:E||'lumiere',x:u?u[0]:0,p,k:p===P3?'leg':u?'ins':shyOf(c)&&moi?'shy':'nor',re:()=>evVoir(c,{j})});if($('ovBody').className.startsWith('escr'))evVoir(c,{j})};
   if(!leg){
-    const G=[{n:b0,i:0}];EVP.forEach((v,k)=>{if(l&&w>=v&&l.s[k]>=0)G.push({n:l.s[k],i:k+2,k})});G.push({n:-1});/* toujours une seule carte cachée : on ne sait pas combien il en reste */
-    const N=G.length,W=358,H=560,pas=N>3?452:N>2?520:600,x0=960-(N-1)*pas/2,cur=G.reduce((a,z,k)=>z.n>=0?k:a,0),P=G.map((z,k)=>[x0+k*pas,322-k*(108/(N-1))]);
+    const G=[{n:b0,i:0}];EVP.forEach((v,k)=>{if(l&&w>=v&&l.s[k]>=0)G.push({n:l.s[k],i:k+2,k})});/* seulement ce qui est obtenu : rien n'annonce une suite */
+    const N=G.length,W=358,H=560,pas=N>3?452:N>2?520:600,x0=960-(N-1)*pas/2,cur=G.reduce((a,z,k)=>z.n>=0?k:a,0),P=G.map((z,k)=>[x0+k*pas,322-k*Math.min(54,108/Math.max(1,N-1))]);
     const seg=k=>{const [a,b]=[P[k],P[k+1]],y0=a[1]+H/2,y1=b[1]+H/2;return `M${a[0]+W/2-6} ${y0}C${a[0]+pas/2} ${y0} ${b[0]-pas/2} ${y1} ${b[0]-W/2+6} ${y1}`};
     st.innerHTML=`<div class="pv par${re?' calme':''}"><div class="bg"></div><div class="bs" style="background-image:url('${pUrl(c,G[cur].n)}')"></div><svg class="th" viewBox="0 0 1920 1080">${DG}${P.slice(1).map((_,k)=>`<path class="o" d="${seg(k)}"/><path class="${k<cur?'g':'d'}"${k<cur?' pathLength="100"':''} style="--d:${.7+k*.95}s" d="${seg(k)}"/>${k<cur?`<path class="hit" data-h="${k+1}" d="${seg(k)}"/>`:''}`).join('')}</svg>
     <h2 class="tn" style="left:0;right:0;top:${e(34)}"><span>${esc(dn(c))}</span></h2>${l&&!l.d?`<p class="sl" style="left:0;right:0;top:${e(124)}">${esc(l.n)}</p>`:''}
