@@ -23,8 +23,8 @@ def put(pg, r):
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))", r); pg.reload(); pg.wait_for_timeout(450)
 def pick(pg, c): pg.click(f'.pnw[data-c={c}]'); pg.wait_for_timeout(60)
 GEO = """()=>{const R=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};const q=s=>[...document.querySelectorAll(s)];
- const W=innerWidth,H=innerHeight,out=q('.pnw,.pnk,.pnn .pntx,.pnv,.pnb,.pnx,.pne').filter(e=>{const r=R(e);return r[0]<-1||r[1]<-1||r[2]>W+1||r[3]>H+1}).map(e=>e.className+' '+R(e).map(Math.round));
- const hit=(a,b)=>{a=R(a);b=R(b);return a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1};const z=q('.pnn .pntx,.pnv,.pnb,.pnx,.pnk'),ov=[];z.forEach((a,i)=>z.slice(i+1).forEach(b=>hit(a,b)&&ov.push(a.className+'/'+b.className)));q('.pnw').forEach((a,i,l)=>l[i+1]&&hit(a,l[i+1])&&ov.push('cartes'));
+ const W=innerWidth,H=innerHeight,out=q('.pnw,.pnk,.pnn .pntx,.pnv,.pnb,.pnx,.pne,.pnev').filter(e=>{const r=R(e);return r[0]<-1||r[1]<-1||r[2]>W+1||r[3]>H+1}).map(e=>e.className+' '+R(e).map(Math.round));
+ const hit=(a,b)=>{a=R(a);b=R(b);return a[0]<b[2]-1&&b[0]<a[2]-1&&a[1]<b[3]-1&&b[1]<a[3]-1};const z=q('.pnn .pntx,.pnv,.pnb,.pnx,.pnk,.pnev'),ov=[];z.forEach((a,i)=>z.slice(i+1).forEach(b=>hit(a,b)&&ov.push(a.className+'/'+b.className)));q('.pnw').forEach((a,i,l)=>l[i+1]&&hit(a,l[i+1])&&ov.push('cartes'));
  q('.pnk').forEach(a=>q('.pnw').forEach(b=>hit(a,b)&&ov.push('rang/carte')));
  const nm=q('.pnw').filter(w=>{const t=R(w.querySelector('.pntx')),c=R(w);return t[0]<c[0]||t[2]>c[2]}).length;
  const f=document.querySelector('.pnf').getBoundingClientRect();return {out,ov,nm,sw:document.documentElement.scrollWidth>W,top:f.top<=0,wide:f.width>=W-1}}"""
