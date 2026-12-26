@@ -24,18 +24,17 @@ def mk(g, n=None):
     return r
 # mesures dans une montagne donnée (#mtnIn, #pvIn ou #souvIn)
 M = """(id)=>{const box=document.getElementById(id),im=box.querySelector('img.mimg'),ir=im.getBoundingClientRect(),k=ir.width/MIMG.w;
- const apex=[ir.left+MIMG.sum[0]*k,ir.top+MIMG.sum[1]*k];
- const fl=box.querySelectorAll('svg.pkf'),f=fl[0];if(!f)return {nfl:0,peak:box.querySelectorAll('.peak').length,txt:box.textContent};const fr=f.getBoundingClientRect();
- return {nfl:fl.length,peak:box.querySelectorAll('.peak').length,txt:box.textContent,fw:fr.width,fh:fr.height,pole:fr.left+fr.width*2/28,poleB:fr.bottom,
-  apex,inImg:fr.left>=ir.left&&fr.right<=ir.right&&fr.top>=ir.top,halo:box.querySelectorAll('.pkh').length}}"""
+ const pied=[ir.left+MIMG.G[50][0]*k,ir.top+MIMG.G[50][1]*k];
+ const fl=box.querySelectorAll('.pkd'),f=fl[0];if(!f)return {nfl:0,peak:box.querySelectorAll('.peak').length,txt:box.textContent};const fr=f.getBoundingClientRect(),cs=getComputedStyle(f);
+ return {nfl:fl.length,peak:box.querySelectorAll('.peak').length,txt:box.textContent,fw:fr.width/k,fh:fr.height/k,mx:fr.left+fr.width*38/160,my:fr.top+fr.height*194/216,
+  pied,inImg:fr.left>=ir.left&&fr.right<=ir.right&&fr.top>=ir.top,lan:f.querySelectorAll('i').length,old:box.querySelectorAll('.pkf,.pkh').length,bg:cs.backgroundImage.includes('img/drapeau-v1.webp'),an:cs.animationName}}"""
 def flag_ok(o, tag):
     chk(o['nfl'] == 1, f'{tag} : un seul drapeau ({o["nfl"]})')
     if not o['nfl']: return
     chk(o['peak'] == 0 and 'Sommet · 50' not in o['txt'], f'{tag} : plus d\'étiquette « Sommet · 50 »')
-    chk(abs(o['fw'] - 34) < 0.6 and abs(o['fh'] - 41) < 0.6, f'{tag} : drapeau 34×41 ({o["fw"]:.1f}×{o["fh"]:.1f})')
-    chk(abs(o['pole'] - o['apex'][0]) < 1.5, f'{tag} : mât sur la pointe ({o["pole"]:.1f} / {o["apex"][0]:.1f})')
-    chk(3 <= o['poleB'] - o['apex'][1] <= 8, f'{tag} : mât planté dans la neige ({o["poleB"] - o["apex"][1]:.1f} px)')
-    chk(o['halo'] == 1, f'{tag} : halo doré')
+    chk(abs(o['fw'] - 25.5) < 0.3 and abs(o['fh'] - 34.4) < 0.3, f'{tag} : drapeau à l\'échelle de la montagne ({o["fw"]:.1f}×{o["fh"]:.1f})')
+    chk(abs(o['mx'] - o['pied'][0]) < 1.5 and abs(o['my'] - o['pied'][1]) < 1.5, f'{tag} : mât planté au bout du sentier ({o["mx"]:.1f},{o["my"]:.1f} / {o["pied"]})')
+    chk(o['lan'] == 1 and o['old'] == 0 and o['bg'] and o['an'] == 'pkd', f'{tag} : drapeau peint animé, lanterne, plus d\'ancien drapeau ({o})')
     # pointe de l'illustration : le drapeau reste dans l'image (ciel au-dessus du sommet)
     chk(o['inImg'], f'{tag} : drapeau dans l\'illustration')
 with sync_playwright() as p:

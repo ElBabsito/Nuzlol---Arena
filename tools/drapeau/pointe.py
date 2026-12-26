@@ -1,5 +1,6 @@
 # Drapeau peint dans la pointe par Gemini (src-pointe-gemini.jpg = morceau 850,20-1450,620 de montagne-v1, en 1024) :
 # détache le drapeau par différence avec la montagne d'origine et le fait onduler (40 images). python3 pointe.py sortie
+# Dans le jeu depuis nz-v36 : img/drapeau-v1.webp, à 0,68 fois la taille peinte (.pkd dans index.html).
 import sys, os, math, numpy as np, cv2
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); O = sys.argv[1]

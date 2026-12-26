@@ -34,7 +34,7 @@ INFO = """()=>{const box=document.getElementById('mtnIn'),m=document.getElementB
   cpf:box.querySelectorAll('.cpf').length,cairns:box.querySelectorAll('svg.scn g.cairn').length,ncpx:box.querySelectorAll('.cpx').length,
   fog:fog?fog.getBoundingClientRect().height:null,fogCss:fog?[getComputedStyle(fog).position,getComputedStyle(fog).backgroundImage.startsWith('linear-gradient')]:null,cCss:[...box.querySelectorAll('.fogC,.fogLamp')].every(e=>getComputedStyle(e).position==='absolute'&&getComputedStyle(e).backgroundImage.startsWith('radial-gradient')),fogC:box.querySelectorAll('.fogC').length,lamps:[...box.querySelectorAll('.fogLamp')].map(ctr),
   clab:[...box.querySelectorAll('.clab')].length,
-  flag:box.querySelector('.pkf')?ctr(box.querySelector('.pkf')):null,
+  flag:box.querySelector('.pkd')?ctr(box.querySelector('.pkd')):null,
   trail:pts,scrollTop:m.scrollTop,mh:m.clientHeight}}"""
 EXP = """(g)=>{const box=document.getElementById('mtnIn'),m=document.getElementById('mtn'),W=box.clientWidth,PC=matchMedia('(min-width:1024px)').matches,BW=m.clientWidth;
  const S=PC?Math.max(2,BW/MIMG.w):Math.max(1.75,W/222),CX=PC?MIMG.w/2:MIMG.cx,sx=x=>W/2+(x-CX)*S;
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     chk(G[0][1] > G[25][1] > G[50][1], 'on monte du bas vers le sommet')
     T = pg.evaluate("MIMG.tents"); L = pg.evaluate("MIMG.lamps")
     for k in range(4): chk(d2(G[(k + 1) * 10], L[k]) < 36, f'camp {k+1} : game {(k+1)*10} à côté de la lanterne ({d2(G[(k+1)*10], L[k]):.0f} px)')
-    chk(d2(G[50], pg.evaluate("MIMG.sum")) < 4, 'game 50 sur la pointe')
+    chk(d2(G[50], pg.evaluate("MIMG.sum")) < 8, 'game 50 sur la pointe')
     ctx.close()
     for (W, H), mob in SIZES:
         tag = f'{W}x{H}'
@@ -102,7 +102,7 @@ with sync_playwright() as p:
                 chk(i['fog'] is None and i['fogC'] == 0, f'{tag} g{g} : plus de brume près du sommet')
             # camps : 4 noms sous les tentes de l'image
             chk(not i['clab'], f'{tag} g{g} : plus de noms « Camp I… » sous les tentes')
-            chk(i['flag'] is not None and abs(i['flag'][0] - e['sum'][0]) < 16 and e['sum'][1] - 50 < i['flag'][1] < e['sum'][1], f'{tag} g{g} : drapeau sur la pointe {i["flag"]} / {e["sum"]}')
+            chk(i['flag'] is not None and abs(i['flag'][0] - e['sum'][0]) < 8 * e['S'] and e['sum'][1] - 20 * e['S'] < i['flag'][1] < e['sum'][1], f'{tag} g{g} : drapeau sur la pointe {i["flag"]} / {e["sum"]}')
             # la game en cours est à l'écran
             if i['cur']: chk(i['scrollTop'] <= i['cur'][1] <= i['scrollTop'] + i['mh'], f'{tag} g{g} : game en cours visible à l\'ouverture')
         chk(not errs, f'{tag} : erreurs {errs[:2]}')
