@@ -1,5 +1,5 @@
 # Film de la maquette, image par image (horloge pilotée) : python3 film.py a|b puis python3 son.py ; NZFONTS, NZSHOTS
-import sys,os;part=sys.argv[1];PORT=dict(a=8765,b=8767)[part]
+import sys,os;part=sys.argv[1];PORT=dict(a=8765,b=8767,c=8768)[part]
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../tests'));A0=sys.argv;sys.argv=['film'];import srv,inspect;sys.argv=A0
 if part!='a':srv.serve.__defaults__=(PORT,);exec(inspect.getsource(srv.routes).replace('8765',str(PORT)),srv.__dict__)
 # Captures de la maquette : injecte parcours.css et parcours.js dans index.html (NZFONTS, NZSHOTS ; ONLY=noms)
@@ -11,7 +11,7 @@ PVX='''if(o.re){const b=document.createElement('button');b.className='fx pvq';b.
 LJ=json.load(open(R+'/lignees.json'));css=open(D+'/parcours.css').read();js=open(D+'/parcours.js').read()
 k=HTML.rindex('</style>');HTML=HTML[:k]+css+HTML[k:]
 HTML=HTML.replace('const pnTop=','let pnTop=');HTML=HTML.replace('const pnRew=','let pnRew=');
-A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;\n')
+A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;if($("pvQ"))$("pvQ").remove();\n')
 A2='const cv=st.firstChild,e=o.x?EVR[o.x]:null;';assert HTML.count(A2)==1;HTML=HTML.replace(A2,A2+PVX)
 M2='let PNL=0;function pnAnim';assert M2 in HTML
 HTML=HTML.replace(M+'\nwindow.__E=s=>eval(s);',js+'\n'+M+'\nwindow.__E=s=>eval(s);')
@@ -35,10 +35,10 @@ window.__vtn=()=>VT;const PN=performance.now.bind(performance);performance.now=(
 window.__cur=(x,y,dn)=>{let c=document.getElementById('__c');if(!c){c=document.createElement('div');c.id='__c';c.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:26px;height:34px';c.innerHTML='<svg viewBox="0 0 26 34"><path d="M2 2v24l6-5 5 11 5-2-5-11h8z" fill="#fff" stroke="#111" stroke-width="2"/></svg>';document.body.appendChild(c)}c.style.left=x+'px';c.style.top=y+'px';c.style.transform=dn?'scale(.82)':''}})()"""
 
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']);c=b.new_context(viewport={'width':W,'height':H},service_workers='block');c.add_init_script(CLK);srv.routes(c,evo=True)
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']);c=b.new_context(viewport={'width':W,'height':H},service_workers='block');c.add_init_script(CLK);c.add_init_script("setInterval(()=>{if(window.__on)document.getAnimations().forEach(a=>{if(!a.__p){a.__p=1;a.pause();a.currentTime=0}})},4)");srv.routes(c,evo=True)
     c.route('**/index.html',lambda q:q.fulfill(status=200,content_type='text/html',body=HTML));pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto(f'http://127.0.0.1:{PORT}/index.html')
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",base());pg.reload();pg.wait_for_timeout(1500);pg.mouse.click(5,5);pg.wait_for_timeout(800)
-    who='Katarina' if part=='a' else 'Blitzcrank'
+    who='Katarina' if part in 'ac' else 'Blitzcrank'
     pg.evaluate("s=>window.__E(s)",f'loadEvo();openPano("{who}");0');pg.wait_for_timeout(3000)
     pg.evaluate("window.__vt0(performance.now());window.__on=1;window.__log.length=0");V0=pg.evaluate('__vtn()')
     ff=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-crf','19','-preset','veryfast','-pix_fmt','yuv420p',f'{OUT}/film_{part}.mp4'],stdin=subprocess.PIPE)
@@ -57,7 +57,14 @@ with sync_playwright() as p:
         while not pg.locator('#evGo').count() and k<330: fr(1);k+=1
         fr(38)
     if part=='a':
-        fr(24);clic('#pnE',80,1200);clic('[data-v="2"]',45);clic('.pvz',14,fx=.5,fy=.6);clic('.gm[data-g="2"]',1,3000);anim();clic('#evGo',30,1200)
-    else:
-        fr(20);clic('#pnE',100,1500);go(*ce('.ct[data-j="4"]'));fr(16);go(*ce('.ct[data-j="8"]'));fr(16);clic('.ct[data-j="10"]',40);clic('.pvz',12,fx=.7,fy=.4);clic('.gm.mi[data-g="2"]',1,3000);anim();clic('#evGo',34,1200)
+        fr(18);clic('#pnE',125,1200);clic('.gm[data-g="2"]',1,3000);anim();fr(14);clic('#evGo',26,1200)
+    elif part=='b':
+        fr(16);clic('#pnE',190,1500)
+    else:# les 3 façons d'ouvrir l'image
+        pg.evaluate("window.__on=0");pg.evaluate("s=>window.__E(s)",'evVoir("Katarina",{});0');pg.wait_for_timeout(2500);pg.evaluate("window.__on=1");st.update(x=W*.5,y=H*.9)
+        for v,t in dict(A='A · La carte s’agrandit',B='B · La carte se retourne',C='C · Le rideau d’or').items():
+            pg.evaluate("([v,t])=>{window.__pvz=v;let e=document.getElementById('__t');if(!e){e=document.createElement('div');e.id='__t';e.style.cssText='position:fixed;left:24px;bottom:20px;z-index:99998;font:700 27px Cinzel,serif;color:#fff;background:#0B101BE6;border:1px solid #C8A85A;padding:8px 18px;border-radius:8px';document.body.appendChild(e)}e.textContent=t}",[v,t])
+            fr(22)
+            for n in '21': clic(f'[data-v="{n}"]',34,120);clic('.pvz',20,0,fx=.5,fy=.62)
+        pg.evaluate("window.__on=0")
     ff.stdin.close();ff.wait();json.dump([st['n'],pg.evaluate('window.__log'),V0],open(f'{OUT}/film_{part}.json','w'));print(part,st['n'],pg.evaluate('window.__log'));b.close()

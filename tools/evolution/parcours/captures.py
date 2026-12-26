@@ -7,7 +7,7 @@ PVX='''if(o.re){const b=document.createElement('button');b.className='fx pvq';b.
 LJ=json.load(open(R+'/lignees.json'));css=open(D+'/parcours.css').read();js=open(D+'/parcours.js').read()
 k=HTML.rindex('</style>');HTML=HTML[:k]+css+HTML[k:]
 HTML=HTML.replace('const pnTop=','let pnTop=');HTML=HTML.replace('const pnRew=','let pnRew=');
-A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;\n')
+A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;if($("pvQ"))$("pvQ").remove();\n')
 A2='const cv=st.firstChild,e=o.x?EVR[o.x]:null;';assert HTML.count(A2)==1;HTML=HTML.replace(A2,A2+PVX)
 M2='let PNL=0;function pnAnim';assert M2 in HTML
 HTML=HTML.replace(M+'\nwindow.__E=s=>eval(s);',js+'\n'+M+'\nwindow.__E=s=>eval(s);')
@@ -34,6 +34,6 @@ with sync_playwright() as p:
         for t,j in Q.items():
             if only and t not in only: continue
             pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",base());pg.reload();pg.wait_for_timeout(1300)
-            pg.evaluate("s=>window.__E(s)",j);pg.wait_for_timeout(9000 if t=='rejoue' else 4500);pg.screenshot(path=f'{OUT}/{m}-{t}.png')
+            pg.evaluate("s=>window.__E(s)",j);pg.wait_for_timeout(9000 if t=='rejoue' else 6500);pg.screenshot(path=f'{OUT}/{m}-{t}.png')
         c.close()
     b.close()
