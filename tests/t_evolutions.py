@@ -72,8 +72,8 @@ with sync_playwright() as pw:
     A = next(i for i, l in enumerate(LIN['Ahri']['l']) if l['s'][2] >= 0)
     v, r = cas('légende', mk({'Ahri': 6, 'Garen': 1}, lin=lin('Ahri', A), evp={'Ahri': 5}, skin={'Ahri': LIN['Ahri']['l'][A]['s'][1]}, fau={'Ahri': 'b'}, ux={'Ahri': {str(LIN['Ahri']['l'][A]['s'][1]): ['b', 0, 'feu', 5]}}), 'Ahri')
     chk(len(v) == 1 and v[0][1] == 'leg' and 'Légende' not in v[0][2] and 'instable' not in v[0][2] and r['skin']['Ahri'] == LIN['Ahri']['l'][A]['s'][2], f'7 victoires : Légende, jamais instable {v}')
-    Zs = LIN['Zeri']['l'][0]['s']
-    v, r = cas('7 sans évolution', mk({'Zeri': 6, 'Garen': 1}, lin=lin('Zeri'), evp={'Zeri': 5}, skin={'Zeri': Zs[1]}, ux={'Zeri': {str(Zs[1]): ['b', Zs[0], 'ombre', 5]}}), 'Zeri'); chk(not v and r['skin']['Zeri'] == Zs[1] and not r['ux']['Zeri'] and r['evp']['Zeri'] == 7, f'7 sans skin de Légende : pas d\'animation, l\'image guérit {v} {r.get("ux")}')
+    Zs = [1, 28, -1]  # lignée d'essai sans évolution à 7 (indépendante des choix de l'atelier)
+    v, r = cas('7 sans évolution', mk({'Zeri': 6, 'Garen': 1}, lin={'Zeri': {'s': Zs, 'e': ['ombre', 'ombre', None], 'n': 'Lignée d’essai'}}, evp={'Zeri': 5}, skin={'Zeri': Zs[1]}, ux={'Zeri': {str(Zs[1]): ['b', Zs[0], 'ombre', 5]}}), 'Zeri'); chk(not v and r['skin']['Zeri'] == Zs[1] and not r['ux']['Zeri'] and r['evp']['Zeri'] == 7, f'7 sans skin de Légende : pas d\'animation, l\'image guérit {v} {r.get("ux")}')
     p.click('.fb[data-p=team]'); chk(p.locator('.pnw.leg[data-c=Zeri]').count() == 1 and p.locator('.evt').count() == 0, 'cadre légendaire quand même')
     # ancien run : une seule évolution de rattrapage
     old = mk({'Warwick': 5, 'Garen': 7, 'Lux': 1}); old.pop('ev2'); old['skin'] = {'Garen': 3}
