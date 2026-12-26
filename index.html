@@ -897,7 +897,7 @@ body:has(.ov:not([hidden]) .pns) .fogC{animation-play-state:paused}
 .escr.ph .ecta{left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));min-height:54px;font-size:18px}
 .escr.ph .ear .br{display:none}.escr.ph .ear~*{z-index:0}.escr.ph .elis{position:absolute;left:12px;right:12px;top:16%;height:46%;display:flex;gap:10px;justify-content:center}
 .escr.ph .ear .li{position:relative;left:auto!important;top:auto;margin:0;width:31%;max-width:150px;height:auto;aspect-ratio:376/588;align-self:center}.escr.ph .li b{left:6px;right:6px;bottom:18px;font-size:clamp(12px,3.6vw,16px)}.escr.ph .li b i{font-size:11px}
-.escr.ph .ear.v .li{transform:scale(.88)}.escr.ph .ear.v .li.on{transform:scale(1.14)}.escr.ph .ear .ra{top:68%;width:76px;height:76px;margin-left:-38px}.escr.ph .ear h2{top:calc(68% + 90px);font-size:20px}
+.escr.ph .elis:has(.li:nth-child(4)) .li{width:23%}.escr.ph .ear.v .li{transform:scale(.88)}.escr.ph .ear.v .li.on{transform:scale(1.14)}.escr.ph .ear .ra{top:68%;width:76px;height:76px;margin-left:-38px}.escr.ph .ear h2{top:calc(68% + 90px);font-size:20px}
 .escr.ph .est:has(.ear) .ecv{top:0;height:100%}
 /* raisons : Équipe, fiche, journal */
 canvas.pnf{width:100%;height:auto;object-fit:cover;object-position:center 20%}
@@ -2223,8 +2223,8 @@ async function evoRun(next){
   if(S.run!==r||j!==EVR1)return;if(!L)return next();/* lignées pas chargées : l'évolution reste en attente */
   const q=r.evq[0],c=q.c;if(!L[c]||!r.team.includes(c)&&!resv(r).includes(c)){r.evq.shift();save();return evoRun(next)}
   let l=(r.lin||{})[c];
-  if(!l){const A=L[c].l;if(!q.b){q.b=A.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,q.ch?3:1);save()}
-    const B=q.b.map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B).catch(()=>pick(B)):B[0]||A[0];if(S.run!==r||j!==EVR1)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n,...(l.b?{b:l.b}:{})}}
+  if(!l){const A=L[c].l;if(!q.b){q.b=q.ch?A.map((_,i)=>i):[Math.floor(Math.random()*A.length)];save()}/* au choix : toutes les lignées (jusqu'à 4), rangées comme dans l'atelier ; sinon une seule au hasard */
+    const B=[...q.b].sort((a,b)=>a-b).map(i=>A[i]).filter(Boolean);l=B.length>1?await evTree(c,B).catch(()=>pick(B)):B[0]||A[0];if(S.run!==r||j!==EVR1)return;(r.lin=r.lin||{})[c]={s:l.s,e:l.e,n:l.n,...(l.b?{b:l.b}:{})}}
   let i=EVP.indexOf(q.p);while(i>0&&l.s[i]<0)i--;/* pas d'évolution à ce palier : le skin reste */
   if(l.b&&l.b[0]===i&&EVP[i]===q.p){/* 2e choix : le joueur choisit son skin, la lignée du champion garde ce choix */
     await evTo(loadSkins(),3000).catch(()=>{});const P=[[l.s[i],l.e[i]],[l.b[1],l.b[2]]].map(([n,e])=>({s:[n],e:[e||'lumiere'],n:evCourt(c,n)||nm(c)})),z=await evTree(c,P,{t:'Choisis son évolution'}).catch(()=>pick(P));if(S.run!==r||j!==EVR1)return;
@@ -2245,7 +2245,7 @@ async function evPlay(o){
   const cv=st.firstChild,e=o.x?EVR[o.x]:null;LG('evo:'+o.el+':'+o.k+(o.x?':'+o.x:''),0);
   return new Promise(done=>{let raf=0,fin=false;
     const fini=()=>{if(fin)return;fin=true;
-      st.lastChild.innerHTML=`<div class="efin ${o.k}"><h2 class="tn"><span>${esc(dn(o.c))}</span></h2>${o.ap&&evCourt(o.c,o.ap)?`<p class="tp">${esc(evCourt(o.c,o.ap))}</p>`:''}${e?`<p class="i">Évolution instable</p><p>${e[0]}</p>`:''}</div><button class="ecta" id="evGo">Continuer</button>`;
+      st.lastChild.innerHTML=`<div class="efin ${o.k}"><h2 class="tn"><span>${esc(dn(o.c))}</span></h2>${o.ap&&evCourt(o.c,o.ap)?`<p class="tp">${esc(evCourt(o.c,o.ap))}</p>`:''}${e?evBul(o.x,o.p===PE):''}</div><button class="ecta" id="evGo">Continuer</button>`;
       const b=$('evGo');b.onclick=()=>{b.onclick=null;cancelAnimationFrame(raf);N&&(N.coupe(),setTimeout(N.libere,50));SFX.tap();done()};b.focus({preventScroll:true})};
     if(!I){cv.style.background=`url('${pUrl(o.c,o.ap)}') center 20%/cover`;buzz(40);return fini()}
     const sc={el:o.el,k:o.k,av:I[0],ap:I[1],e:e?e[2]:0,bois:true};if(o.k==='ins'){sc.met='C';sc.dep=sc.e}
@@ -2260,7 +2260,7 @@ async function evPlay(o){
 /* arbre des lignées : une branche par lignée. Souris : survol puis clic ; doigt : un appui montre, le second choisit */
 /* L = lignées (choix de la lignée) ou, avec o={t,noms}, les deux skins d'un même palier (2e choix, 25/12) */
 async function evTree(c,L,o){
-  const st=evScr(),n=L.length,X=n===3?[390,960,1530]:n===2?[600,1320]:[960];let N=null,B=null;
+  const st=evScr(),n=L.length,X=n===4?[285,735,1185,1635]:n===3?[390,960,1530]:n===2?[600,1320]:[960];let N=null,B=null;
   try{N=await evTo(loadEvo(),9000);B=await evTo(Promise.all(L.map(l=>N.charge(pUrl(c,l.s[0]))).concat(N.charge('img/sommet-v1.webp'))),9000)}catch(e){N=null}
   const COL={feu:'255,120,40',glace:'105,190,255',nature:'255,120,175',ombre:'214,22,44',machine:'40,215,255',etoiles:'255,120,225',eau:'38,150,235',lumiere:'255,196,92',acier:'150,185,225',victoire:'255,200,80',farce:'255,70,150'},col=l=>`rgb(${COL[l.e[0]]||COL.lumiere})`;
   st.innerHTML=`<canvas class="ecv" aria-hidden="true"></canvas><div class="ear"><svg class="br" viewBox="0 0 1920 1080" fill="none" stroke-linecap="round" aria-hidden="true"><defs><linearGradient id="evfo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="120"><stop offset="0" stop-color="#E6CB86" stop-opacity="0"/><stop offset="1" stop-color="#E6CB86"/></linearGradient></defs>${X.map((x,i)=>{const d=x===960?'M960 870V700':`M960 870C960 770 ${x} 850 ${x} 700`;return `<g style="--c:${col(L[i])}"><path stroke="url(#evfo)" stroke-width="5" stroke-dasharray="3 15" d="M${x} 118V0.1"/><path class="o" d="${d}"/><path class="g" d="${d}"/><path class="p" d="${d}"/><path class="f" d="${d}"/></g>`}).join('')}</svg><div class="elis">${L.map((l,i)=>{const m=o?[0,'',l.n]:/^(Lignée)\s+(.*)$/.exec(l.n||'')||[0,'Lignée',l.n||''];return `<button class="li" data-l="${i}" aria-label="${esc(l.n)}" style="left:calc(${X[i]} * var(--e));--c:${col(l)}"><span class="ca"><span style="background-image:url('${pUrl(c,l.s[0])}')"></span>${pnFrame(376,588,.8,'or')}</span><b><i>${esc(m[1])}</i> ${esc(m[2])}</b></button>`}).join('')}</div><span class="ra" style="background-image:url('${pUrl(c,skinOf(c))}')"></span><h2>${o?esc(o.t):'Choisis sa lignée'}</h2></div>`;
@@ -3026,7 +3026,8 @@ html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}h
 .tp{display:block;font:600 .74em/1.2 Cinzel,serif;color:#E9DDC0}
 .box .tn{font-size:28px;line-height:1.15;white-space:normal;color:var(--gold2)}.box .tp{font-size:19px;color:#E9DDC0;margin-top:-8px}
 .shd .tn{font-size:1.35em}.shd .tn>span{flex:none}.shd .tn::before,.shd .tn::after{flex:none;width:2.2em}.shd .tp{font-size:1em}.shd:has(.tn){text-align:center}.shd .tp~small{display:block;margin:3px 0 0}
-.efin{justify-content:flex-end}.efin .tn::before,.efin .tn::after{flex-basis:calc(190*var(--e))}.efin .tp{margin-top:calc(5*var(--e));font-size:calc(46*var(--e));line-height:1.2;animation-delay:.25s}.efin.shy .tp{color:#FFE7C4}.efin .i{margin-top:calc(6*var(--e))}
+.efin{justify-content:flex-end}.efin .tn::before,.efin .tn::after{flex-basis:calc(190*var(--e))}.efin .tp{margin-top:calc(5*var(--e));font-size:calc(46*var(--e));line-height:1.2;animation-delay:.25s}.efin.shy .tp{color:#FFE7C4}
+.efin{--u:var(--e)}.efin .evt{position:relative;display:flex;align-items:center;gap:.4em;min-height:0;margin-top:calc(6*var(--e));padding:calc(4*var(--e)) calc(14*var(--e));border:0;background:none;font:700 calc(38*var(--e))/1.3 Cinzel,serif;color:#FF8573;cursor:help;animation:evmo .6s .5s both;text-shadow:inherit}.efin .evt i{font-style:normal}.efin .evb{top:auto;bottom:calc(100% + 14*var(--e));transform:translate(-50%,6px);text-shadow:none}.efin .evb b{display:block;font:700 max(14px,calc(30*var(--e)))/1.2 Cinzel,serif;color:#FF9A85;margin-bottom:calc(6*var(--e))}.efin .evb em{display:block;margin-top:calc(8*var(--e))}.efin .evt:hover .evb,.efin .evt:focus .evb{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .arn .rcT .tp{display:none}.arn.p2 .rcT .tp{display:block;margin:calc(-2*var(--b)) 0 0;font-size:calc(27*var(--b));line-height:1.15;text-shadow:0 2px 8px #000,0 0 30px #000}
 .arn .rcT h2>span{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}.arn.p2 .rcT{top:calc(8*var(--b))}.arn.p2 .rcT h2{font-size:calc(56*var(--b));line-height:1.08;text-shadow:0 2px 8px #000,0 0 40px #000}.arn.p2 .rcT .tn::before,.arn.p2 .rcT .tn::after{height:max(1px,calc(2*var(--b)));flex-basis:calc(150*var(--b));background:linear-gradient(90deg,transparent,#E6CB86);filter:drop-shadow(0 1px 3px #000)}
 /* ===== BOUTONS « NUIT ET OR » (validés le 25/12), sur PC et téléphone en paysage : à peine plus grands que leur texte, centrés, deux boutons d'un même écran = même largeur (le plus grand).

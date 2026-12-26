@@ -6,6 +6,7 @@
 Pour ajouter ses nouvelles lignées : relire la base, remplacer choix.jsonl, lancer `python3 tools/lignees.py`, puis tests/t_lignees.py.
 Sortie : {"Ahri": {"own": 1, "l": [{"s": [skin à 3, 5, 7 victoires ; -1 = pas d'évolution], "e": [élément de chacune], "n": nom}]}}
 Champ facultatif "b": [palier 0 à 2, skin, élément] = 2e choix : à ce palier, le joueur choisit entre s[palier] et ce skin.
+Champ facultatif "na" : nom gardé tout seul quand la lignée a été déplacée dans l'atelier ; il ne vaut que tant que l'élément "e" reste celui-là.
 Une lignée où il reste une case vide (0) n'est pas encore prête : elle est laissée de côté et signalée."""
 import json, os, sys
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lignees'); ROOT = os.path.dirname(os.path.dirname(D))
@@ -33,7 +34,7 @@ def construit(props, choix):
             e = [None if i < 0 else l['e'] if j == p else es[j] or K[i][3] for j, i in enumerate(l['s'])]
             m = sum(b['e'] == l['e'] for b in L); r = sum(b['e'] == l['e'] for b in L[:a])
             B = l.get('b'); two = {'b': [B['j'], B['s'], B.get('e') or K[B['s']][3]]} if B and B.get('s') and l['s'][B['j']] > 0 else {}
-            R.append({'s': l['s'], 'e': e, **two, 'n': l.get('n') or 'Lignée ' + NOMS[l['e']][min(3, r + 1) if m > 1 else 0]})
+            R.append({'s': l['s'], 'e': e, **two, 'n': l.get('n') if l.get('n') and l.get('na', l['e']) == l['e'] else 'Lignée ' + NOMS[l['e']][min(3, r + 1) if m > 1 else 0]})
         out[c] = {'own': own, 'l': R}
     return out, avert
 def lis():
