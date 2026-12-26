@@ -5,25 +5,25 @@ const DXG='<svg class="ro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1
 const dxL=c=>LIN[c]?LIN[c].l:[],dxT=c=>new Set(dxL(c).flatMap(z=>[...z.s,...(z.b?[z.b[1]]:[])]).filter(s=>s>=0)),dxN=c=>{const T=dxT(c);return[(DEX[c]?DEX[c].g:[]).filter(s=>T.has(s)).length,T.size]};
 async function dexOpen(c){
   await loadLin();await loadSkins();const st=evScr(),e=v=>`calc(${v}*var(--e))`,ph=document.documentElement.classList.contains('ph'),box=(x,y,W,H)=>`left:${e(x)};top:${e(y)};width:${e(W)};height:${e(H)}`;
-  const G=ph?{x:-130,w:2180,y:132,h:880,C:6,R:3,f:33,px:46}:{x:100,w:1720,y:146,h:856,C:5,R:4,f:25,px:42};const PW=G.w/2;
+  const G=ph?{x:-99,w:2118,y:148,h:849,C:6,R:3,f:32,px:58,iw:2383,t:'-tel'}:{x:145,w:1630,y:148,h:849,C:5,R:4,f:24,px:48,iw:1895,t:''};const PW=G.w/2;
   const NOMS=Object.keys(LIN).sort((a,b)=>nm(a).localeCompare(nm(b),'fr')),N0=s=>s.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
   const tot=NOMS.reduce((a,x)=>{const n=dxN(x);return[a[0]+n[0],a[1]+n[1],a[2]+(DEX[x]?1:0)]},[0,0,0]);
   const liste=()=>NOMS.filter(x=>(!DXS.q||N0(nm(x)).includes(N0(DXS.q)))),K=G.C*G.R;let L=liste();
-  const cad='<div class="cad"><i></i><i></i><i></i><i></i></div>';
-  const vg=(x,i)=>{const d=DEX[x],[a,b]=dxN(x),cw=(PW-2*G.px)/G.C,rh=(G.h-(ph?84:92))/G.R,X=G.px+(i%G.C)*cw,Y=(ph?42:44)+Math.floor(i/G.C)*rh,H=rh-(ph?64:52),W=Math.min(cw-22,H*.92),s=0;
+  const cad='';
+  const vg=(x,i)=>{const d=DEX[x],[a,b]=dxN(x),cw=(PW-2*G.px)/G.C,rh=(G.h-(ph?106:110))/G.R,X=G.px+(i%G.C)*cw,Y=(ph?56:58)+Math.floor(i/G.C)*rh,H=rh-(ph?64:52),W=Math.min(cw-22,H*.92),s=0;
     return `<button class="vg ${!d?'no':a===b?'ok':''}" data-c="${esc(x)}" aria-label="${esc(nm(x))}${d?`, ${a} sur ${b}`:', jamais joué'}" style="--f:${e(G.f)};${box(X+(cw-W)/2,Y,W,rh-12)}"><span style="width:100%;height:${e(H)}"><i style="background-image:url('skins/l/${esc(x)}_${s}.webp')"></i>${d?`<em>${a} / ${b}</em>`:''}</span>${d&&d.i.length?DXG:''}<b>${esc(nm(x))}</b></button>`};
-  const page=(n,g)=>`${cad}${L.slice(n*K,n*K+K).map(vg).join('')}${!L.length&&g?'<p class="vide">Aucun champion</p>':''}<div class="fo">${n+1}</div>`;
+  const page=(n,g)=>`${cad}${L.slice(n*K,n*K+K).map(vg).join('')}${!L.length&&g?'<p class="vide">Aucun champion</p>':''}`;
   const der=()=>Math.max(0,Math.ceil(L.length/K/2)-1);
   /* pages d'un champion */
   const nom=(c,n)=>evCourt(c,n)||'Classique',fr=(W,H,z,k)=>pnFrame(W,H,z,k).replace(/<path fill="url\(#pnfleg\)"[^>]*\/>/,'');
-  const gauche=c=>{const d=DEX[c],[a,b]=dxN(c),s=0,W=ph?390:380,H=ph?480:470,x=(PW-W)/2,ins=d?d.i:[];
+  const gauche=c=>{const d=DEX[c],[a,b]=dxN(c),s=0,W=ph?390:380,H=ph?460:450,x=(PW-W)/2,ins=d?d.i:[];
     return `${cad}<div class="pv calme"><h2 class="tn" style="left:${e(40)};right:${e(40)};width:auto;top:${e(48)}"><span>${esc(nm(c))}</span></h2>
     <button class="ct gc${d?'':' no'}" ${d?`data-pl="${s}"`:''} aria-label="${esc(d?nom(c,s):'Jamais joué')}" style="${box(x,130,W,H)}"><span><i style="background-image:url('skins/l/${esc(c)}_${s}.webp');background-position:center 10%"></i>${fr(W,H,.85,d&&a===b?'leg':'or')}</span></button>
-    <p class="sl" style="left:0;right:0;top:${e(130+H+16)};color:${d?'var(--gold2)':'#7D86A0'}">${d?`${a} / ${b} évolutions`:'Jamais joué'}</p>
-    ${d?`<div class="dst" style="left:0;right:0;top:${e(130+H+72)}"><span title="Victoires" aria-label="${d.v} victoires">${d.v}${PNLAUR}</span><span title="1res places" aria-label="${d.t} premières places">${d.t}${CROWN}</span></div>`:''}
-    ${ins.length?`<div class="ins" style="left:0;right:0;top:${e(130+H+122)}">Instables ${ins.map((q,k)=>`<span title="${esc(nom(c,q[0]))} · ${EVR[q[1]][0]}"><canvas width="180" height="180" data-i="${k}"></canvas>${DXG}</span>`).join('')}</div>`:''}</div>`};
+    <p class="sl" style="left:0;right:0;top:${e(130+H+12)};color:${d?'var(--gold2)':'#7D86A0'}">${d?`${a} / ${b} évolutions`:'Jamais joué'}</p>
+    ${d?`<div class="dst" style="left:0;right:0;top:${e(130+H+64)}"><span title="Victoires" aria-label="${d.v} victoires">${d.v}${PNLAUR}</span><span title="1res places" aria-label="${d.t} premières places">${d.t}${CROWN}</span></div>`:''}
+    ${ins.length?`<div class="ins" style="left:0;right:0;top:${e(130+H+118)}">Instables ${ins.map((q,k)=>`<span title="${esc(nom(c,q[0]))} · ${EVR[q[1]][0]}"><canvas width="180" height="180" data-i="${k}"></canvas>${DXG}</span>`).join('')}</div>`:''}</div>`};
   let ND=[];
-  const droite=c=>{const A=dxL(c),n=A.length,d=DEX[c],a=s=>!!d&&d.g.includes(s),bb=A.some(z=>z.b),V0=(PW-70)/n,PX=Math.min(n<3?330:ph?330:280,V0),cx=PW/2,W=Math.min(ph?116:112,bb?PX*.46:PX-26),H=W*1.52,dx=W/2+4,pas=(G.h-250)/3,RY=[2,1,0].map(k=>104+k*pas),col=i=>cx+(i-(n-1)/2)*PX,yb=G.h-92;
+  const droite=c=>{const A=dxL(c),n=A.length,d=DEX[c],a=s=>!!d&&d.g.includes(s),bb=A.some(z=>z.b),V0=(PW-86)/n,PX=Math.min(n<3?330:ph?330:280,V0),cx=PW/2,W=Math.min(ph?108:104,bb?PX*.46:PX-26),H=W*1.52,dx=W/2+4,pas=200,RY=[2,1,0].map(k=>116+k*pas),col=i=>cx+(i-(n-1)/2)*PX,yb=G.h-114;
     const nd=[],ar=[],key={};
     A.forEach((z,i)=>{let av=null;[0,1,2].forEach(k=>{if(z.s[k]<0)return;let x=col(i);
       if(k===0&&z.c){const gr=A.map((q,j)=>j).filter(j=>A[j].c&&A[j].s[0]===z.s[0]);if(gr.length>1){x=gr.reduce((q,j)=>q+col(j),0)/gr.length;if(key[z.s[0]]){av=key[z.s[0]];return}}}
@@ -39,10 +39,10 @@ async function dexOpen(c){
     <span class="ra" style="${box(cx-42,yb-10,84,84)};background-image:url('${pUrl(c,0)}');${d?'':'filter:grayscale(1) brightness(.3)'}"></span></div>`};
   st.innerHTML=`<div class="dx"><div class="bg"></div><h1 class="tn"><span>Livre des lignées</span></h1><p class="cpt"><b>${tot[0]}</b> évolutions sur ${tot[1].toLocaleString('fr').replace(/\s/g,'\u00a0')} · <b>${tot[2]}</b> champions sur ${NOMS.length}</p>
   <div class="ou" style="left:${e(Math.max(G.x,ph?-190:0)-(ph?0:40))}"><input type="search" id="dxq" placeholder="Un champion…" aria-label="Chercher un champion" autocomplete="off" value="${esc(DXS.q)}"></div>
-  <div class="liv" style="${box(G.x,G.y,G.w,G.h)}"><div class="cuir"></div><div class="tr g"></div><div class="tr d"></div><div class="pag g"></div><div class="pag d"></div></div>
-  <button class="fl" id="dxa" aria-label="Pages précédentes" style="left:${e(G.x-86)};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5L6 20l11 15"/></svg></button>
-  <button class="fl" id="dxb" aria-label="Pages suivantes" style="left:${e(G.x+G.w+22)};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 15L7 35"/></svg></button>
-  <div class="abc" style="top:${e(G.y+G.h+24)}"></div><button class="fx" id="dxX" aria-label="Fermer" style="${ph?`right:${e(-190)}`:''}">${pnSv('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`;
+  <div class="liv" style="${box(G.x,G.y,G.w,G.h)};--pg:url(tools/pokedex/livre-g${G.t}.webp);--pd:url(tools/pokedex/livre-d${G.t}.webp)"><img class="peint" alt="" src="tools/pokedex/livre${G.t}.webp" style="${box(-133,-111,G.iw,1066)}"><div class="pag g"></div><div class="pag d"></div></div>
+  <button class="fl" id="dxa" aria-label="Pages précédentes" style="left:${e(G.x-(ph?122:138))};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5L6 20l11 15"/></svg></button>
+  <button class="fl" id="dxb" aria-label="Pages suivantes" style="left:${e(G.x+G.w+(ph?60:74))};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 15L7 35"/></svg></button>
+  <div class="abc" style="top:${e(G.y+G.h+36)}"></div><button class="fx" id="dxX" aria-label="Fermer" style="${ph?`right:${e(-190)}`:''}">${pnSv('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`;
   const liv=st.querySelector('.liv'),PG=liv.querySelector(':scope>.pag.g'),PD=liv.querySelector(':scope>.pag.d'),ABC=st.querySelector('.abc');let busy=false;
   const cont=()=>DXS.c?[gauche(DXS.c),droite(DXS.c)]:[page(DXS.p*2,true),page(DXS.p*2+1)];
   const fit=()=>{const f=(t,w,m)=>{let z=100;t.style.fontSize='';const b=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>w()&&z>m)t.style.fontSize=b*(z-=4)/100+'px'};liv.querySelectorAll('.vg>b').forEach(t=>f(t,()=>t.clientWidth,58))};
