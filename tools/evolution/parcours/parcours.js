@@ -76,11 +76,11 @@ function pvPlein(b,c,n,t,s,moi=true){const st=$('ovBody'),u=moi?pSrc(c,n):pUrl(c
     const zl=(cx/100*B.width+B.left-z.left)/z.width*100;an(im,[{clipPath:cl(zl,zl),filter:'brightness(1.7)'},{clipPath:cl(0,100),filter:'none'}],D);
 [[r1,'0%'],[r2,'100%']].forEach(([e,x])=>{an(e,[{left:cx+'%'},{left:x}],D);op(e,1,0,140,D-60)})}
   else{carte&&(carte.style.visibility='hidden');op(fd,0,1,D);op(fl,0,1,120,D-60);op(im,0,1,90,D-20);
-    an(bx,[{...de,filter:'brightness(1.35)'},{...a,filter:'none'}],D);an(bx.firstChild,[{backgroundPosition:'50% 20%'},{backgroundPosition:'50% 50%'}],D);op(bx,1,1,1);
+    an(bx,[{...de,filter:'brightness(1.35)'},{...a,filter:'none'}],D);an(bx.firstChild,[{backgroundPosition:'50% 20%'},{backgroundPosition:'50% 50%'}],D);op(bx,1,0,160,D+70);
     if(M==='B'){bx.classList.add('tr');[...bx.children].forEach((e,i)=>an(e,[{transform:`rotateY(${i?180:0}deg)`,...(i?{}:{backgroundPosition:'50% 20%'})},{transform:`rotateY(${i?540:360}deg)`,...(i?{}:{backgroundPosition:'50% 50%'})}],D,0,'cubic-bezier(.4,.2,.25,1)'))}}
   an(lg,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],260,D-80);son();
   let clos=false;const off=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin()}},fin=()=>{if(clos)return;clos=true;removeEventListener('keydown',off,true);const E=()=>{if(carte)carte.style.visibility='';d.remove()};SFX.card();op(lg,1,0,90);
     if(rm||M==='C'){op(d,1,0,rm?1:200);return void setTimeout(E,rm?20:210)}
-    op(im,1,0,60);op(fl,1,0,140);op(fd,1,0,240);bx.classList.remove('tr');bx.lastChild.style.display='none';an(bx,[a,de],250);an(bx.firstChild,[{backgroundPosition:'50% 50%'},{backgroundPosition:'50% 20%'}],250);setTimeout(E,255)};
+    op(im,1,0,60);op(fl,1,0,140);op(fd,1,0,240);op(bx,1,1,1);bx.classList.remove('tr');bx.lastChild.style.display='none';an(bx,[a,de],250);an(bx.firstChild,[{backgroundPosition:'50% 50%'},{backgroundPosition:'50% 20%'}],250);setTimeout(E,255)};
   addEventListener('keydown',off,true);d.onclick=fin}
 document.addEventListener('click',v=>{const b=v.target.closest&&v.target.closest('#pnE');if(b){SFX.tap();pnShut();evVoir(PNC)}});
