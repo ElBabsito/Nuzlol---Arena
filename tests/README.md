@@ -24,6 +24,7 @@ Ils tournent aussi sans l'invocation (srv.routes pose window.__nzNoInv) ; t_invo
     python3 t_grandes.py  # grandes illustrations skins/p 1280×720 de tous les skins : fichiers, Équipe et fiche sur 5 tailles d'écran, image manquante, ancien skins/c retiré du cache (~2 280 vérifs, 1 min)
     python3 t_panorama.py  # écran Équipe « Panorama » (PC) : états, builds, paliers, bulles, 173 noms, 11 tailles d'écran, clavier, passage PC <-> téléphone (~390 vérifs, 3 min 30)
     python3 t_evolutions.py # évolutions (22/12) : lignée tirée ou choisie (arbre), instables, Légende, anciens runs, rechargements, fichiers manquants, 6 tailles d'écran, 11 éléments avec le son (104 vérifs)
+    python3 t_commun.py   # départ commun (26/12) : lignées au même premier skin réunies à 3 victoires, branche choisie à 5 (sinon 7), hasard, instable, shiny, voyageur, rechargement, 4 tailles d'écran (131 vérifs, ~5 min)
     python3 t_icones.py  # icônes de build peintes (23/12) : fichiers, bonne image partout (bouton, liste, fiche, Stratège, shiny), ni rond ni cadre, verrou, 8 tailles d'écran, hors connexion (641 vérifs, 1 min)
     python3 t_icones_ev.py  # icônes d'événements peintes, planches 1 et 2 (23/12) : 21 fichiers (dont les 4 flammes fat0 à fat3), bonne image partout (montagne, réserve, pacte, défi, bandeaux, fiches, résultats), ni rond ni cadre, rien ne dépasse, 5 tailles d'écran PC, hors connexion
     python3 t_rencontres.py  # rencontres PC (23/12) : étape entre deux games, écran du pacte terre / neige, 7 tailles d'écran
