@@ -37,7 +37,7 @@ def suite(p, choisir=0):
             if p.locator('.ear:not(.pris)').count(): k.click()
             p.wait_for_selector('.ecv[role=img]'); continue
         if p.locator('#evGo').is_visible():
-            vu.append(('anim', p.evaluate("document.querySelector('.efin').className.split(' ')[1]"), p.inner_text('.efin'))); p.click('#evGo'); p.wait_for_timeout(120); continue
+            vu.append(('anim', p.evaluate("document.querySelector('.efin').className.split(' ')[1]"), p.inner_text('.efin'), p.evaluate("(document.querySelector('.efin .evb')||{}).textContent||''"))); p.click('#evGo'); p.wait_for_timeout(120); continue
         if p.is_hidden('#ov') and not st(p).get('evq'): 
             p.wait_for_timeout(330)
             if p.is_hidden('#ov'): return vu
@@ -53,13 +53,18 @@ with sync_playwright() as pw:
     seen = set()
     for _ in range(10): v, r = cas('hasard', mk({'Warwick': 2, 'Garen': 1}), 'Warwick'); seen.add(r['skin']['Warwick'])
     chk(len(seen) > 1, f'lignée tirée au hasard {seen}')
+    seen = set()
+    for _ in range(30): v, r = cas('hasard 4', mk({'Yasuo': 2, 'Garen': 1}), 'Yasuo'); seen.add(r['lin']['Yasuo']['n'])
+    chk(len(seen) == 4 and len(v) == 1, f'4 lignées : toutes possibles au hasard {seen}')
+    put(p, mk({'Yasuo': 2, 'Garen': 1}, evq=[{'c': 'Yasuo', 'p': 3, 'h': 3, 'ch': 1, 'b': [2, 0, 1]}])); v = suite(p) if p.locator('.li').count() else None
+    if v: chk(v[0][2] == [LIN['Yasuo']['l'][i]['n'] for i in (0, 1, 2)], f'ancien choix en attente : remis dans l\'ordre {v}')
     v, r = cas('2 victoires', mk({'Warwick': 1, 'Garen': 1}), 'Warwick'); chk(not v and not r.get('lin'), '2 victoires : pas d\'évolution')
     for x, mot in (('s', 'Surmenage'), ('b', 'Bouclier'), ('d', 'Délaissé')):
         for pal in (3, 5):
             v, r = cas('instable', mk({'Warwick': pal - 1, 'Garen': 1}, fau={'Warwick': x}, **({'lin': lin('Warwick'), 'evp': {'Warwick': 3}, 'skin': {'Warwick': LIN['Warwick']['l'][0]['s'][0]}} if pal == 5 else {})), 'Warwick'); n = r['skin']['Warwick']
-            chk(len(v) == 1 and v[0][1] == 'ins' and mot in v[0][2] and 'Rattrapage' not in v[0][2] and v[0][2].startswith('Warwick\n') and v[0][2].count('Warwick') == 1 and r['ux']['Warwick'][str(n)][0] == x and r['ux']['Warwick'][str(n)][3] == pal and not (r.get('fau') or {}).get('Warwick') and r['log'][0]['evo'] == [pal, x, n], f'instable {x} à {pal} {v} {r.get("ux")}')
+            chk(len(v) == 1 and v[0][1] == 'ins' and mot in v[0][3] and mot not in v[0][2] and '?' not in v[0][2] and ('Rattrapage à 5' in v[0][3] if pal == 3 else 'À 7 victoires' in v[0][3]) and v[0][2].startswith('Warwick\n') and v[0][2].count('Warwick') == 1 and r['ux']['Warwick'][str(n)][0] == x and r['ux']['Warwick'][str(n)][3] == pal and not (r.get('fau') or {}).get('Warwick') and r['log'][0]['evo'] == [pal, x, n], f'instable {x} à {pal} {v} {r.get("ux")}')
     v, r = cas('top efface', mk({'Yasuo': 2, 'Garen': 1}, fau={'Yasuo': 's'}), 'Yasuo', 'T', 1)
-    chk([x[0] for x in v] == ['arbre', 'anim'] and v[0][1] == 3 and v[1][1] == 'nor' and not r.get('ux'), f'top 1 : choix de la lignée (3 branches sur {len(LIN["Yasuo"]["l"])}) et faute effacée {v}')
+    chk([x[0] for x in v] == ['arbre', 'anim'] and v[0][1] == len(LIN['Yasuo']['l']) == 4 and v[0][2] == [l['n'] for l in LIN['Yasuo']['l']] and v[1][1] == 'nor' and not r.get('ux'), f'top 1 : choix de la lignée (toutes les branches, dans l’ordre de l’atelier, sur {len(LIN["Yasuo"]["l"])}) et faute effacée {v}')
     chk(r['lin']['Yasuo']['n'] == v[0][2][1], f'la branche cliquée est suivie {r["lin"]} {v[0][2]}')
     v, r = cas('top avant', mk({'Warwick': 2, 'Garen': 1}, fau={'Warwick': 'd'}, tp={'Warwick': 1}), 'Warwick'); chk([x[0] for x in v] == ['arbre', 'anim'] and v[1][1] == 'nor' and not r['tp'].get('Warwick'), f'top 1 plus tôt dans le palier : pareil {v}')
     v, r = cas('top lignée fixée', mk({'Warwick': 4, 'Garen': 1}, lin=lin('Warwick', 1), evp={'Warwick': 3}, skin={'Warwick': LIN['Warwick']['l'][1]['s'][0]}), 'Warwick', 'T'); chk([x[0] for x in v] == ['anim'] and r['skin']['Warwick'] == LIN['Warwick']['l'][1]['s'][1], f'lignée déjà fixée : top 1 ne redemande pas {v}')
@@ -82,10 +87,10 @@ with sync_playwright() as pw:
     p.click('.fb[data-p=team]'); p.click('.pnw[data-c=Warwick]'); chk('menacée' in p.inner_text('.pne') and p.locator('.evt.al').count() == 1, 'Équipe : évolution menacée'); p.hover('.evt'); p.wait_for_timeout(400); q = p.locator('#evB').bounding_box(); chk('Un top 1' in p.inner_text('#evB') and q['x'] >= 0 and q['x'] + q['width'] <= 1440, 'bulle de la menace'); p.click('#fClose')
     put(p, mk({'Warwick': 0, 'Garen': 0, 'Jinx': 0}))
     for _ in range(3): note(p, 'Warwick'); p.wait_for_timeout(450)
-    v = suite(p) if p.is_visible('#ov') else []; r = st(p); chk(v and v[0][1] == 'ins' and 'Surmenage' in v[0][2] or (r.get('ux') or {}).get('Warwick'), f'surmené à la 3e game de suite = évolution instable {v}')
+    v = suite(p) if p.is_visible('#ov') else []; r = st(p); chk(v and v[0][1] == 'ins' and 'Surmenage' in v[0][3] or (r.get('ux') or {}).get('Warwick'), f'surmené à la 3e game de suite = évolution instable {v}')
     put(p, mk({'Warwick': 2, 'Garen': 1, 'Jinx': 1}, idle={'Warwick': 7})); note(p, 'Garen'); p.wait_for_timeout(400); r = st(p); chk(r['fau'] == {'Warwick': 'd'}, f'délaissé = faute {r.get("fau")}')
     note(p, 'Warwick'); chk(not suite(p) and st(p)['fau'] == {'Warwick': 'd'}, 'retrouvailles : ne compte pas pour les rangs, la faute reste')
-    note(p, 'Warwick'); v = suite(p); chk(v and v[0][1] == 'ins' and 'Délaissé' in v[0][2], f'puis évolution inachevée {v}')
+    note(p, 'Warwick'); v = suite(p); chk(v and v[0][1] == 'ins' and 'Délaissé' in v[0][3], f'puis évolution inachevée {v}')
     # affichage de l'instable : Équipe, bulle, rang, journal, images
     p.wait_for_function("document.querySelector('img[data-ix]')&&document.querySelector('img[data-ix]').src.startsWith('blob:')", timeout=30000); chk(True, 'petits ronds : image abîmée')
     p.click('.fb[data-p=team]'); p.click('.pnw[data-c=Warwick]'); chk('Évolution instable' in p.inner_text('.pne') and p.locator('.pnk.bad').count() == 1 and p.locator('.pnk').nth(2).evaluate("e=>e.classList.contains('bad')"), 'Équipe : « Évolution instable ? » et rang 3 en rouge')
@@ -93,11 +98,14 @@ with sync_playwright() as pw:
     chk(p.locator('canvas.pnf').count() == 0, 'animations réduites : image fixe'); p.click('#fClose')
     p.click('.fb[data-p=journal]'); chk(p.locator('.jev.x').count() == 1 and 'délaissé' in p.inner_text('.jev.x'), 'raison dans le journal'); p.keyboard.press('Escape')
     # rechargements
-    put(p, mk({'Yasuo': 2, 'Garen': 1})); note(p, 'Yasuo', 'T'); p.wait_for_selector('.li'); q0 = st(p)['evq']; L0 = p.locator('.li b').all_inner_texts(); p.keyboard.press('Escape'); p.keyboard.press('Tab'); p.mouse.click(5, 5); p.wait_for_timeout(200); chk(p.locator('.li').count() == 3, 'arbre : ni Échap, ni Tab, ni clic à côté')
+    put(p, mk({'Yasuo': 2, 'Garen': 1})); note(p, 'Yasuo', 'T'); p.wait_for_selector('.li'); q0 = st(p)['evq']; L0 = p.locator('.li b').all_inner_texts(); p.keyboard.press('Escape'); p.keyboard.press('Tab'); p.mouse.click(5, 5); p.wait_for_timeout(200); chk(p.locator('.li').count() == 4, 'arbre : ni Échap, ni Tab, ni clic à côté')
     p.reload(); p.wait_for_selector('.li'); chk(p.locator('.li b').all_inner_texts() == L0 and st(p)['evq'] == q0, 'rechargé pendant le choix : mêmes branches'); suite(p); r = st(p); chk(r['evp']['Yasuo'] == 3 and r['skin'].get('Yasuo') and not r.get('evq'), 'choix terminé après rechargement')
     put(p, mk({'Warwick': 2, 'Garen': 1})); note(p, 'Warwick'); p.wait_for_selector('#evGo'); p.reload(); p.wait_for_timeout(1500); r = st(p); chk(r['skin'].get('Warwick') and not r.get('evq') and p.is_hidden('#ov'), 'rechargé pendant l\'animation : évolution gardée, pas rejouée')
     # mort avec une évolution en attente, champion à une branche
     chk(not er, f'erreurs {er[:3]}'); c.close()
+    for W, H in ((1920, 1080), (1280, 577), (390, 844)):
+        c, p, er = new(b, W, H); put(p, mk({'Yasuo': 2, 'Garen': 1}, fau={'Yasuo': 's'})); note(p, 'Yasuo'); p.wait_for_selector('.efin .evt'); p.wait_for_timeout(500); hid = p.is_hidden('.evb'); (p.hover if W > 1000 else p.tap)('.efin .evt'); p.wait_for_timeout(400)
+        z = p.evaluate("()=>{const r=document.querySelector('.evb').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}"); chk(hid and p.is_visible('.evb') and z and not er, f'{W}x{H} cause au survol ou au toucher'); c.close()
     # ---------- 2. fichiers manquants ----------
     c, p, er = new(b, 1440, 900); c.route('**/lignees.json', lambda r: r.abort()); put(p, mk({'Warwick': 2, 'Garen': 1})); note(p, 'Warwick'); p.wait_for_timeout(900); r = st(p); chk(p.is_hidden('#ov') and len(r['evq']) == 1 and not r.get('lin'), 'lignées pas chargées : le jeu continue, évolution en attente')
     c.unroute('**/lignees.json'); note(p, 'Garen'); v = suite(p); chk(len(v) == 1 and st(p)['evp']['Warwick'] == 3, f'jouée après la game suivante {v}'); chk(not er, f'erreurs {er[:3]}'); c.close()
@@ -118,7 +126,7 @@ with sync_playwright() as pw:
         if W >= 1024:
             p.click('.fb[data-p=team]'); p.click('.pnw[data-c=MissFortune]'); p.wait_for_timeout(900); chk(p.locator('canvas.pnf').count() == 1 and p.evaluate("(()=>{const c=document.querySelector('canvas.pnf'),d=c.getContext('2d').getImageData(600,300,8,8).data;return d[3]>0})()"), f'{W}x{H} Équipe : image animée')
         elif H > W:
-            p.click('.fb[data-p=team]'); p.click('.cw[data-c=MissFortune]'); chk('instable' in p.inner_text('#fEv'), f'{W} fiche : raison'); a = p.locator('#fEv').bounding_box(); e = p.locator('.pj em').first.bounding_box(); chk(a['y'] >= e['y'] + e['height'] - 1, f'{W} fiche : la raison ne chevauche pas la frise'); p.screenshot(path=f'{srv.SHOTS}/evo_fiche_{W}.png')
+            p.click('.fb[data-p=team]'); p.click('.cw[data-c=MissFortune]'); p.wait_for_timeout(600); chk('instable' in p.inner_text('#fEv'), f'{W} fiche : raison'); a = p.locator('#fEv').bounding_box(); e = p.locator('.pj em').first.bounding_box(); chk(a['y'] >= e['y'] + e['height'] - 1, f'{W} fiche : la raison ne chevauche pas la frise'); p.screenshot(path=f'{srv.SHOTS}/evo_fiche_{W}.png')
         chk(not er, f'{W}x{H} erreurs {er[:3]}'); c.close()
     # ---------- 4. tous les éléments, vraie vitesse et sons ----------
     c, p, er = new(b, 1280, 720, rm=False, opts='{"sfx":true,"vib":false,"amb":false,"vs":80}', fast=1); vus = set()
