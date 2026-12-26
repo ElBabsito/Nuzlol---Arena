@@ -93,4 +93,15 @@ with sync_playwright() as p:
     pg.evaluate('__nzSnd.length=0'); tap(pg, 'Lux'); tap(pg, 'Ahri'); pg.wait_for_timeout(300); chk([x[0] for x in pg.evaluate('__nzSnd')] == ['tap', 'swap'], 'sons de l’échange'); pg.evaluate('__nzSnd.length=0'); pg.click('#campGo'); pg.wait_for_timeout(500); chk('-feu' in [x[0] for x in pg.evaluate('__nzSnd')], 'feu éteint en sortant'); chk(not er, f'erreurs {er}'); ctx.close()
     # ---- 10. animations réduites
     ctx, pg, er = new(1440, 900, reduced_motion='reduce'); put(pg, mk(T5, RV[:4])); chk(pg.evaluate("[...document.getElementById('cpF').getContext('2d').getImageData(200,200,100,150).data].some(x=>x)") and pg.locator('.cpst i').count() == 0, 'animations réduites : feu fixe'); chk(not er, f'erreurs {er}'); ctx.close()
+    # ---- 11. feu peint (26/12) : image chargée, échange = le feu s'emballe puis se calme, choix seul = non, sans carte graphique = flamme fixe et étincelles, tout s'éteint en sortant
+    LUM = "()=>{const d=document.getElementById('cpF').getContext('2d').getImageData(120,120,260,130).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i+3];return s/1e4}"
+    moy = lambda pg, n=6: sum(pg.evaluate(LUM) for _ in range(n) if not pg.wait_for_timeout(70)) / n
+    for gl in (True, False):
+        for W, H in ([(1366, 768), (1600, 900), (1920, 1080)] if gl else [(1440, 900)]):
+            ctx, pg, er = new(W, H)
+            pg.add_init_script("(()=>{const o=HTMLCanvasElement.prototype.getContext;window.__gl=[];HTMLCanvasElement.prototype.getContext=function(k,...a){if(k==='webgl'&&%s)return null;const c=o.call(this,k,...a);if(k==='webgl'&&c)window.__gl.push(c);return c}})()" % ('false' if gl else 'true'))
+            rq = []; pg.on('response', lambda q: 'camp-feu-v1' in q.url and rq.append(q.status)); put(pg, mk(T5, RV[:4])); pg.wait_for_timeout(1500)
+            chk(rq == [200], f'{W} flamme peinte chargée {rq}'); a = moy(pg); chk(a > 20, f'{W} flamme visible {a:.0f}'); tap(pg, 'Lux'); b0 = moy(pg); tap(pg, 'Ahri'); pg.wait_for_timeout(150); c = moy(pg); pg.wait_for_timeout(5000); d = moy(pg)
+            chk(c > b0 * 1.1, f'{W} échange : le feu s’emballe {a:.0f} {b0:.0f} {c:.0f}'); chk(d < c, f'{W} puis se calme {c:.0f} {d:.0f}')
+            pg.click('#campGo'); pg.wait_for_timeout(500); chk(not gl or pg.evaluate('__gl.length>0&&__gl.every(c=>c.isContextLost())'), f'{W} feu libéré en sortant'); chk(not er, f'erreurs {er}'); ctx.close()
 print(f'{ok} OK, {fail} ÉCHEC'); raise SystemExit(1 if fail else 0)
