@@ -1,0 +1,44 @@
+/* MAQUETTE (26/12), pas dans le jeu : parcours d'un champion (skins obtenus, actuel, suite cachée) ; Légende = arbre entier, consultation seule */
+const PVI=pnSv('<path d="M12 21v-7M12 14C12 9 5 11 5 6M12 14c0-5 7-3 7-8M12 14V6"/><circle cx="5" cy="4" r="1.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="19" cy="4" r="1.6"/>');
+{const t0=pnTop;pnTop=c=>t0(c)+`<button class="pnE" id="pnE" aria-label="Voir les évolutions de ${esc(dn(c))}">${PVI}Évolutions</button>`}
+async function evVoir(c){
+  const L=await loadLin(),r=S.run,l=(r.lin||{})[c],w=cwins(c),leg=w>=P3;await loadSkins();
+  const st=evScr(),e=v=>`calc(${v}*var(--e))`,box=(x,y,W,H)=>`left:${e(x)};top:${e(y)};width:${e(W)};height:${e(H)}`;
+  const fr=(W,H,z,k)=>pnFrame(W,H,z,k).replace(/<path fill="url\(#pnfleg\)"[^>]*\/>/,''),nom=n=>evCourt(c,n)||'Classique';
+  const X=`<button class="fx" id="pvX" aria-label="Fermer">${pnSv('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
+  /* skin de départ : celui de la première game (0, ou le skin choisi d'un shiny) */
+  const g=[...r.log].reverse().find(z=>z.c===c&&'sk' in z),b0=g&&!(l&&l.s.includes(g.sk|0))?g.sk|0:0;
+  if(!leg){
+    const G=[{n:b0,i:0,v:0}],A=L[c].l;EVP.forEach((v,k)=>{const y=w>=v&&l;if(l?l.s[k]>=0:A.some(z=>z.s[k]>=0))G.push({n:y?l.s[k]:-1,i:k+2,v})});
+    const N=G.length,W=358,H=560,pas=N>3?452:500,x0=960-(N-1)*pas/2,cur=G.reduce((a,z,k)=>z.n>=0?k:a,0),P=G.map((z,k)=>[x0+k*pas,322-k*(108/(N-1))]);
+    const seg=k=>{const [a,b]=[P[k],P[k+1]],y0=a[1]+H/2,y1=b[1]+H/2;return `M${a[0]+W/2-6} ${y0}C${a[0]+pas/2} ${y0} ${b[0]-pas/2} ${y1} ${b[0]-W/2+6} ${y1}`};
+    st.innerHTML=`<div class="pv par"><div class="bg"></div><div class="bs" style="background-image:url('${pUrl(c,G[cur].n)}')"></div><svg class="th" viewBox="0 0 1920 1080">${P.slice(1).map((_,k)=>`<path class="o" d="${seg(k)}"/><path class="${k<cur?'g':'d'}" d="${seg(k)}"/>`).join('')}</svg>
+    <h2 class="tn" style="left:0;right:0;top:${e(34)}"><span>${esc(dn(c))}</span></h2>${l&&!l.d?`<p class="sl" style="left:0;right:0;top:${e(124)}">${esc(l.n)}</p>`:''}
+    ${G.map((z,k)=>{const [x,y]=P[k],h=z.n<0,ux=!h&&uxOf(c,z.n);return `<div class="ct ${h?'hid':'nm'}${k===cur?' pvc':''}" style="${box(x-W/2,y,W,H)}"><span><i style="background-image:${h?'url(img/dos-inconnu.webp)':vtBg(c,z.n).replace(/"/g,"'")}"></i>${fr(W,H,.8,h?'or':k===cur&&shyOf(c)?'shy':'or')}</span>${h?'':`<div class="no">${esc(nom(z.n))}</div>`}</div><div class="rg${h?' pvh':''}" style="left:${e(x-W/2)};width:${e(W)};top:${e(y+H+18)}">${PNR[z.i][1]}${h?`<small>à ${z.v} victoires</small>`:ux?'<small class="pvr">Évolution instable</small>':''}</div>`}).join('')}${X}</div>`;
+  }else{
+    const A=L[c].l,n=A.length,mi=Math.max(0,A.findIndex(z=>l&&z.n===l.n)),PX=n===4?315:n===3?380:440,cx=1235,W=146,H=228,RY=[664,402,140],col=i=>cx+(i-(n-1)/2)*PX;
+    const nd=[],ar=[],key={};
+    A.forEach((z,i)=>{let av=null;[0,1,2].forEach(k=>{if(z.s[k]<0)return;let x=col(i),me=i===mi;
+      if(k===0&&z.c){const gr=A.map((q,j)=>j).filter(j=>A[j].c&&A[j].s[0]===z.s[0]);if(gr.length>1){x=gr.reduce((a,j)=>a+col(j),0)/gr.length;me=gr.includes(mi);if(key[z.s[0]]){av=key[z.s[0]];return}}}
+      const V=z.b&&z.b[0]===k?[[z.s[k],-80],[z.b[1],80]]:[[z.s[k],0]],pr=me?l.s[k]:null;let nx=null;
+      V.forEach(([s,dx])=>{const o={s,k,i,x:x+dx,y:RY[k],me:me&&(V.length<2||s===pr)};nd.push(o);ar.push([av||{x:cx,y:930,r:1},o]);if(!nx||o.me)nx=o});
+      if(V.length>1&&!nx.me)nx={...nx,x};if(k===0&&z.c)key[z.s[0]]=nx;av=nx})});
+    const top=A.map((z,i)=>Math.min(...nd.filter(o=>o.i===i).map(o=>o.y))),mine=nd.filter(o=>o.me),last=mine[mine.length-1];
+    const pth=([a,b])=>{const y0=a.r?a.y:a.y+8,y1=b.y+H-6;return Math.abs(a.x-b.x)<2?`M${a.x} ${y0}V${y1}`:`M${a.x} ${y0}C${a.x} ${(y0+y1)/2-(a.r?18:0)} ${b.x} ${(y0+y1)/2+(a.r?18:0)} ${b.x} ${y1}`};
+    const sty=k=>k?'<path class="g" ':'<path class="q" ';
+    st.innerHTML=`<div class="pv arb"><div class="bg"></div><div class="bs"></div><svg class="th" viewBox="0 0 1920 1080">${ar.slice().sort((a,b)=>a[1].me-b[1].me).map(q=>`<path class="o" d="${pth(q)}"/>${sty(q[1].me)}d="${pth(q)}"/>`).join('')}</svg>
+    <h2 class="tn" style="left:${e(50)};width:${e(500)};top:${e(48)};font-size:${e(62)}"><span>${esc(dn(c))}</span></h2>
+    <div class="ct big" style="${box(80,154,440,688)}"></div><p class="sl" id="pvN" style="left:${e(30)};width:${e(540)};top:${e(890)}"></p>
+    ${A.map((z,i)=>`<div class="he${i===mi?' mi':''}" style="left:${e(col(i)-PX/2)};width:${e(PX)};top:${e(top[i]-42)}">${esc(z.n.replace(/^Lignée\s+/,''))}</div>`).join('')}
+    ${nd.map((o,j)=>`<button class="ct ${o.me?'mi':'au'}" data-j="${j}" aria-label="${esc(nom(o.s))}" style="${box(o.x-W/2,o.y,W,H)}"><span><i style="background-image:${(o.me?vtBg(c,o.s):`url('${pUrl(c,o.s)}')`).replace(/"/g,"'")}"></i>${fr(W,H,.42,o===last?'leg':'or')}</span></button>`).join('')}
+    ${[3,5,7].map((v,k)=>`<div class="hx7" style="left:${e(1858)};top:${e(RY[k]+H/2)}"><svg viewBox="0 0 100 100"><path d="M50 3l40.7 23.5v47L50 97 9.3 73.500v-47z" fill="#D5AF55" stroke="#FBEDBE" stroke-width="3"/></svg><b>${v}</b></div>`).join('')}
+    <span class="ra" style="${box(cx-56,928,112,112)};background-image:url('${pUrl(c,b0)}')"></span>${X}</div>`;
+    const voir=j=>{const o=nd[j],B=st.querySelector('.big');st.querySelectorAll('.ct[data-j]').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
+      B.innerHTML=`<span><i style="background-image:${(o.me?vtBg(c,o.s):`url('${pUrl(c,o.s)}')`).replace(/"/g,"'")}"></i>${fr(440,688,.95,o===last?'leg':'or')}</span>${o===last?'<img class="pi" alt="" src="img/renc/legende-pierre.webp">':''}`;
+      st.querySelector('.bs').style.backgroundImage=`url('${pUrl(c,o.s)}')`;$('pvN').innerHTML=`<b style="color:var(--gold2);font-size:1.15em">${esc(nom(o.s))}</b><br>${esc(A[o.i].n)}`};
+    st.querySelectorAll('.ct[data-j]').forEach(b=>{b.onclick=()=>voir(+b.dataset.j);b.onpointerenter=v=>v.pointerType==='mouse'&&voir(+b.dataset.j)});voir(nd.indexOf(last));window.__pv=voir;
+  }
+  /* noms ajustés à la place disponible */
+  const fit=()=>{const f=(t,W)=>{let z=100;t.style.fontSize='';const b=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>W()&&z>50)t.style.fontSize=b*(z-=4)/100+'px'};const h=st.querySelector('h2>span');h.style.whiteSpace='nowrap';h.style.flex='none';f(h,()=>h.parentNode.clientWidth*(leg?.8:.6));st.querySelectorAll('.he').forEach(t=>f(t,()=>t.clientWidth))};fit();document.fonts.ready.then(fit);
+  $('pvX').onclick=()=>{SFX.tap();$('ov').className='ov';openPano(c)};
+}
