@@ -144,6 +144,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
   </ul>
   <button class="big" id="start">Lancer une partie</button>
   <button class="ghost panb" id="panHome" hidden></button>
+  <button class="ghost panb" id="dexHome">Livre des lignées</button>
   <button class="svl" id="impHome">Importer une sauvegarde</button>
   <button class="svl" id="undoHome" hidden>Revenir à avant l'import</button>
 </section>
@@ -976,9 +977,23 @@ if(S.run&&!(S.run.f2&&S.run.ev2)){flOld(S.run);evOld(S.run);try{localStorage.set
 try{const o=localStorage.getItem(OKEY);if(o)O=Object.assign(O,JSON.parse(o))}catch(e){}
 if(S.run){let g=0;S.run.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D')g++;l.h=g})}
 if(S.run&&S.run.caps+(S.run.capMiss|0)>Math.floor((S.run.wins+S.run.losses)/3))S.run.caps=Math.max(0,Math.floor((S.run.wins+S.run.losses)/3)-(S.run.capMiss|0));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(lvRec(S.run))saveLV()}catch(e){}};
 const PKEY='nuzlocke-arena-pantheon';let PN={next:1,runs:[]};
 try{const j=JSON.parse(localStorage.getItem(PKEY)||'null');if(j&&Array.isArray(j.runs))PN={next:Math.max(j.next|0,1,...j.runs.map(x=>(x.n|0)+1)),runs:j.runs}}catch(e){}
+/* mémoire du Livre des lignées, gardée même si la run est perdue ou retirée du Panthéon : LV.r[run] = {k : games notées, c : {champion : {v, t, g, i}}}. Une run = sa date de départ + son premier champion */
+const LKEY='nuzlocke-arena-livre';let LV={r:{}};try{const j=JSON.parse(localStorage.getItem(LKEY)||'null');if(j&&j.r&&typeof j.r==='object')LV={r:j.r}}catch(e){}
+const saveLV=()=>{try{localStorage.setItem(LKEY,JSON.stringify(LV))}catch(e){}};
+const lvKey=r=>{const l=r.log.filter(l=>l.r==='V'||l.r==='D').pop();return l?r.start+'|'+l.c:null};
+function lvRun(r){const C={},o=c=>C[c]||(C[c]={v:0,t:0,g:[],i:[]}),g=(c,s)=>{if(s>0&&!o(c).g.includes(s))C[c].g.push(s)},x=(c,q)=>{if(q[0]>0&&!o(c).i.some(z=>z[0]===q[0]&&z[1]===q[1]))C[c].i.push(q)},P=[3,5,7],av={},L=r.lin||{};
+  r.log.slice().reverse().forEach(l=>{if(l.r==='V'||l.r==='D'){const z=o(l.c);if(!(l.c in av))av[l.c]=l.sk|0;if(l.r==='V')z.v++;if(l.top)z.t++}
+    if(l.r==='V'&&l.evo){const [,k,s]=l.evo,u=((r.ux||{})[l.c]||{})[s];k?x(l.c,[s,k,u?u[1]|0:av[l.c]|0,u?u[2]:'']):g(l.c,s);av[l.c]=s}
+    if(l.r==='A'&&l.sk&&!L[l.c])g(l.c,l.sk)});
+  Object.keys(L).forEach(c=>L[c]&&L[c].s&&P.forEach((p,k)=>{const s=L[c].s[k];if(!(s>0)||p>((r.evp||{})[c]|0)||(r.evq||[]).some(q=>q.c===c&&q.p<=p))return;const u=((r.ux||{})[c]||{})[s];u?x(c,[s,u[0],u[1]|0,u[2]||'']):g(c,s)}));return C}
+function lvRec(r,neuf){if(!r||!Array.isArray(r.log))return;const k=lvKey(r);if(!k||neuf&&LV.r[k])return;const e={k:r.log.length,c:lvRun(r)};if(JSON.stringify(e)===JSON.stringify(LV.r[k]))return;LV.r[k]=e;return true}
+/* toutes les runs réunies */
+function lvTout(){const D={};Object.values(LV.r).forEach(e=>Object.keys(e.c||{}).forEach(c=>{const z=e.c[c],d=D[c]||(D[c]={v:0,t:0,g:[],i:[]});d.v+=z.v|0;d.t+=z.t|0;(z.g||[]).forEach(s=>d.g.includes(s)||d.g.push(s));(z.i||[]).forEach(q=>{if(d.i.some(y=>y[0]===q[0]&&y[1]===q[1])||!EVR[q[1]])return;let el=q[3];if(!el&&LIN&&LIN[c])LIN[c].l.forEach(l=>{const k=l.s.indexOf(q[0]);if(k>=0)el=el||l.e[k];if(l.b&&l.b[1]===q[0])el=el||l.b[2]});d.i.push([q[0],q[1],q[2]|0,el||'lumiere'])})}));return D}
+/* import : la version la plus avancée de chaque run est gardée */
+const lvMerge=o=>{const R={...LV.r},n=o&&o.r&&typeof o.r==='object'?o.r:{};Object.keys(n).forEach(k=>{const e=n[k];if(e&&e.c&&typeof e.c==='object'&&(!R[k]||(e.k|0)>(R[k].k|0)))R[k]=e});return {r:R}};
 const savePN=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PN))}catch(e){}};
 const saveO=()=>{try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -2314,7 +2329,7 @@ async function evVoir(c,re){/* re = retour d'une animation : pas de nouvelle ouv
     const n=A.length,PX=n===4?315:n===3?380:440,cx=1235,W=146,H=228,RY=[664,402,140],col=i=>cx+(i-(n-1)/2)*PX;
     const nd=[],ar=[],key={};
     A.forEach((z,i)=>{let av=null;[0,1,2].forEach(k=>{if(z.s[k]<0)return;let x=col(i),me=i===mi;
-      if(k===0&&z.c){const gr=A.map((q,j)=>j).filter(j=>A[j].c&&A[j].s[0]===z.s[0]);if(gr.length>1){x=gr.reduce((a,j)=>a+col(j),0)/gr.length;me=gr.includes(mi);if(key[z.s[0]]){av=key[z.s[0]];return}}}
+      if(k===0&&z.c){const gr=A.map((q,j)=>j).filter(j=>A[j].c&&A[j].s[0]===z.s[0]);if(gr.length>1){x=gr.reduce((a,j)=>a+col(j),0)/gr.length;if(A.some((q,j)=>!gr.includes(j)&&Math.abs(col(j)-x)<W+10))x=col(gr[0]);/* une autre lignée au milieu : départ commun sous la première */me=gr.includes(mi);if(key[z.s[0]]){av=key[z.s[0]];return}}}
       const V=z.b&&z.b[0]===k?[[z.s[k],-80],[z.b[1],80]]:[[z.s[k],0]],pr=me?l.s[k]:null;let nx=null;
       V.forEach(([s,dx])=>{const o={s,k,i,x:x+dx,y:RY[k],me:me&&(V.length<2||s===pr),av:av?av.s:b0,el:dx>0?z.b[2]:z.e[k]};nd.push(o);ar.push([av||{x:cx,y:930,r:1},o]);if(!nx||o.me)nx=o});
       if(V.length>1&&!nx.me)nx={...nx,x};if(k===0&&z.c)key[z.s[0]]=nx;av=nx})});
@@ -2358,6 +2373,78 @@ function pvPlein(b,c,n,t,s,moi=true){const st=$('ovBody'),u=moi?pSrc(c,n):pUrl(c
   let k;do k=1+Math.floor(Math.random()*6);while(k===PVF);PVF=k;snd('flip'+k);
   let clos=false;d.onclick=()=>{if(clos)return;clos=true;SFX.card();op(lg,1,0,90);op(bx,1,1,1);op(im,1,0,60);op(fl,1,0,140);op(fd,1,0,240);an(bx,[a,de],250);an(bx.firstChild,[{backgroundPosition:'50% 50%'},{backgroundPosition:'50% 20%'}],250);
     setTimeout(()=>{if(carte)carte.style.visibility='';d.remove();if(b.isConnected)b.focus({preventScroll:true})},rm?20:255)}}
+/* ===== LIVRE DES LIGNÉES (validé le 26/12) : un livre peint, une double page de champions puis une double page par champion (sa carte, son arbre).
+   DEX = {champion : {v victoires, t 1res places, g [évolutions obtenues], i [[skin, cause, skin d'avant, élément]]}}, tiré de LV (toutes les runs, voir lvRec). Livre fermé = retour au Journal ou à l'accueil. */
+let DEX={},DXS={p:0,q:'',c:null,o:''};const DXI={};/* DXI = médaillons instables déjà fabriqués */
+const DXG='<svg class="ro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l10 11-10 11L2 12z" fill="#C4503F" stroke="#FFC2B4" stroke-width="1.500"/><path d="M13 2l-3.500 7 4.500 3-4 10" fill="none" stroke="#3A0D08" stroke-width="2"/></svg>';
+const dxL=c=>LIN[c]?LIN[c].l:[],dxT=c=>new Set(dxL(c).flatMap(z=>[...z.s,...(z.b?[z.b[1]]:[])]).filter(s=>s>=0)),dxN=c=>{const T=dxT(c);return[(DEX[c]?DEX[c].g:[]).filter(s=>T.has(s)).length,T.size]};
+const dxK=(c,q)=>c+'_'+q.join('_');
+async function dxPre(c){const I=(DEX[c]?DEX[c].i:[]).slice(-4).filter(q=>!DXI[dxK(c,q)]);if(!I.length)return;const N=await loadEvo();
+  await Promise.all(I.map(async q=>{const [ap,av]=await Promise.all([N.charge(pUrl(c,q[0])),N.charge(pUrl(c,q[2]))]),t=document.createElement('canvas'),k=document.createElement('canvas');t.width=640;t.height=360;k.width=k.height=180;N.abimee(t.getContext('2d'),ap,av,q[3],EVR[q[1]][2],1.65);k.getContext('2d').drawImage(t,155,10,330,330,0,0,180,180);DXI[dxK(c,q)]=k.toDataURL('image/webp',.85)}))}
+async function dexOpen(c,o){
+  if(o!==undefined)DXS={p:0,q:'',c:null,o};try{await evTo(loadLin(),8000)}catch(e){return}await evTo(loadSkins(),3000).catch(()=>{});DEX=lvTout();const st=evScr(),e=v=>`calc(${v}*var(--e))`,ph=document.documentElement.classList.contains('ph'),box=(x,y,W,H)=>`left:${e(x)};top:${e(y)};width:${e(W)};height:${e(H)}`;
+  const G=ph?{x:-99,w:2118,y:148,h:849,C:6,R:3,f:32,px:58,iw:2383,t:'-tel'}:{x:145,w:1630,y:148,h:849,C:5,R:4,f:24,px:48,iw:1895,t:''};const PW=G.w/2;
+  const NOMS=Object.keys(LIN).sort((a,b)=>nm(a).localeCompare(nm(b),'fr')),N0=s=>s.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+  const tot=NOMS.reduce((a,x)=>{const n=dxN(x);return[a[0]+n[0],a[1]+n[1],a[2]+(DEX[x]?1:0)]},[0,0,0]);
+  const liste=()=>NOMS.filter(x=>(!DXS.q||N0(nm(x)).includes(N0(DXS.q)))),K=G.C*G.R;let L=liste();
+  const cad='';
+  const vg=(x,i)=>{const d=DEX[x],[a,b]=dxN(x),cw=(PW-2*G.px)/G.C,rh=(G.h-(ph?106:110))/G.R,X=G.px+(i%G.C)*cw,Y=(ph?56:58)+Math.floor(i/G.C)*rh,H=rh-(ph?64:52),W=Math.min(cw-22,H*.92),s=0;
+    return `<button class="vg ${!d?'no':a===b?'ok':''}" data-c="${esc(x)}" aria-label="${esc(nm(x))}${d?`, ${a} sur ${b}`:', jamais joué'}" style="--f:${e(G.f)};${box(X+(cw-W)/2,Y,W,rh-12)}"><span style="width:100%;height:${e(H)}"><i style="background-image:url('skins/l/${esc(x)}_${s}.webp')"></i>${d?`<em>${a} / ${b}</em>`:''}</span>${d&&d.i.length?DXG:''}<b>${esc(nm(x))}</b></button>`};
+  const page=(n,g)=>`${cad}${L.slice(n*K,n*K+K).map(vg).join('')}${!L.length&&g?'<p class="vide">Aucun champion</p>':''}`;
+  const der=()=>Math.max(0,Math.ceil(L.length/K/2)-1);
+  /* pages d'un champion */
+  const nom=(c,n)=>evCourt(c,n)||'Classique',fr=(W,H,z,k)=>pnFrame(W,H,z,k).replace(/<path fill="url\(#pnfleg\)"[^>]*\/>/,'');
+  const gauche=c=>{const d=DEX[c],[a,b]=dxN(c),s=0,W=ph?390:380,H=ph?460:450,x=(PW-W)/2,ins=d?d.i:[];
+    return `${cad}<div class="pv calme"><h2 class="tn" style="left:${e(40)};right:${e(40)};width:auto;top:${e(48)}"><span>${esc(nm(c))}</span></h2>
+    <button class="ct gc${d?'':' no'}" ${d?`data-pl="${s}"`:''} aria-label="${esc(d?nom(c,s):'Jamais joué')}" style="${box(x,130,W,H)}"><span><i style="background-image:url('skins/l/${esc(c)}_${s}.webp');background-position:center 10%"></i>${fr(W,H,.85,d&&a===b?'leg':'or')}</span></button>
+    <p class="sl" style="left:0;right:0;top:${e(130+H+12)};color:${d?'var(--gold2)':'#7D86A0'}">${d?`${a} / ${b} évolutions`:'Jamais joué'}</p>
+    ${d?`<div class="dst" style="left:0;right:0;top:${e(130+H+64)}"><span title="Victoires" aria-label="${d.v} victoires">${d.v}${PNLAUR}</span><span title="1res places" aria-label="${d.t} premières places">${d.t}${CROWN}</span></div>`:''}
+    ${ins.length?`<div class="ins" role="group" aria-label="Évolutions instables" style="left:0;right:0;top:${e(130+H+118)}">Instables ${ins.slice(-4).map(q=>`<span role="img" aria-label="${esc(nom(c,q[0]))}, ${esc(EVR[q[1]][0])}" title="${esc(nom(c,q[0]))} · ${EVR[q[1]][0]}"><i style="background-image:url('${DXI[dxK(c,q)]||pUrl(c,q[0])}')"${DXI[dxK(c,q)]?'':' class="gr"'}></i>${DXG}</span>`).join('')}</div>`:''}</div>`};
+  let ND=[];
+  const droite=c=>{const A=dxL(c),n=A.length,d=DEX[c],a=s=>!!d&&d.g.includes(s),bb=A.some(z=>z.b),V0=(PW-86)/n,PX=Math.min(n<3?330:ph?330:280,V0),cx=PW/2,W=Math.min(ph?108:104,bb?PX*.46:PX-26),H=W*1.52,dx=W/2+4,pas=200,RY=[2,1,0].map(k=>116+k*pas),col=i=>cx+(i-(n-1)/2)*PX,yb=G.h-114;
+    const nd=[],ar=[],key={};
+    A.forEach((z,i)=>{let av=null;[0,1,2].forEach(k=>{if(z.s[k]<0)return;let x=col(i);
+      if(k===0&&z.c){const gr=A.map((q,j)=>j).filter(j=>A[j].c&&A[j].s[0]===z.s[0]);if(gr.length>1){x=gr.reduce((q,j)=>q+col(j),0)/gr.length;if(A.some((q,j)=>!gr.includes(j)&&Math.abs(col(j)-x)<W+10))x=col(gr[0]);if(key[z.s[0]]){av=key[z.s[0]];return}}}
+      const V=z.b&&z.b[0]===k?[[z.s[k],-dx],[z.b[1],dx]]:[[z.s[k],0]];let nx=null;
+      V.forEach(([s,q])=>{const o={s,k,i,x:x+q,y:RY[k],ok:a(s),av:av?av.s:0,el:q>0?z.b[2]:z.e[k]};nd.push(o);ar.push([av||{x:cx,y:yb,r:1,ok:!!d},o]);if(!nx||o.ok)nx=o});
+      if(V.length>1&&!nx.ok)nx={...nx,x};if(k===0&&z.c)key[z.s[0]]=nx;av=nx})});
+    ND=nd;const top=A.map((z,i)=>Math.min(...nd.filter(o=>o.i===i).map(o=>o.y),RY[0])),pth=([a,b])=>{const y0=a.r?a.y:a.y+6,y1=b.y+H-4;return Math.abs(a.x-b.x)<2?`M${a.x} ${y0}V${y1}`:`M${a.x} ${y0}C${a.x} ${(y0+y1)/2-(a.r?14:0)} ${b.x} ${(y0+y1)/2+(a.r?14:0)} ${b.x} ${y1}`};
+    const etat=z=>{const q=z.s.filter(s=>s>=0),k=q.filter(a).length;return k===q.length&&(!z.b||a(z.b[1]))?' fi':k?' en':''};
+    return `${cad}<div class="pv calme"><svg class="th" viewBox="0 0 ${PW} ${G.h}"><defs><linearGradient id="pvG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEDBE"/><stop offset=".5" stop-color="#D5AF55"/><stop offset="1" stop-color="#8A6628"/></linearGradient></defs>${ar.slice().sort((a,b)=>a[1].ok-b[1].ok).map(q=>`<g>${q[1].ok?`<path class="o" d="${pth(q)}"/><path class="q" d="${pth(q)}"/><path class="g" d="${pth(q)}"/><path class="hit" data-h="${nd.indexOf(q[1])}" d="${pth(q)}"/>`:`<path class="z" d="${pth(q)}"/>`}</g>`).join('')}</svg>
+    ${A.map((z,i)=>`<div class="he${etat(z)}" style="left:${e(col(i)-PX/2+4)};width:${e(PX-8)};height:${e(66)};top:${e(top[i]-74)};font-size:${e(ph?29:26)}">${esc(z.n.replace(/^Lignée\s+/,''))}</div>`).join('')}
+    ${nd.map((o,j)=>o.ok?`<button class="ct mi" data-j="${j}" aria-label="${esc(nom(c,o.s))}, voir en grand" title="${esc(nom(c,o.s))}" style="${box(o.x-W/2,o.y,W,H)}"><span><i style="background-image:url('skins/l/${esc(c)}_${o.s}.webp');background-position:center 10%"></i>${fr(W,H,.38,'or')}</span></button>`:`<div class="ct dc" style="${box(o.x-W/2,o.y,W,H)}"><span><i style="background-image:url('img/dos-inconnu.webp');background-position:center"></i>${fr(W,H,.38,'or')}</span></div>`).join('')}
+    ${nd.map((o,j)=>o.ok?`<button class="gm mi" data-g="${j}" aria-label="Revoir l'évolution : ${esc(nom(c,o.s))}" title="Voir l'évolution" style="${box(o.x-19,o.y+H-3,38,38)}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3L97 50 50 97 3 50z" fill="#120C04"/><path d="M50 10L90 50 50 90 10 50z" fill="url(#pvG)" stroke="#FBEDBE" stroke-width="2"/><path d="M42 33l24 17-24 17z" fill="#2A1C05"/></svg></button>`:'').join('')}
+    <span class="ra" style="${box(cx-42,yb-10,84,84)};background-image:url('${pUrl(c,0)}');${d?'':'filter:grayscale(1) brightness(.3)'}"></span></div>`};
+  st.innerHTML=`<div class="dx"><div class="bg"></div><h1 class="tn"><span>Livre des lignées</span></h1><p class="cpt"><b>${tot[0]}</b> évolution${tot[0]>1?'s':''} sur ${tot[1].toLocaleString('fr').replace(/\s/g,'\u00a0')} · <b>${tot[2]}</b> champion${tot[2]>1?'s':''} sur ${NOMS.length}</p>
+  <div class="ou" style="left:${e(Math.max(G.x,ph?-190:0)-(ph?0:40))}"><input type="search" id="dxq" placeholder="Un champion…" aria-label="Chercher un champion" autocomplete="off" value="${esc(DXS.q)}"></div>
+  <div class="liv" style="${box(G.x,G.y,G.w,G.h)};--pg:url(img/livre/livre-g${G.t}.webp);--pd:url(img/livre/livre-d${G.t}.webp)"><img class="peint" alt="" src="img/livre/livre${G.t}.webp" style="${box(-133,-111,G.iw,1066)}"><div class="pag g"></div><div class="pag d"></div></div>
+  <button class="fl" id="dxa" aria-label="Pages précédentes" style="left:${e(G.x-(ph?122:138))};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5L6 20l11 15"/></svg></button>
+  <button class="fl" id="dxb" aria-label="Pages suivantes" style="left:${e(G.x+G.w+(ph?60:74))};top:${e(G.y+G.h/2-55)}"><svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l11 15L7 35"/></svg></button>
+  <div class="abc" style="top:${e(G.y+G.h+36)}"></div><button class="fx" id="pvX" aria-label="Fermer" style="${ph?`right:${e(-190)}`:''}">${pnSv('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>`;
+  const liv=st.querySelector('.liv'),PG=liv.querySelector(':scope>.pag.g'),PD=liv.querySelector(':scope>.pag.d'),ABC=st.querySelector('.abc');let busy=false;
+  const cont=()=>DXS.c?[gauche(DXS.c),droite(DXS.c)]:[page(DXS.p*2,true),page(DXS.p*2+1)];
+  const fit=()=>{const f=(t,w,m)=>{if(!t.dataset.f)t.dataset.f=t.style.fontSize||'-';let z=100;t.style.fontSize=t.dataset.f==='-'?'':t.dataset.f;const b=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>w()&&z>m)t.style.fontSize=b*(z-=4)/100+'px'};liv.querySelectorAll('.vg>b').forEach(t=>f(t,()=>t.clientWidth,50));liv.querySelectorAll('.pag .he').forEach(t=>f(t,()=>t.clientWidth,60))};
+  const lie=()=>{const c=DXS.c,O=c?NOMS:null;fit();
+    st.querySelector('#dxa').disabled=c?O.indexOf(c)<=0:DXS.p<=0;st.querySelector('#dxb').disabled=c?O.indexOf(c)>=O.length-1:DXS.p>=der();
+    const ici=new Set((c?[c]:L.slice(DXS.p*2*K,DXS.p*2*K+2*K)).map(x=>nm(x)[0]));ABC.innerHTML=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>`<button data-l="${l}" class="${ici.has(l)?'on':''}" ${L.some(x=>nm(x)[0]===l)?'':'disabled'}>${l}</button>`).join('');
+    ABC.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=Math.floor(L.findIndex(x=>nm(x)[0]===b.dataset.l)/K/2),s=c?-1:Math.sign(p-DXS.p);if(!s)return;DXS.c=null;DXS.p=p;tourne(s)});
+    liv.querySelectorAll('.vg').forEach(b=>b.onclick=()=>champ(b.dataset.c,1));
+    if(!c)return;const pl=liv.querySelector('[data-pl]');if(pl)pl.onclick=()=>pvPlein(pl,c,+pl.dataset.pl,nom(c,+pl.dataset.pl),nm(c),false);
+    liv.querySelectorAll('.ct[data-j]').forEach(b=>b.onclick=()=>{const o=ND[+b.dataset.j];pvPlein(b,c,o.s,nom(c,o.s),dxL(c)[o.i].n,false)});
+    liv.querySelectorAll('.gm').forEach(b=>b.onclick=()=>{const o=ND[+b.dataset.g];SFX.tap();evPlay({c,av:o.av,ap:o.s,el:o.el||'lumiere',x:0,p:EVP[o.k],k:EVP[o.k]===P3?'leg':'nor',re:()=>dexOpen()}).then(()=>{if($('ovBody').className.startsWith('escr'))dexOpen()})});
+    liv.querySelectorAll('.hit').forEach(h=>{const g=liv.querySelector(`.gm[data-g="${h.dataset.h}"]`);h.onclick=()=>g.click();h.onpointerenter=()=>g.classList.add('vis');h.onpointerleave=()=>g.classList.remove('vis')})};
+  const pose=()=>{[PG.innerHTML,PD.innerHTML]=cont();lie()};
+  const tourne=s=>{if(busy)return;const [g,d]=cont();if(ivReduced()){PG.innerHTML=g;PD.innerHTML=d;return lie()}busy=true;snd('flip'+(1+Math.floor(Math.random()*6)));
+    const f=document.createElement('div');f.className='leaf '+(s>0?'av':'ar');f.innerHTML=s>0?`<div class="pag d">${PD.innerHTML}</div><div class="pag g dos">${g}</div>`:`<div class="pag g">${PG.innerHTML}</div><div class="pag d dos">${d}</div>`;liv.appendChild(f);if(s>0)PD.innerHTML=d;else PG.innerHTML=g;fit();
+    const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 30%,transparent 70%,rgba(0,0,0,.45))';liv.appendChild(o);o.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:720});
+    f.animate([{transform:'rotateY(0)'},{transform:`rotateY(${s>0?-180:180}deg)`}],{duration:720,easing:'cubic-bezier(.45,.05,.3,1)',fill:'both'}).onfinish=()=>{if(s>0)PG.innerHTML=g;else PD.innerHTML=d;f.remove();o.remove();busy=false;lie()}};
+  const champ=async(x,s)=>{if(busy)return;busy=true;await evTo(dxPre(x),900).catch(()=>{});busy=false;if(!liv.isConnected)return;DXS.c=x;tourne(s)};
+  const va=s=>{if(busy)return;if(DXS.c){const O=NOMS;const x=O[O.indexOf(DXS.c)+s];if(!x)return;return champ(x,s)}else{const p=DXS.p+s;if(p<0||p>der())return;DXS.p=p}tourne(s)};
+  st.querySelector('#dxa').onclick=()=>va(-1);st.querySelector('#dxb').onclick=()=>va(1);
+  const maj=()=>{L=liste();DXS.p=0;DXS.c=null;pose()};
+  st.querySelector('#dxq').oninput=v=>{DXS.q=v.target.value;maj()};
+  st.querySelector('#pvX').onclick=()=>{if(busy)return;if(DXS.c){const i=L.indexOf(DXS.c);DXS.c=null;if(i>=0)DXS.p=Math.floor(i/K/2);tourne(-1)}else{SFX.jclose();const o=DXS.o;$('ov').className='ov';close();if(o==='j')openJournal(S.run?'log':'pan')}};
+  if(c)DXS.c=c;if(DXS.c)await evTo(dxPre(DXS.c),900).catch(()=>{});if(!st.isConnected)return;pose();document.fonts.ready.then(fit)}
 /* Équipe (PC) : l'image instable du champion affiché bouge */
 let PNL=0;function pnAnim(c){const j=++PNL,cv=$('ovBody').querySelector('canvas.pnf'),u=uxOf(c,skinOf(c));if(!cv||!u)return;const n=skinOf(c);
   loadEvo().then(N=>Promise.all([N.charge(pUrl(c,n)),N.charge(pUrl(c,u[1]))]).then(([ap,av])=>{let d=0;const x=cv.getContext('2d'),f=w=>{if(j!==PNL||!cv.isConnected||$('ov').hidden)return;if(w-d>40){d=w;N.abimee(x,ap,av,u[2],EVR[u[0]][2],w/1000)}requestAnimationFrame(f)};requestAnimationFrame(f)})).catch(()=>{})}
@@ -2783,8 +2870,8 @@ function openJournal(tab){
   const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?[resT(l)+' · bouclier','var(--red2)']:l.pl?[resT(l),L[l.r][1]]:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
   const graveH=nd?`${r.dead.length?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:''}${(r.left||[]).length?`<div class="gsec">Partis</div><div class="grave">${r.left.map(d=>`<div class="tomb gone"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span><small>Parti à la game ${d.h}</small></div>`).join('')}</div>`:''}`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
   const B={log:()=>logH,grave:()=>graveH,pan:panH},bind=el=>{if(el.querySelector('.pan'))panBind(el)};
-  sheet('Journal',`<div class="tabs" role="tablist">${r?`<button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button>`:''}<button role="tab" data-t="pan" aria-selected="${tab==='pan'}">Panthéon (${panN()})</button></div><div id="jBody">${B[tab]()}</div>`,
-  el=>{bind(el);el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.jtab();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=B[b.dataset.t]();bind(el)})});
+  sheet('Journal',`<div class="tabs" role="tablist">${r?`<button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button>`:''}<button role="tab" data-t="pan" aria-selected="${tab==='pan'}">Panthéon (${panN()})</button><button id="dexJ">Lignées</button></div><div id="jBody">${B[tab]()}</div>`,
+  el=>{bind(el);el.querySelector('#dexJ').onclick=()=>{SFX.jtab();dexOpen(null,'j')};el.querySelectorAll('[role=tab]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true')return;SFX.jtab();el.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));el.querySelector('#jBody').innerHTML=B[b.dataset.t]();bind(el)})});
   SFX.jopen();
 }
 // Skins rangés dans le jeu : téléchargés en arrière-plan (champions du run d'abord), gardés pour l'affichage direct et hors connexion
@@ -2837,7 +2924,7 @@ document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>({team:openTeam,journa
 const BKEY='nuzlocke-arena-backup';
 const svB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const svUnB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
-const svData=()=>({app:'nuzlocke-arena',v:1,at:now(),save:S,pantheon:PN});
+const svData=()=>({app:'nuzlocke-arena',v:1,at:now(),save:S,pantheon:PN,livre:LV});
 async function svEncode(o){const t=JSON.stringify(o);try{const b=await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();return 'NZ1.'+svB64(new Uint8Array(b))}catch(e){return 'NZ0.'+svB64(new TextEncoder().encode(t))}}
 async function svDecode(txt){const t=String(txt||'').trim();if(t.startsWith('{'))return JSON.parse(t);
   const m=/^NZ([01])\.([A-Za-z0-9_-]+)$/.exec(t.replace(/\s+/g,''));if(!m)throw new Error('code');const u=svUnB64(m[2]);
@@ -2853,7 +2940,7 @@ function svMerge(o){/* Panthéon fusionné sans doublons, numéros conservés sa
   const sv=JSON.parse(JSON.stringify(o.save)),r=sv.run;
   if(r){const same=runs.find(x=>x.n===r.n);if(!(r.n>0)||(same&&same.r.start!==r.start)||(!same&&used.has(r.n)))r.n=fresh();else used.add(r.n)}
   next=Math.max(next,1,...runs.map(x=>x.n+1),r&&r.n?r.n+1:1);
-  return {save:sv,pn:{next,runs},add}}
+  return {save:sv,pn:{next,runs},add,lv:lvMerge(o.livre)}}
 const svBox=(k,title,html,bind)=>{const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';const B=$('ovBody');B.className='box svbox';
   B.innerHTML=`<span class="lbl">${esc(k)}</span><h2>${esc(title)}</h2>${html}`;bind&&bind(B);ov.hidden=false;const f=B.querySelector('button');f&&f.focus()};
 const svShare=()=>matchMedia('(pointer:coarse)').matches&&!!navigator.canShare;
@@ -2864,7 +2951,7 @@ function svFile(){const name='Nuzlocke-sauvegarde-'+svStamp()+'.json',blob=new B
   if(f&&svShare()&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Sauvegarde Nuzlocke'}).catch(e=>{if(!e||e.name!=='AbortError')dl()});
   dl()}
 function openExport(){SFX.tap();
-  svBox('Sauvegarde','Exporter',`<p>Ta run en cours et ton Panthéon, pour les retrouver sur un autre appareil.</p>
+  svBox('Sauvegarde','Exporter',`<p>Ta run en cours, ton Panthéon et ton Livre des lignées, pour les retrouver sur un autre appareil.</p>
   <div class="svcol"><button class="big" id="svFile">${svShare()?'Partager le fichier':'Enregistrer le fichier'}</button><button class="ghost" id="svCode">Copier le code</button></div>
   <textarea id="svOut" class="svta" readonly hidden aria-label="Code de sauvegarde"></textarea><p id="svMsg" class="svmsg" hidden></p>
   <div class="svcol"><button class="ghost" id="svX">Fermer</button></div>`,B=>{
@@ -2874,12 +2961,12 @@ function openExport(){SFX.tap();
     let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{ta.select();ok=document.execCommand('copy')}catch(_){}}
     m.textContent=ok?'Code copié ✓ Colle-le dans « Importer » sur l’autre appareil (envoie-le-toi par message ou mail).':'Copie impossible : sélectionne le code ci-dessus et copie-le.';SFX.tap()}})}
 function svApply(o){const m=svMerge(o);
-  try{localStorage.setItem(BKEY,JSON.stringify({at:now(),s:localStorage.getItem(KEY),p:localStorage.getItem(PKEY)}));localStorage.setItem(KEY,JSON.stringify(m.save));localStorage.setItem(PKEY,JSON.stringify(m.pn));sessionStorage.setItem('nz-svmsg','Sauvegarde importée ✓')}catch(e){}
+  try{localStorage.setItem(BKEY,JSON.stringify({at:now(),s:localStorage.getItem(KEY),p:localStorage.getItem(PKEY),l:localStorage.getItem(LKEY)}));localStorage.setItem(KEY,JSON.stringify(m.save));localStorage.setItem(PKEY,JSON.stringify(m.pn));localStorage.setItem(LKEY,JSON.stringify(m.lv));sessionStorage.setItem('nz-svmsg','Sauvegarde importée ✓')}catch(e){}
   location.reload()}
 function svConfirm(o){const r=o.save.run,m=svMerge(o),cur=S.run&&!S.run.archived&&games(S.run)>0;
   const runT=r?`Run : game ${games(r)+(r.archived?0:1)}, ${r.team.length} champion${r.team.length>1?'s':''} debout`:'Pas de run en cours';
   svBox('Sauvegarde','Importer cette sauvegarde ?',`<p class="svsum"><b>Sauvegarde du ${esc(o.at||'?')}</b><br>${esc(runT)}<br>Panthéon : ${m.add?'+'+m.add+' run'+(m.add>1?'s':''):'rien de nouveau'}</p>
-  <p>${cur?'Ta run actuelle sera remplacée. ':''}Ton Panthéon est complété, rien n’y est perdu. Une copie de secours est gardée.</p>
+  <p>${cur?'Ta run actuelle sera remplacée. ':''}Ton Panthéon et ton Livre des lignées sont complétés, rien n’y est perdu. Une copie de secours est gardée.</p>
   <div class="row2"><button class="big" id="svYes">Importer</button><button class="ghost" id="svNo">Annuler</button></div>`,B=>{
   B.querySelector('#svNo').onclick=closeS;B.querySelector('#svYes').onclick=()=>{SFX.cap();svApply(o)}})}
 function openImport(){SFX.tap();
@@ -2896,7 +2983,7 @@ function openImport(){SFX.tap();
 const svBk=()=>{try{const b=JSON.parse(localStorage.getItem(BKEY)||'null');return b&&b.at?b:null}catch(e){return null}};
 function svUndo(){const b=svBk();if(!b)return;
   modal('Sauvegarde',null,'Revenir à avant l’import ?','Ta sauvegarde retrouve son état du '+b.at+'. Ce que tu as joué depuis l’import sera perdu.',[{t:'Annuler',cls:'ghost'},{t:'Revenir',cls:'lose',f:()=>{
-    try{b.s==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,b.s);b.p==null?localStorage.removeItem(PKEY):localStorage.setItem(PKEY,b.p);localStorage.removeItem(BKEY);sessionStorage.setItem('nz-svmsg','Sauvegarde d’avant l’import rétablie ✓')}catch(e){}
+    try{b.s==null?localStorage.removeItem(KEY):localStorage.setItem(KEY,b.s);b.p==null?localStorage.removeItem(PKEY):localStorage.setItem(PKEY,b.p);if('l' in b)b.l==null?localStorage.removeItem(LKEY):localStorage.setItem(LKEY,b.l);localStorage.removeItem(BKEY);sessionStorage.setItem('nz-svmsg','Sauvegarde d’avant l’import rétablie ✓')}catch(e){}
     location.reload()}}],true)}
 const svToast=()=>{let t=null;try{t=sessionStorage.getItem('nz-svmsg');sessionStorage.removeItem('nz-svmsg')}catch(e){}if(!t)return;const d=document.createElement('div');d.className='svtoast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
 const svHome=()=>{const u=$('undoHome');u.hidden=!svBk();$('impHome').onclick=openImport;u.onclick=svUndo};
@@ -3046,7 +3133,8 @@ addEventListener('pointerdown',()=>{if(pcFsTried)return;pcFsTried=true;if(O.fs&&
 if(PH)addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#ov'))&&parent.phFs)parent.phFs()},true);
 PCQ.addEventListener('change',()=>{SKYK='';pcSky();render()});
 addEventListener('resize',pcSky);pcSky();
-$('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');svHome();svToast();
+{let n=0;PN.runs.forEach(x=>{try{if(lvRec(x.r,true))n++}catch(e){}});try{if(lvRec(S.run))n++}catch(e){}if(n)saveLV()}
+$('dexHome').onclick=()=>dexOpen(null,'h');$('start').onclick=startRun;$('panHome').onclick=()=>openJournal('pan');svHome();svToast();
 if(S.run&&!S.run.archived&&games(S.run)>0&&(!S.run.team.length||games(S.run)>=SUMMIT))archive(S.run.team.length?'sum':'fall');
 render();
 if(S.run&&S.run.rez){delete S.run.rez;save()}
@@ -3181,6 +3269,39 @@ html.ph :is(.box,.nkbox) button:is(.big,.ghost,.lose,.defeat,.win),html.ph .star
 .arb:not(.calme) .au.ct{animation:pvu .7s var(--d) both ease-out}@keyframes pvu{from{opacity:0;transform:translateY(calc(24*var(--e)))}}
 }
 .est>.pvq.lg{top:calc(104*var(--e));right:calc(118*var(--e))}
+/* ===== LIVRE DES LIGNÉES (26/12) ===== */
+.dx{position:absolute;inset:0;animation:evap .4s both}.dx>.bg{position:absolute;inset:calc(540*var(--e) - 50vh) calc(960*var(--e) - 50vw);background:linear-gradient(rgba(6,9,18,.7),rgba(6,9,18,.82)),url(img/sommet-v1.webp) center/cover}
+.dx button{min-height:0;min-width:0;padding:0;border:0;background:none;border-radius:0;color:inherit}
+.dx>h1{position:absolute;margin:0;left:0;right:0;top:calc(20*var(--e));font:700 calc(56*var(--e))/1.1 Cinzel,serif;color:var(--gold2);text-shadow:0 3px 14px #000}.dx>h1.tn::before,.dx>h1.tn::after{flex-basis:calc(110*var(--e))}
+.dx>.cpt{position:absolute;left:0;right:0;top:calc(86*var(--e));margin:0;text-align:center;font:600 calc(28*var(--e))/1.2 Cinzel,serif;color:#CFC5AC;text-shadow:0 2px 8px #000}.cpt b{color:var(--gold2)}
+.dx .fx{position:absolute;top:calc(30*var(--e));right:calc(36*var(--e));width:calc(60*var(--e));height:calc(60*var(--e));border-radius:50%;border:1px solid #4A4636;background:#0E1420;color:var(--gold2);display:flex;align-items:center;justify-content:center;z-index:8}
+.dx .ou{position:absolute;top:calc(40*var(--e));display:flex;gap:calc(18*var(--e));z-index:6}
+.dx .ou input{width:calc(330*var(--e));height:calc(56*var(--e));min-height:0;box-sizing:border-box;padding:0 calc(20*var(--e)) 0 calc(56*var(--e));border:1px solid #6A5A32;border-radius:calc(28*var(--e));background:rgba(10,15,28,.85) no-repeat calc(18*var(--e)) 50%/calc(26*var(--e)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8A85A' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15.500 15.500L21 21'/%3E%3C/svg%3E");color:#F2E9D2;font:500 calc(26*var(--e)) Inter,sans-serif;outline:none}.dx .ou input:focus{border-color:var(--gold2)}.dx .ou input::placeholder{color:#8F8871}
+/* le livre */
+.liv{position:absolute;perspective:calc(3600*var(--e));perspective-origin:50% 40%}
+.liv .peint{position:absolute;max-width:none;pointer-events:none}
+.pag{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;color:#EDE6D6}.pag.g{left:0}.pag.d{left:50%}.leaf .pag.g{background:var(--pg) 0 0/100% 100%}.leaf .pag.d{background:var(--pd) 0 0/100% 100%}
+.pag .fo{position:absolute;bottom:calc(42*var(--e));left:0;right:0;text-align:center;font:600 calc(20*var(--e))/1 Cinzel,serif;color:#8F8159}
+.leaf{position:absolute;top:0;bottom:0;width:50%;transform-style:preserve-3d;z-index:3}.leaf .pag{width:100%;left:0;backface-visibility:hidden}.leaf .pag.dos{transform:rotateY(180deg)}.leaf.av{left:50%;transform-origin:0 50%}.leaf.ar{left:0;transform-origin:100% 50%}
+/* vignettes */
+.vg{position:absolute;display:block;text-align:center;transition:transform .2s,filter .2s}.dx .vg>span{position:absolute;left:50%;top:0;transform:translateX(-50%);clip-path:polygon(9% 0,91% 0,100% 8%,100% 92%,91% 100%,9% 100%,0 92%,0 8%);background:linear-gradient(160deg,#6E6346,#3B3527 60%,#5E5439)}
+.vg>span>i{position:absolute;inset:calc(3*var(--e));clip-path:inherit;background:#0A1122 center 12%/cover}.vg>span>em{position:absolute;left:0;right:0;bottom:calc(3*var(--e));padding:calc(20*var(--e)) 0 calc(5*var(--e));background:linear-gradient(transparent,rgba(6,9,18,.92));font:700 calc(var(--f)*.92)/1 Cinzel,serif;color:#D9CCA6}
+.vg>b{position:absolute;left:calc(-6*var(--e));right:calc(-6*var(--e));bottom:0;font:600 var(--f)/1.15 Cinzel,serif;color:#E9DDC0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vg.no>span{background:#26304A}.vg.no>span>i{filter:grayscale(1) contrast(1.5) brightness(.5)}.vg.no>span::after{content:"";position:absolute;inset:0;background:rgba(20,34,66,.55)}.vg.no>b{color:#737D97}
+.vg.ok{filter:drop-shadow(0 0 calc(10*var(--e)) rgba(240,205,120,.55))}.vg.ok>span{background:linear-gradient(150deg,#FFF3C8,#D5AF55 30%,#8A6628 65%,#F0D48A)}.vg.ok>span>i{inset:calc(6*var(--e))}.vg.ok>b,.vg.ok em{color:var(--gold2)}
+.vg:hover,.vg:focus-visible{transform:translateY(calc(-7*var(--e)));filter:brightness(1.15) drop-shadow(0 calc(8*var(--e)) calc(12*var(--e)) #000);outline:none;z-index:2}.vg:hover>b{color:var(--gold2)}
+.vg .ro,.ins .ro{position:absolute;width:calc(24*var(--e));height:calc(24*var(--e));z-index:1;filter:drop-shadow(0 2px 3px #000)}.vg .ro{right:0;top:0}
+.dx .fl{position:absolute;width:calc(64*var(--e));height:calc(110*var(--e));color:var(--gold2);z-index:5;opacity:.85;filter:drop-shadow(0 2px 6px #000)}.dx .fl:hover{opacity:1;transform:scale(1.12)}.dx .fl[disabled]{opacity:.15;pointer-events:none}.dx .fl svg{width:100%;height:100%}
+.abc{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:calc(4*var(--e))}.abc button{width:calc(44*var(--e));height:calc(40*var(--e));font:600 calc(27*var(--e))/1 Cinzel,serif;color:#B3A67F;text-shadow:0 2px 6px #000}.dx .abc button:hover{color:var(--gold2)}.dx .abc .on{color:var(--gold2);border-bottom:max(1px,calc(2*var(--e))) solid var(--gold)}.dx .abc [disabled]{opacity:.25}
+.vide{position:absolute;inset:40% 10% auto;text-align:center;font:600 calc(34*var(--e))/1.3 Cinzel,serif;color:#A79F8A}
+/* page d'un champion : réutilise les cartes et les fils de l'écran « Évolutions » (.pv) */
+.pag .pv{animation:none}.pag .pv .gc{filter:drop-shadow(0 calc(10*var(--e)) calc(26*var(--e)) rgba(0,0,0,.8))}.pag .pv .gc.no>span>i{filter:grayscale(1) contrast(1.4) brightness(.3)}
+.pag .pv h2{font-size:calc(60*var(--e))}.pag .pv h2.tn::before,.pag .pv h2.tn::after{flex-basis:calc(90*var(--e))}
+.dst{position:absolute;display:flex;justify-content:center;gap:calc(54*var(--e));font:700 calc(46*var(--e))/1 Cinzel,serif;color:var(--gold2);height:calc(48*var(--e));align-items:center}.dst span{display:flex;align-items:center;gap:calc(13*var(--e))}.dst svg{height:calc(46*var(--e));width:auto;filter:drop-shadow(0 2px 6px #000)}.dst span+span svg{height:calc(31*var(--e))}
+.ins{position:absolute;display:flex;align-items:center;justify-content:center;gap:calc(20*var(--e));font:600 calc(27*var(--e))/1.2 Cinzel,serif;color:#D88F82}.ins>span{position:relative;width:calc(88*var(--e));height:calc(88*var(--e))}.ins i{position:absolute;inset:0;border-radius:50%;background:center/cover;box-shadow:0 0 0 max(1px,calc(3*var(--e))) #A8483B,0 0 calc(16*var(--e)) rgba(220,80,60,.45)}.ins .ro{right:calc(-3*var(--e));bottom:calc(-3*var(--e))}
+.pag .pv .dc{filter:brightness(.62) saturate(.7);cursor:default}.pag .pv .he{color:#8E8A7C;white-space:normal;display:flex;align-items:flex-end;justify-content:center;gap:calc(8*var(--e))}.pag .pv .he.en{color:#D9CCA6}.pag .pv .he.fi{color:var(--gold2);text-shadow:0 0 calc(18*var(--e)) rgba(240,205,120,.6),0 2px 8px #000}
+.pag .pv svg.th .z{stroke:#5B6581;stroke-width:3;stroke-dasharray:3 11}.pag .pv .ct[data-j]:hover{transform:scale(1.06);z-index:2}
+.ins i.gr{filter:grayscale(1) brightness(.8)}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>

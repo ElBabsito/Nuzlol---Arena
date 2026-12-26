@@ -1,4 +1,5 @@
 # Livre peint (Gemini) : retire les nuages des pages (fond uni, grain gardé), détoure le livre, fabrique la version PC et la version large du téléphone.
+# Dans le jeu depuis nz-v37 : img/livre/ (livre, pages gauche et droite, versions -tel plus larges).
 # python3 peint.py sortie -> livre.webp, livre-g.webp, livre-d.webp (pages qui tournent) et les mêmes en -tel
 import sys,os,numpy as np,cv2
 from PIL import Image
