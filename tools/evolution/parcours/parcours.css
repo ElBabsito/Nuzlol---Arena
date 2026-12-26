@@ -1,5 +1,5 @@
 /* MAQUETTE (26/12) : « Évolutions » d'un champion, depuis l'écran Équipe. --e = 1 px d'un écran 1920×1080 */
-.pscr .pnE{position:absolute;right:calc(116*var(--u));top:calc(104*var(--u));height:calc(56*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));padding:0 calc(24*var(--u)) 0 calc(20*var(--u));border:1px solid #6B5A2C;border-radius:99px;background:rgba(14,20,32,.82);font:700 max(13px,calc(26*var(--u)))/1 Cinzel,serif;color:var(--gold2);transition:border-color .2s,background .2s}.pnE:hover{border-color:var(--gold2);background:#26304A}.pnE svg{width:calc(32*var(--u));height:calc(32*var(--u))}
+.pscr .pnE{position:absolute;left:calc(76*var(--u));top:calc(160*var(--u));height:calc(56*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));padding:0 calc(24*var(--u)) 0 calc(20*var(--u));border:1px solid #6B5A2C;border-radius:99px;background:rgba(14,20,32,.82);font:700 max(13px,calc(26*var(--u)))/1 Cinzel,serif;color:var(--gold2);transition:border-color .2s,background .2s}.pscr .pnv{z-index:3}.pnE:hover{border-color:var(--gold2);background:#26304A}.pnE svg{width:calc(32*var(--u));height:calc(32*var(--u))}
 .pv{position:absolute;inset:0;animation:evap .4s both}.pv .bg,.pv .bs{position:absolute;inset:calc(540*var(--e) - 50vh) calc(960*var(--e) - 50vw);background:linear-gradient(rgba(6,9,18,.62),rgba(6,9,18,.62)),url(img/sommet-v1.webp) center/cover}
 .pv .bs{background:center 20%/cover;opacity:.3;-webkit-mask-image:linear-gradient(90deg,#000,transparent 70%);mask-image:linear-gradient(90deg,#000,transparent 70%)}.pv.par .bs{-webkit-mask-image:none;mask-image:none;opacity:.26}
 .pv svg.th{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
@@ -12,10 +12,29 @@
 .pv .pvc{filter:drop-shadow(0 0 calc(26*var(--e)) rgba(240,205,120,.75))}
 .pv .rg{position:absolute;text-align:center;font:700 calc(34*var(--e))/1.2 Cinzel,serif;color:var(--gold2);text-shadow:0 2px 8px #000}.pv .rg small{display:block;font:600 calc(25*var(--e))/1.3 Cinzel,serif;color:#B9B29C}.pv .rg.pvh{color:#9B978A}.pv .rg small.pvr{color:#FF8573}
 .pv .hid>span>i{background-size:cover;background-position:center;filter:brightness(.8)}
-.pv .big .pi{position:absolute;left:50%;bottom:calc(-34*var(--e));width:calc(250*var(--e));transform:translateX(-50%)}
-.pv .big{filter:drop-shadow(0 0 calc(24*var(--e)) rgba(240,205,120,.45))}
+.pv .pvB .pi{position:absolute;left:50%;bottom:calc(-34*var(--e));width:calc(250*var(--e));transform:translateX(-50%)}
+.pv .pvB{filter:drop-shadow(0 0 calc(24*var(--e)) rgba(240,205,120,.45))}
 .pv .au{filter:saturate(.8) brightness(.76)}.pv .au:hover,.pv .au.on{filter:none}.pv .ct.on{outline:none;transform:scale(1.07);z-index:2}.pv .mi{filter:drop-shadow(0 0 calc(12*var(--e)) rgba(240,205,120,.6))}
 .pv .he{position:absolute;white-space:nowrap;text-align:center;font:700 calc(28*var(--e))/1.1 Cinzel,serif;color:#A79F8A;text-shadow:0 2px 8px #000}.pv .he.mi{color:var(--gold2);filter:none}
 .pv .ra{position:absolute;border-radius:50%;border:max(2px,calc(4*var(--e))) solid var(--gold2);background:center 22%/auto 190%;box-shadow:0 0 calc(24*var(--e)) rgba(230,203,134,.45)}
 .pv .hx7{position:absolute;width:calc(62*var(--e));height:calc(62*var(--e));transform:translate(-50%,-50%);display:grid;place-items:center;font:700 calc(28*var(--e))/1 Cinzel,serif;color:#3A2A08}.pv .hx7 svg{position:absolute;inset:0}.pv .hx7 b{position:relative}
-.pv .fx{min-height:0;min-width:0;position:absolute;top:calc(30*var(--e));right:calc(36*var(--e));width:calc(56*var(--e));height:calc(56*var(--e));padding:0;border-radius:50%;border:1px solid #4A4636;background:#0E1420;color:var(--gold2);display:flex;align-items:center;justify-content:center;z-index:5}.pv .fx svg{width:45%}
+.pv .fx,.est>.pvq{min-height:0;min-width:0;position:absolute;top:calc(30*var(--e));right:calc(36*var(--e));width:calc(56*var(--e));height:calc(56*var(--e));padding:0;border-radius:50%;border:1px solid #4A4636;background:#0E1420;color:var(--gold2);display:flex;align-items:center;justify-content:center;z-index:5}.fx svg{width:45%}
+
+.pscr .pnp p{text-wrap:balance}
+.pv svg.th .hit{stroke:transparent;stroke-width:44;pointer-events:stroke;cursor:pointer}
+.pv .ct[data-v],.pv .ct[data-j],.pv .pvB{cursor:zoom-in;min-height:0}.pv .ct.nm:hover{transform:translateY(calc(-8*var(--e)))}.pv .pvB:hover{transform:scale(1.015)}
+.pv .gm{position:absolute;padding:0;border:0;background:none;min-height:0;z-index:3;cursor:pointer;transition:transform .18s,filter .18s,opacity .18s;filter:drop-shadow(0 2px 5px #000)}.gm::after{content:"";position:absolute;inset:calc(-12*var(--e))}.gm svg{position:relative;width:100%;height:100%;display:block}
+.pv .gm.au{opacity:.6;filter:saturate(.6) brightness(.8)}.pv .gm:hover,.pv .gm.vis,.pv .gm:focus-visible{opacity:1;transform:scale(1.35);filter:drop-shadow(0 0 calc(16*var(--e)) rgba(255,214,120,1));outline:none}
+.pvz{border-radius:0;position:absolute;inset:0;z-index:20;padding:0;border:0;background:#04060C;cursor:zoom-out;animation:pvz .28s both;overflow:hidden}.pvz.out{opacity:0;transition:opacity .2s}@keyframes pvz{from{opacity:0;transform:scale(.94)}}
+.pvz i{position:absolute;inset:0;background:center/cover}.pvz .fl{inset:-6%;filter:blur(26px) brightness(.45)}.pvz .im{inset:0 auto;left:50%;height:100%;aspect-ratio:16/9;transform:translateX(-50%)}@media(min-aspect-ratio:17/9){.pvz .im{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}.pvz::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,rgba(4,6,12,.85))}
+.pvz .lg{position:absolute;z-index:1;left:0;right:0;bottom:calc(44*var(--e));text-align:center;text-shadow:0 2px 12px #000}.pvz b{font:700 calc(58*var(--e))/1.15 Cinzel,serif;color:var(--gold2)}.pvz em{display:block;font:600 calc(32*var(--e))/1.3 Cinzel,serif;color:#E9DDC0}.pvz .tn::before,.pvz .tn::after{flex-basis:calc(150*var(--e))}
+/* ouverture : le fil d'or se trace et les cartes s'allument au passage */
+@media(prefers-reduced-motion:no-preference){
+.pv:not(.calme) .g{stroke-dasharray:100 200;animation:pvf .5s var(--d) both ease-in-out}@keyframes pvf{from{stroke-dashoffset:100;opacity:0}8%{opacity:1}to{stroke-dashoffset:0}}
+.par:not(.calme) .ct{animation:pva .6s var(--d) both cubic-bezier(.2,.8,.3,1)}@keyframes pva{0%{opacity:0;transform:translateY(calc(34*var(--e)));filter:brightness(.2)}45%{opacity:1;filter:brightness(1.9)}100%{opacity:1}}
+.pv:not(.calme) :is(.rg,.he,.th .d,.gm.au){animation:pvo .5s var(--d) both}@keyframes pvo{from{opacity:0}}
+.pv:not(.calme) .gm.mi{animation:pvg .4s var(--d) both cubic-bezier(.3,1.6,.5,1)}@keyframes pvg{from{opacity:0;transform:scale(.2)}}
+.arb:not(.calme) .q{animation:pvo .4s var(--d) both}.arb:not(.calme) .au.ct{animation:pvu .5s var(--d) both}@keyframes pvu{from{opacity:0;transform:translateY(calc(24*var(--e)))}}
+.arb:not(.calme) .ct.mi{animation:pvu .5s var(--d) both,pvl .7s var(--f) both}@keyframes pvl{from{filter:saturate(.8) brightness(.55)}40%{filter:brightness(2) drop-shadow(0 0 calc(24*var(--e)) rgba(255,220,130,1))}}
+.arb:not(.calme) .pvB,.arb:not(.calme) #pvN{animation:pva .7s 2.1s both cubic-bezier(.2,.8,.3,1)}
+}

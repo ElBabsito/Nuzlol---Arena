@@ -2,9 +2,14 @@
 import sys,os,json
 D=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(os.path.dirname(D)));sys.argv=[R+'/tools/captures/inventaire.py'];__file__=sys.argv[0]
 exec(open(__file__).read().split("if __name__")[0])
+# relecture d'une évolution : une croix permet de sortir avant la fin
+PVX='''if(o.re){const b=document.createElement('button');b.className='fx pvq';b.id='pvQ';b.setAttribute('aria-label','Fermer');b.innerHTML=pnSv('<path d="M6 6l12 12M18 6L6 18"/>');b.onclick=()=>{SFX.tap();N&&N.coupe();o.re()};st.insertBefore(b,st.lastChild)}'''
 LJ=json.load(open(R+'/lignees.json'));css=open(D+'/parcours.css').read();js=open(D+'/parcours.js').read()
 k=HTML.rindex('</style>');HTML=HTML[:k]+css+HTML[k:]
-HTML=HTML.replace('const pnTop=','let pnTop=');M2='let PNL=0;function pnAnim';assert M2 in HTML
+HTML=HTML.replace('const pnTop=','let pnTop=');HTML=HTML.replace('const pnRew=','let pnRew=');
+A1='>Continuer</button>`;\n';assert HTML.count(A1)==1;HTML=HTML.replace(A1,'>${o.re?"Retour":"Continuer"}</button>`;\n')
+A2='const cv=st.firstChild,e=o.x?EVR[o.x]:null;';assert HTML.count(A2)==1;HTML=HTML.replace(A2,A2+PVX)
+M2='let PNL=0;function pnAnim';assert M2 in HTML
 HTML=HTML.replace(M+'\nwindow.__E=s=>eval(s);',js+'\n'+M+'\nwindow.__E=s=>eval(s);')
 T2=['Katarina','Blitzcrank','Corki','Garen','Ahri']
 def lin(c,i,**b): z=LJ[c]['l'][i];return dict(s=list(z['s']),e=list(z['e']),n=z['n'],**b)
@@ -16,7 +21,8 @@ def base():
       lin={'Katarina':lin('Katarina',1),'Blitzcrank':lin('Blitzcrank',0),'Corki':lin('Corki',2),'Garen':lin('Garen',0)})
     r['skin']={'Katarina':r['lin']['Katarina']['s'][1],'Blitzcrank':r['lin']['Blitzcrank']['s'][2],'Corki':r['lin']['Corki']['s'][2],'Garen':6}
     r['ux']={'Garen':{'6':['s',0,'acier',3]}};return r
-Q={'equipe':'openPano("Katarina");0','heros':'evVoir("Katarina");0','instable':'evVoir("Garen");0','recrue':'evVoir("Ahri");0','legende':'evVoir("Blitzcrank");0','commun':'evVoir("Corki");0','autre':'evVoir("Blitzcrank").then(()=>__pv(8));0'}
+CL='document.querySelector(`%s`).click()'
+Q={'bulle':'openPano("Garen");document.querySelectorAll(".pnk")[3].click()','plein':'evVoir("Katarina").then(()=>'+CL%'[data-v="2"]'+');0','rejoue':'evVoir("Katarina").then(()=>'+CL%'.gm[data-g="2"]'+');0','equipe':'openPano("Katarina");0','heros':'evVoir("Katarina");0','instable':'evVoir("Garen");0','recrue':'evVoir("Ahri");0','legende':'evVoir("Blitzcrank");0','commun':'evVoir("Corki");0','autre':'evVoir("Blitzcrank").then(()=>__pv(8));0'}
 only=os.environ.get('ONLY','').split()
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -28,6 +34,6 @@ with sync_playwright() as p:
         for t,j in Q.items():
             if only and t not in only: continue
             pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",base());pg.reload();pg.wait_for_timeout(1300)
-            pg.evaluate("s=>window.__E(s)",j);pg.wait_for_timeout(3000 if t=='instable' else 1800);pg.screenshot(path=f'{OUT}/{m}-{t}.png')
+            pg.evaluate("s=>window.__E(s)",j);pg.wait_for_timeout(9000 if t=='rejoue' else 4500);pg.screenshot(path=f'{OUT}/{m}-{t}.png')
         c.close()
     b.close()
