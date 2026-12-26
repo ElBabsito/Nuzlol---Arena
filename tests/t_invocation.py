@@ -163,7 +163,7 @@ with sync_playwright() as p:
         pg.mouse.click(5, 5); pg.wait_for_timeout(200); chk(pg.locator('#shOk').count() == 1, f'{W} build shiny : ne se ferme pas d\'un toucher à côté')
         pick = exp[-1]; pg.click(f'.brw[data-b="{pick}"]'); pg.click('#shOk'); pg.wait_for_timeout(300)
         pg.wait_for_selector('#shSk'); sk = pg.evaluate(f"fetch('skins.json').then(r=>r.json()).then(j=>j['{c}'])")
-        chk(pg.locator('.sgrid .st').count() == len(sk) and 'Skin de' in pg.inner_text('#ovBody h2') and 'Shiny' in pg.inner_text('#ovBody h2'), f'{W} skin shiny : galerie de ses {len(sk)} skins')
+        chk(pg.locator('.sgrid .st').count() == len(sk) and 'choisis son skin' in pg.inner_text('#ovBody h2').lower() and 'Shiny' in pg.inner_text('#ovBody h2'), f'{W} skin shiny : galerie de ses {len(sk)} skins')
         chk(pg.inner_text('#shSk').strip() == 'Garder Classique' and pg.locator('.sgrid .st.on[data-n="0"]').count() == 1, f'{W} skin shiny : Classique par défaut')
         pg.mouse.click(5, 5); pg.wait_for_timeout(200); chk(pg.locator('#shSk').count() == 1 and pg.locator('#ovBody .fhead button').count() == 0, f'{W} skin shiny : ne se ferme pas (ni toucher à côté, ni bouton)')
         n_sk = sk[-1][0] if len(sk) > 1 else 0

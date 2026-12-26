@@ -733,10 +733,10 @@ button.arb{cursor:pointer}button.arb:hover{background:linear-gradient(90deg,tran
 @keyframes ivholo{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
 .cw.shiny .cd b{color:#FFE3A6;text-shadow:0 0 12px rgba(255,150,40,.9),0 2px 6px #000}
 .ivbadge{position:absolute;left:12px;top:10px;z-index:3;font:700 10px Cinzel,serif;letter-spacing:.12em;padding:3px 8px 2px;border-radius:999px;background:linear-gradient(90deg,#F08A2A,#FFD27A);color:#2A1404;box-shadow:0 0 10px rgba(255,160,60,.8);white-space:nowrap}
-.shynote{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 60px);pointer-events:none;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(60,25,5,.96),rgba(40,18,6,.96));border:1px solid #FFB347;box-shadow:0 0 18px rgba(255,150,50,.6),0 4px 14px rgba(0,0,0,.6);animation:shyin .45s cubic-bezier(.3,1.45,.55,1) both}
+.shynote{position:fixed;left:50%;top:calc(max(14px,env(safe-area-inset-top)) + 60px);pointer-events:none;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:9px 24px 9px 14px;border-radius:18px;background:linear-gradient(90deg,rgba(60,25,5,.96),rgba(40,18,6,.96));border:1px solid #FFB347;box-shadow:0 0 18px rgba(255,150,50,.6),0 4px 14px rgba(0,0,0,.6);animation:shyin .45s cubic-bezier(.3,1.45,.55,1) both}
 .shynote.out{animation:shyout .5s ease-in forwards}
 .shynote .med{width:44px;height:44px;border-width:2px;flex:none}
-.shynote .snt{display:flex;flex-direction:column;min-width:0}.shynote b{font:700 12px Cinzel,serif;letter-spacing:.12em;color:#FFD98A;text-shadow:0 0 8px rgba(255,150,50,.8)}.shynote em{font-style:normal;font-size:14px;color:#F6E7C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shynote .snt{display:flex;flex-direction:column;min-width:0}.shynote strong{font:700 21px/1.15 Cinzel,serif;color:#FFE7BE;white-space:nowrap}.shynote b{font:700 12px Cinzel,serif;letter-spacing:.12em;color:#FFD98A;text-shadow:0 0 8px rgba(255,150,50,.8)}.shynote em{font-style:normal;font-size:14px;color:#F6E7C8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes shyin{from{opacity:0;transform:translate(-50%,-30px) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes shyout{to{opacity:0;transform:translate(-50%,-24px)}}
 .ivbadge.ivsm{position:static;font-size:9px}.fin{position:relative}.ivbadge.ivfb{z-index:4}
@@ -1032,8 +1032,8 @@ function tick(r,c){/* après une game jouée avec c (avant un éventuel départ 
 const BYE=['« Toutes ces games sans me jouer… Je redescends la montagne. »','« Tu as trouvé mieux que moi, on dirait. Bonne ascension quand même. »','« J\'ai attendu au pied de la paroi. Assez attendu. »','« Je pars chercher une cordée qui a besoin de moi. »','« Même pas une petite Arena ensemble… Adieu. »','« Le camp était froid sans toi. Je rentre au village. »'];
 function goneMsg(){
   const r=S.run,c=r.gone[0];SFX.lose();buzz([40,30,40]);
-  modal('Départ',c,dn(c)+' a quitté la cordée','',[{t:'Compris',cls:'big',f:()=>{r.gone.shift();if(!r.gone.length)delete r.gone;save();afterGame()}}]);
-  const B=$('ovBody');B.classList.add('gone');B.querySelector('p').outerHTML=`<div class="letter">${esc(pick(BYE))}<small>— ${esc(dn(c))}</small></div>`;
+  modal('Départ',c,[dn(c),'a quitté la cordée'],'',[{t:'Compris',cls:'big',f:()=>{r.gone.shift();if(!r.gone.length)delete r.gone;save();afterGame()}}]);
+  const B=$('ovBody');B.classList.add('gone');B.querySelector('.row2').insertAdjacentHTML('beforebegin',`<div class="letter">${esc(pick(BYE))}<small>— ${esc(dn(c))}</small></div>`);
 }
 
 /* ===== événements (règles validées le 16/12) =====
@@ -1674,7 +1674,7 @@ function openBon(k){
     :k==='stratege'?'<p class="sdesc">S\'utilise dans l\'écran de la game.</p>':'';
   B.innerHTML=`<span class="bki${v<0?' neg':''}">${BON[k][2]}</span><h2 style="margin:0">${esc(BON[k][0])}${v>1?' ×'+v:''}</h2><p style="margin:0">${esc(BON[k][1])}</p>${neg}${extra}<button class="ghost" id="bkOk" style="width:100%">Fermer</button>`;
   B.querySelectorAll('.vteam .pk').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(r.idle)r.idle[c]=0;bonAdd(r,'recon',-1);save();close();render();SFX.nick();
-    modal('Réconciliation',c,dn(c)+' ne boude plus','Son compteur de délaissement repart à 0.',[{t:'Super',cls:'big'}],true)});
+    modal('Réconciliation',c,[dn(c),'ne boude plus'],'Son compteur de délaissement repart à 0.',[{t:'Super',cls:'big'}],true)});
   $('bkOk').onclick=closeS;ov.hidden=false;
 }
 /* écrans de résultat (défi, brouillard) */
@@ -1740,7 +1740,7 @@ $('ov').onclick=e=>{if((e.target===$('ov')||isPC()&&e.target===$('ovBody')&&e.ta
 function modal(k,id,title,text,btns,dismiss){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
   $('ovBody').className='box';
-  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row2">${btns.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
+  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}${Array.isArray(title)?`<h2 class="tn"><span>${esc(title[0])}</span></h2><p class="tp">${esc(title[1])}</p>`:`<h2>${esc(title)}</h2>`}${text?`<p>${esc(text)}</p>`:''}<div class="row2">${btns.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
   $('ovBody').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{close();const f=btns[+el.dataset.i].f;f&&f()});
   ov.hidden=false;const an=btns.findIndex(b=>b.t==='Annuler');$('ovBody').querySelector(an<0?'button':`[data-i="${an}"]`).focus();
 }
@@ -1790,7 +1790,7 @@ function invHead(){return ''}/* 19/12 : plus aucun bandeau de rareté sur l'écr
 function shinyBuild(c,done){
   const ov=$('ov'),B=$('ovBody');ov.className='ov';ov.dataset.dismiss='';B.className='bscr';
   const L=[...new Set([...(BUILDS[c]||'').split('|').filter(Boolean),'Enclume'])];let sel=null;
-  B.innerHTML=`<div class="fhead"><span></span><h2 class="shd">Build de ${esc(nm(c))}<small class="ivshy">✦ Shiny · au choix</small></h2><span></span></div>
+  B.innerHTML=`<div class="fhead"><span></span><h2 class="shd"><span class="tn"><span>${esc(nm(c))}</span></span><span class="tp">choisis son build</span><small class="ivshy">✦ Shiny</small></h2><span></span></div>
   <div class="blist" role="radiogroup" aria-label="Builds">${L.map(b=>`<button class="brw" data-b="${esc(b)}" role="radio" aria-checked="false"><i>${bico(b,22)}</i><b>${esc(b)}</b><span class="ck" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`).join('')}</div>
   <button class="big" id="shOk" disabled>Choisis un build</button>`;
   B.querySelectorAll('.brw').forEach(t=>t.onclick=()=>{sel=t.dataset.b;SFX.tap();B.querySelectorAll('.brw').forEach(x=>{const on=x===t;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});const k=$('shOk');k.disabled=false;k.textContent='Prendre '+sel});
@@ -1819,7 +1819,7 @@ const IVS={
 /* choix du skin du shiny (20/12) : galerie de tous ses skins, non fermable ; sans connexion, il garde Classique */
 function shinySkin(c,done){
   const ov=$('ov'),B=$('ovBody');ov.className='ov';ov.dataset.dismiss='';B.className='sscr';
-  const head=n=>`<div class="fhead"><span></span><h2 class="shd">Skin de ${esc(nm(c))}<small class="ivshy">✦ Shiny · au choix${n?' · '+n:''}</small></h2><span></span></div>`;
+  const head=n=>`<div class="fhead"><span></span><h2 class="shd"><span class="tn"><span>${esc(nm(c))}</span></span><span class="tp">choisis son skin</span><small class="ivshy">✦ Shiny${n?' · '+n+' au choix':''}</small></h2><span></span></div>`;
   B.innerHTML=head(0)+'<div class="sload">Chargement des skins…</div>';ov.hidden=false;
   const tm=setTimeout(()=>{if($('ovBody').className==='sscr'&&B.querySelector('.sload'))done(0)},6000);
   loadSkins().then(all=>{clearTimeout(tm);
@@ -1835,7 +1835,7 @@ function shinySkin(c,done){
 function shyNote(c,camp){
   document.querySelectorAll('.shynote').forEach(e=>e.remove());
   const e=document.createElement('div');e.className='shynote';e.setAttribute('role','status');
-  e.innerHTML=`<span class="med">${img(c,skinOf(c))}</span><span class="snt"><b>✦ Shiny obtenu</b><em>${esc(nm(c))} ${camp?'t\u2019attend au camp de base':'rejoint ta cordée'}</em></span>`;
+  e.innerHTML=`<span class="med">${img(c,skinOf(c))}</span><span class="snt"><b>✦ Shiny</b><strong>${esc(nm(c))}</strong><em>${camp?'t\u2019attend au camp de base':'rejoint ta cordée'}</em></span>`;
   document.body.appendChild(e);IVS.p('shycard');buzz(30);
   setTimeout(()=>e.classList.add('out'),3800);setTimeout(()=>e.remove(),4400);
 }
@@ -2146,7 +2146,7 @@ function arene(r,LK,gb,fogC){
   const no=c=>!playable(c)||!!(LK&&!LK.includes(c)),card=(c,i)=>{const K=ko(c)&&!allKo(r),D=sulky(c),X=LK&&!LK.includes(c),f=fat(c);
     return `<button class="pk arc${K?' ko':''}${X?' off':''}${LK&&!X?fogC?' drawn':' lockd':''}" style="--i:${i}" data-c="${esc(c)}" aria-pressed="${c===r.active}"${no(c)?' aria-disabled="true"':''} aria-label="${esc(dn(c))}, build ${esc(bl(c))}${K?acc(c,', surmené')+', revient '+restT(c):fOn(r)?', '+flT(f):''}${D?acc(c,', délaissé')+', part dans '+pnGames(leaveIn(c)):''}">${pnCard(c).replace(/^<button/,'<span').replace(/<\/button>$/,'</span>').replace(/ (data-c|aria-label)="[^"]*"/g,'')}<span class="arg">${bico(bl(c),24)}</span><span class="ars"><b>${esc(bl(c))}</b><i>${K?'Revient '+restC(c):D?'Part dans '+pnGames(leaveIn(c)):!allKo(r)&&f>=FMAX?`Encore une game et ${fem(c)?'elle sera surmenée':'il sera surmené'}`:''}</i></span></button>`};
   B.innerHTML=`<div class="arz"><div class="rcS" style="background-image:url(img/renc/arene-${sn?'neige':'terre'}.webp)"><canvas class="rcC arh" aria-hidden="true"></canvas><canvas class="rcC arl" aria-hidden="true"></canvas><canvas class="rcC" aria-hidden="true"></canvas></div></div><div class="rcV"></div>
-   <div class="rcT"><h2>Qui entre dans l'arène ?</h2><div class="arB">${areneBands(r,gb)}</div></div><button class="arx" aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+   <div class="rcT"><h2>Qui entre dans l'arène ?</h2><p class="tp">est dans l'arène</p><div class="arB">${areneBands(r,gb)}</div></div><button class="arx" aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="rcB"><div class="arC" role="group" aria-label="Ta cordée">${r.team.map(card).join('')}</div><div class="arR"><button class="top1" id="gE">Entrer dans l'arène</button></div></div>
    <div class="rcB2"><div class="ares" role="group" aria-label="Classement" style="--im:url(img/renc/arene-marches-${sn?'neige':'terre'}.webp)">${[6,5,4,3,2,1].map((n,i)=>`<button class="st ${n===1?'g':n<4?'v':'d'}" data-p="${n}" style="--i:${i};--h:${ARH[n][0]};--p:${ARH[n][1]};--f:${ARH[n][2]}" aria-pressed="false" aria-label="${plL(n)}, ${n<4?'victoire':'défaite'}"><span class="sti"></span><span class="stn">${n===1?CROWN:''}${n}<sup>${n===1?'re':'e'}</sup></span></button>`).join('')}</div><p class="arw" id="gI" role="status"></p><div class="arR two"><button class="top1" id="gV" disabled>Choisis sa place</button><button class="ghost2" id="gC">Changer de champion</button></div></div>`;
   ov.hidden=false;const q=u=>B.querySelector(u),[c1,cl,c2]=B.querySelectorAll('canvas'),hx=areneFx(c1,cl,q('.arz'),!P2),fx=rcFx(c2,{fires:[],coals:[[330,284],[1014,284]],cz:i=>hx.cz(i),eyes:[],glows:[],stars:ARST,snow:sn},[1,1]);
@@ -2163,8 +2163,9 @@ function arene(r,LK,gb,fogC){
   const end=(k,f)=>{if(fin)return;fin=true;const done=()=>{fx.off();hx.off();close();ov.dataset.dismiss='1';f()};ov.dataset.dismiss='';
     if(calm||window.__nzArFast)return done();B.classList.remove('sink');
     B.classList.add('fin','f-'+k);snd('ar-'+k);buzz(25);hx.end(k);setTimeout(()=>B.classList.contains('fin')&&B.classList.add('bye'),ART[k]-430);setTimeout(()=>{if(B.classList.contains('fin')&&!ov.hidden)done()},ART[k])};
-  const h2=q('.rcT h2'),tit=()=>{h2.textContent=P2?dn(r.active)+" est dans l'arène":"Qui entre dans l'arène ?";h2.style.fontSize='';const w=()=>{const g=document.createRange();g.selectNodeContents(h2);return g.getBoundingClientRect().width};for(let z=40;w()>B.clientWidth*.8&&z>22;)h2.style.fontSize=`calc(${z-=2}*var(--b))`};
+  const h2=q('.rcT h2'),tit=()=>{h2.classList.toggle('tn',P2);h2.innerHTML=`<span>${P2?esc(dn(r.active)):"Qui entre dans l'arène ?"}</span>`;h2.style.fontSize='';if(P2)for(let z=56;h2.firstChild.getBoundingClientRect().width>B.clientWidth*.62&&z>30;)h2.style.fontSize=`calc(${z-=2}*var(--b))`};
   const place=n=>{PL=n;const S=q('.ares'),v=$('gV');S.classList.toggle('pris',!!n);S.querySelectorAll('.st').forEach(x=>{const o=+x.dataset.p===n;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o);const h=x.querySelector('.sth');if(h)h.remove();if(o)x.insertAdjacentHTML('afterbegin','<span class="sth" aria-hidden="true">'+pnCard(r.active).replace(/^<button/,'<span').replace(/<\/button>$/,'</span>').replace(/ (data-c|aria-label)="[^"]*"/g,'')+'</span>')});
+    {const N=S.querySelector('.sth .nn'),p=N&&N.querySelector('.pntx');for(let z=100;p&&p.scrollWidth>N.clientWidth*.8&&z>28;)p.style.fontSize=(z-=4)+'%'}
     v.disabled=!n;v.classList.toggle('r',n>3);v.textContent=n?'Valider':'Choisis sa place';if(n)v.setAttribute('aria-label','Valider la '+plL(n));else v.removeAttribute('aria-label');$('gI').textContent=n>3?loseInfo().t:'';if(n>3&&!calm&&!window.__nzArFast&&!(TX&&TX.c===r.active)){const c=r.active;TX={c,p:adTex(c,loseInfo().sh).catch(()=>null)}}};
   const phase=p=>{P2=p;B.classList.remove('ent');B.classList.toggle('p2',p);B.classList.toggle('p1',!p);place(0);tit()};tit();
   /* temps 1 → 2 : la carte part dans la lumière, la herse tombe derrière elle, l'escalier monte */
@@ -2312,7 +2313,7 @@ function capture(relance){
     onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;delete r.inv;save();SFX.reroll();capture(true)},
     onOk:(sel,sk)=>{r.caps++;(r.build=r.build||{})[sel]=r.offerB&&r.offerB[sel]||drawBuild(sel);const wasShy=r.inv&&r.inv.sh===sel;if(wasShy){(r.shiny=r.shiny||{})[sel]=1;if(sk)(r.skin=r.skin||{})[sel]=sk}delete r.inv;delete r.ivM;const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;delete r.offerB;delete r.offer4;delete r.offerN;
       r.log.unshift({c:sel,r:'C',t:now(),h:games(r),camp:toCamp?1:undefined,shy:wasShy?1:undefined});save();render();SFX.cap();buzz(40);
-      modal('Capture réussie',sel,nm(sel),toCamp?'Ta cordée est complète : '+nm(sel)+' t\'attend au camp de base.':nm(sel)+' rejoint ta cordée.',[{t:'Super',cls:'big',f:postCapture}]);if(wasShy)shyNote(sel,toCamp)}});
+      modal('Capture réussie',sel,[nm(sel),toCamp?'t\'attend au camp de base':'rejoint ta cordée'],toCamp?'Ta cordée est complète.':'',[{t:'Super',cls:'big',f:postCapture}]);if(wasShy)shyNote(sel,toCamp)}});
 }
 const resT=l=>l.pl?plL(l.pl):l.top?'1re place':l.r==='V'?'Victoire':'Défaite';/* classement exact noté depuis le 25/12 (l.pl), sinon victoire ou défaite */
 const LOGL={V:['Victoire','var(--gold)'],D:['Défaite','var(--red2)'],C:['Capture','var(--gold2)'],R:['Résurrection','var(--gold2)'],P:['Parti','var(--red2)'],Y:['Parti avec le voyageur','#BFD6F2'],A:['Arrivé avec le voyageur','#BFD6F2']};
@@ -2330,7 +2331,7 @@ function evInfo(l){const x=[];
 function gameInfo(i,R){
   const r=R||S.run,l=r.log.find(x=>x.h===i&&(x.r==='V'||x.r==='D'));if(!l)return;
   const cap=r.log.find(x=>x.h===i&&x.r==='C');
-  modal('Game '+i,l.c,nm(l.c)+' · '+resT(l),'Jouée le '+l.t+'.'+(cap?' Capture : '+nm(cap.c)+'.':l.r==='D'&&i%3===0&&!l.gr?' Round de capture perdu : pas de recrue.':'')+evInfo(l),[{t:'Fermer',cls:'ghost'}],true);
+  modal('Game '+i,l.c,[r.nick&&r.nick[l.c]||nm(l.c),resT(l)],'Jouée le '+l.t+'.'+(cap?' Capture : '+nm(cap.c)+'.':l.r==='D'&&i%3===0&&!l.gr?' Round de capture perdu : pas de recrue.':'')+evInfo(l),[{t:'Fermer',cls:'ghost'}],true);
 }
 
 /* Panthéon : toutes les runs (en cours, sommet, chute, abandon) */
@@ -3018,6 +3019,13 @@ html.ph .mtn .next{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:16px}
 html.ph .bk i{font-size:15px;min-width:21px;height:21px}
 html.ph .start{width:980px;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}html.ph .start .rules li{break-inside:avoid;margin-bottom:6px}
+/* TITRES SUR DEUX LIGNES (26/12) : .tn = nom ou surnom entre deux filets d'or, .tp = la phrase en dessous (arène, petites fenêtres, build et skin du shiny) */
+.tn{display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;white-space:nowrap}.tn>span{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}.tn::before,.tn::after{content:"";flex:0 1 2.6em;min-width:.5em;height:max(1px,.04em);background:linear-gradient(90deg,transparent,var(--gold))}.tn::after{transform:scaleX(-1)}
+.tp{display:block;font:600 .74em/1.2 Cinzel,serif;color:#E9DDC0}
+.box .tn{font-size:28px;line-height:1.15;white-space:normal;color:var(--gold2)}.box .tp{font-size:19px;color:#E9DDC0;margin-top:-8px}
+.shd .tn{font-size:1.35em}.shd .tn>span{flex:none}.shd .tn::before,.shd .tn::after{flex:none;width:2.2em}.shd .tp{font-size:1em}.shd:has(.tn){text-align:center}.shd .tp~small{display:block;margin:3px 0 0}
+.arn .rcT .tp{display:none}.arn.p2 .rcT .tp{display:block;margin:calc(-2*var(--b)) 0 0;font-size:calc(27*var(--b));line-height:1.15;text-shadow:0 2px 8px #000,0 0 30px #000}
+.arn .rcT h2>span{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}.arn.p2 .rcT{top:calc(8*var(--b))}.arn.p2 .rcT h2{font-size:calc(56*var(--b));line-height:1.08;text-shadow:0 2px 8px #000,0 0 40px #000}.arn.p2 .rcT .tn::before,.arn.p2 .rcT .tn::after{height:max(1px,calc(2*var(--b)));flex-basis:calc(150*var(--b));background:linear-gradient(90deg,transparent,#E6CB86);filter:drop-shadow(0 1px 3px #000)}
 /* ===== BOUTONS « NUIT ET OR » (validés le 25/12), sur PC et téléphone en paysage : à peine plus grands que leur texte, centrés, deux boutons d'un même écran = même largeur (le plus grand).
    Tout est en em : pour changer la taille d'un bouton, changer seulement son font-size. Les !important remplacent les anciens styles de chaque écran. ===== */
 @media(min-width:1024px){

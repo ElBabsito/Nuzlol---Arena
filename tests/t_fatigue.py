@@ -27,7 +27,7 @@ def popups(pg, seen):
         if pg.locator('.camp').count(): seen.append('camp'); pg.click('#campGo'); continue
         t = pg.inner_text('#ovBody')
         if 'Nouveau run' in t: return
-        if 'a quitté la cordée' in t: seen.append('depart:' + t.split(' a quitté')[0].split('\n')[-1].strip()); pg.click('button:has-text("Compris")'); continue
+        if 'a quitté la cordée' in t: seen.append('depart:' + t.split('a quitté')[0].strip().split('\n')[-1].strip()); pg.click('button:has-text("Compris")'); continue
         for l in ['Super', 'Oui, défaite']:
             if pg.locator(f'button:has-text("{l}")').count(): pg.click(f'button:has-text("{l}")'); break
 def play(pg, c, res='W'):
