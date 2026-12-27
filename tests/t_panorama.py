@@ -65,8 +65,8 @@ with sync_playwright() as p:
     chk(pg.evaluate("()=>{const c=document.querySelector('.pcf');if(!c)return false;const s=getComputedStyle(c);return s.borderTopWidth==='0px'&&s.backgroundColor==='rgba(0, 0, 0, 0)'}"), 'accueil : flamme sans rond')
     chk('$(\'fClose\').onclick=closeS' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read() and 'closeS=()=>{if(!$(\'jBody\'))SFX.tap();close()}' in open(os.path.join(srv.ROOT, 'index.html'), encoding='utf-8').read(), 'Fermer : son')
     # ---- 3. builds
-    pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté dans 1 victoire', 'Yasuo : changement déjà utilisé')
-    pick(pg, 'AurelionSol'); pg.click('#pnB'); chk(pg.inner_text('.ftoast') == 'Encore 1 victoire pour changer de build' and pg.locator('.pnb.no').count() == 1, 'Aurelion verrouillé')
+    pg.click('#pnB'); chk(pg.locator('.pnl').count() == 0 and pg.inner_text('.ftoast') == 'Changement utilisé · à volonté au rang Centurion', 'Yasuo : changement déjà utilisé')
+    pick(pg, 'AurelionSol'); pg.click('#pnB'); chk(pg.inner_text('.ftoast') == 'Se débloque au rang Légionnaire' and pg.locator('.pnb.no').count() == 1, 'Aurelion verrouillé')
     pick(pg, 'Ahri'); pg.click('#pnB'); chk(pg.locator('.pnl button').count() == 9 and pg.locator('.pnl small').count() == 0, 'shiny : à volonté'); pg.click('.pnl button[data-b="Tank"]'); chk(st(pg)['build']['Ahri'] == 'Tank' and pg.inner_text('#fBuild') == 'Tank' and not (st(pg).get('bchg') or {}).get('Ahri'), 'build du shiny changé')
     pick(pg, 'Warwick'); pg.click('#pnB'); pg.click('.pnl button[data-b="Létalité"]'); chk(st(pg)['build']['Warwick'] == 'Létalité' and pg.locator('.pnw.on').get_attribute('data-c') == 'Warwick', 'légende : build direct')
     pg.click('#pnB'); pg.click('.pnl button.y'); chk(pg.locator('.pnl').count() == 0 and st(pg)['build']['Warwick'] == 'Létalité', 'build actuel : la liste se referme')
@@ -77,14 +77,14 @@ with sync_playwright() as p:
     # ---- 4. bonus de rang : victoires comptées différentes des victoires jouées
     r = mk(['Ahri', 'Jinx'], {'Ahri': 4}, pb={'Ahri': 1}); put(pg, r); pg.click('.fb[data-p=team]'); chk(pg.inner_text('#fW') == '4' and pg.locator('.pnk.y').count() == 4 and '5 pour les rangs' in pg.evaluate("document.querySelector('.pnv u').textContent"), 'bonus du mentor compté dans les rangs')
     # ---- 5. fermetures et clavier
-    pg.locator('.pnk').nth(4).click(); chk('Encore 2 victoires' in pg.inner_text('.pnp'), 'bulle Légende'); pg.locator('.pnk').nth(4).click(); chk(pg.locator('.pnp').count() == 0, '2e clic la referme')
+    pg.locator('.pnk').nth(4).click(); chk('Cadre légendaire' in pg.inner_text('.pnp') and 'Encore' not in pg.inner_text('.pnp'), 'bulle Dux Bellorum, sans compte de victoires'); pg.locator('.pnk').nth(4).click(); chk(pg.locator('.pnp').count() == 0, '2e clic la referme')
     pg.locator('.pnk').nth(1).click(); pg.mouse.click(960, 640); chk(pg.locator('.pnp').count() == 0 and not hid(pg), 'clic à côté : la bulle se ferme, l’écran reste')
     pg.click('#pnB'); pg.keyboard.press('Escape'); chk(pg.locator('.pnl').count() == 0 and cls(pg) == 'pscr', 'Échap ferme la liste'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); chk(pg.locator('.vol').count() > 0, 'Échap : Options'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200); chk(cls(pg) == 'pscr' and not hid(pg), 'Tab : Équipe'); pg.keyboard.press('Tab'); chk(hid(pg), 'Tab : montagne')
     pg.click('.fb[data-p=team]'); pg.keyboard.press('Space'); chk(hid(pg), 'Espace : montagne'); pg.click('.fb[data-p=team]'); pg.click('#fClose'); chk(hid(pg), 'croix')
     pick2 = pg.locator('#pcTeam .pcm').nth(1); pick2.click(); chk(pg.locator('.pnw.on').get_attribute('data-c') == 'Jinx', 'médaillon : ouvre sur ce champion')
     # ---- 6. surnoms (16 caractères, balises) et tous les noms de champions
     for v, a in (('W' * 16, 'W' * 16), ('<img src=x onerr', '<img src=x onerr'), ('  ', 'Jinx')):
-        pg.click('#fName'); pg.fill('#nkIn', v); pg.press('#nkIn', 'Enter'); pg.wait_for_timeout(120); g = pg.evaluate(GEO); chk(pg.inner_text('#fName') == a and pg.locator('.pscr img').count() == 0 and not g['ov'] and not g['nm'] and not g['out'], f'surnom {v!r} {pg.inner_text("#fName")!r} {g}')
+        pg.click('#fName'); pg.fill('#nkIn', v); pg.press('#nkIn', 'Enter'); pg.wait_for_timeout(120); g = pg.evaluate(GEO); chk(pg.inner_text('#fName') == a and pg.locator('.pscr img:not([src^="img/ic/"])').count() == 0 and not g['ov'] and not g['nm'] and not g['out'], f'surnom {v!r} {pg.inner_text("#fName")!r} {g}')
     ids = list(NAMES)
     for i in range(0, len(ids), 5):
         t = ids[i:i + 5]; put(pg, mk(t)); pg.click('.fb[data-p=team]'); pg.evaluate('document.fonts.ready')

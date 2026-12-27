@@ -57,13 +57,13 @@ with sync_playwright() as p:
         g=pg.evaluate("[...document.querySelectorAll('.lgw .gem')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})");chk(g,f'{tag} gemmes dans l\'écran')
         if vp[0]==390:pg.screenshot(path=SHOTS+'/p_equipe.png')
         # 2) verrou < 2 : message, pas d'écran
-        fiche(pg,'Ahri');t=toast(pg);chk(t=='Encore 1 victoire pour changer de build' and pg.locator('.bscr').count()==0,f'{tag} verrou Ahri : {t}')
+        fiche(pg,'Ahri');t=toast(pg);chk(t=='Se débloque au rang Légionnaire' and pg.locator('.bscr').count()==0,f'{tag} verrou Ahri : {t}')
         t=toast(pg);chk(pg.locator('.ftoast').count()==1,f'{tag} un seul message')
         chk(pg.locator('.frow.lock').count()==1 and pg.inner_text('.frow[data-k=build] .ch')=='',f'{tag} ligne verrouillée sans chevron')
         pg.wait_for_timeout(2000);chk(pg.locator('.ftoast').count()==0,f'{tag} message disparaît')
         pg.click('#fBack')
         # Nunu : changement déjà utilisé, à volonté dans 1 victoire (singulier)
-        fiche(pg,'Nunu');t=toast(pg);chk(t=='Changement utilisé · à volonté dans 1 victoire',f'{tag} Nunu : {t}')
+        fiche(pg,'Nunu');t=toast(pg);chk(t=='Changement utilisé · à volonté au rang Centurion',f'{tag} Nunu : {t}')
         chk(pg.evaluate("[...document.querySelectorAll('.pj em')][0].textContent")=='utilisé',f'{tag} jalon utilisé')
         pg.click('#fBack')
         # 3) palier 3 : Maître Yi
@@ -86,7 +86,7 @@ with sync_playwright() as p:
         pg.click('#bOk');pg.wait_for_timeout(200);pg.click('button:has-text("Confirmer")');pg.wait_for_selector('#fBuild')
         r=st(pg);chk(r['build']['MasterYi']=='AD' and r['bchg']=={'Nunu':1,'MasterYi':1},f'{tag} changement enregistré {r.get("bchg")}')
         chk(pg.inner_text('#fBuild')=='AD' and pg.locator('.frow.lock').count()==1,f'{tag} fiche après changement')
-        t=toast(pg);chk(t=='Changement utilisé · à volonté dans 2 victoires',f'{tag} après usage : {t}')
+        t=toast(pg);chk(t=='Changement utilisé · à volonté au rang Centurion',f'{tag} après usage : {t}')
         pg.reload();pg.wait_for_timeout(300);fiche(pg,'MasterYi');chk(pg.inner_text('#fBuild')=='AD' and pg.locator('.frow.lock').count()==1,f'{tag} rechargement')
         pg.click('#fClose')
         # 4) palier 5 : Thresh, à volonté, sans confirmation, plusieurs fois

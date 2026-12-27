@@ -1,0 +1,4 @@
+Rangs, couronne, sac de jute, arbre et fil d'or (27/12). Images Gemini : src-1 à src-4.
+Dans un dossier de travail (ic/, ic2/) : cut.py (couronne, src-1), cut2.py (sac, arbre, médaillons bronze / argent / or, src-2),
+mont.py (crête du 4e casque teintée en violet et posée sur le 5e, src-3), cut3.py (les 5 casques, src-3 corrigée et src-4). Adapter les chemins des images en haut de chaque script.
+Résultat : img/ic/*.webp. son.py refait snd/fil.mp3 et snd/fil-rang.mp3. film.py filme l'animation avec le son.

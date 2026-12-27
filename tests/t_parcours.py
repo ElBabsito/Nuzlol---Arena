@@ -51,7 +51,7 @@ with sync_playwright() as p:
         chk(json.loads(av)['run']['lin'] == json.loads(save(pg))['run']['lin'] and json.loads(av)['run']['skin'] == json.loads(save(pg))['run']['skin'], f'{W} rien ne change dans la partie'); chk(not er, f'{W} erreurs {er[:2]}'); ctx.close()
     # 2. contenu
     ctx, pg, er = new(1920, 1080); put(pg, mk()); ouvre(pg, 'Katarina'); fige(pg)
-    chk([x.split('\n')[0] for x in pg.locator('.pv .rg').all_inner_texts()] == ['Recrue', 'Vétéran', 'Héros'], 'rangs'); chk(pg.inner_text('.pv .ct >> nth=0') == 'Classique' and pg.inner_text('.pv .sl') == 'Lignée du sang', 'Classique, nom de la lignée')
+    chk([x.split('\n')[0] for x in pg.locator('.pv .rg').all_inner_texts()] == ['Néophyte', 'Optio', 'Centurion'], 'rangs'); chk(pg.inner_text('.pv .ct >> nth=0') == 'Classique' and pg.inner_text('.pv .sl') == 'Lignée du sang', 'Classique, nom de la lignée')
     chk('inconnu' not in pg.inner_html('.pv') and '7' not in pg.inner_text('.pv'), 'rien n’annonce une suite'); chk(pg.locator('.pv .gm').count() == 2 and pg.locator('.pv .hit').count() == 2, 'deux fils cliquables'); back(pg)
     ouvre(pg, 'Ahri'); chk(pg.locator('.pv .gm').count() == 0 and pg.locator('.pv .sl').count() == 0, 'Ahri : une carte, sans lignée'); back(pg)
     ouvre(pg, 'Garen'); chk('Évolution instable' in pg.inner_text('.pv'), 'Garen : instable notée'); pg.wait_for_timeout(2500); chk('blob:' in pg.locator('.pv .ct >> nth=1').locator('i').first.get_attribute('style'), 'image abîmée'); back(pg)
