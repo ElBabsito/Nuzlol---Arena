@@ -22,7 +22,7 @@ FONT=open(os.path.join(FD,'cinzel-latin-700-normal.woff2'),'rb').read() if FD el
 FONT6=open(os.path.join(FD,'cinzel-latin-600-normal.woff2'),'rb').read() if FD else b''
 # Arène en deux temps (25/12) : les anciens tests cliquent encore #gT (1re place), #gW (2e) et #gL (5e, puis « Oui, défaite »).
 # Sur PC, ces boutons de test pilotent le vrai parcours (Entrer, place sur l'escalier, Valider), sans attendre les animations. t_arene et les films gardent le vrai écran seul.
-ARENE="""(()=>{window.__nzArFast=1;const go=()=>{const B=document.getElementById('ovBody');if(!B)return;new MutationObserver(()=>{if(!B.classList.contains('arn')||B.querySelector('.tst'))return;const d=document.createElement('div');d.className='tst';d.style.cssText='position:absolute;left:0;top:45%;z-index:9;display:grid;width:30px;opacity:.5';
+ARENE="""(()=>{window.__nzArFast=1;window.__nzFlyFast=1;const go=()=>{const B=document.getElementById('ovBody');if(!B)return;new MutationObserver(()=>{if(!B.classList.contains('arn')||B.querySelector('.tst'))return;const d=document.createElement('div');d.className='tst';d.style.cssText='position:absolute;left:0;top:45%;z-index:9;display:grid;width:30px;opacity:.5';
 const q=s=>B.querySelector(s),pl=n=>{if(B.classList.contains('p1'))q('#gE').click();q('.st[data-p="'+n+'"]').click()},b=(id,f)=>{const e=document.createElement('button');e.id=id;e.textContent='.';e.style.cssText='width:30px;height:24px;min-height:0;padding:0';e.onclick=f;d.appendChild(e);return e};
 b('gT',()=>{pl(1);q('#gV').click()});b('gW',()=>{pl(2);q('#gV').click()});b('gL',()=>{pl(5);if(!q('.tst .defeat')){const e=b('gO',()=>q('#gV').click());e.className='defeat';e.textContent='Oui, défaite'}});B.appendChild(d)}).observe(B,{childList:true})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})()"""
 def routes(ctx,ev=False,inv=False,evo=False,ph=False):
@@ -54,3 +54,13 @@ def routes(ctx,ev=False,inv=False,evo=False,ph=False):
                 os.path.exists(f) and os.remove(f);return r.fulfill(status=404,body='')
         r.fulfill(status=200,content_type='image/jpeg',headers={'access-control-allow-origin':'*'},body=open(f,'rb').read())
     ctx.route('https://ddragon.leagueoflegends.com/**',dd)
+# Réserve de bonus : colonne #bres .bk sur un petit écran, sacoche (#sac) à partir de 1024 px (27/12)
+def sac(pg,k):
+    """ouvre l'explication de l'objet k"""
+    if pg.locator('#sac').count(): pg.click('#sac');pg.wait_for_timeout(150);pg.click(f'.sacp .si[data-k={k}]')
+    else: pg.click(f'#bres .bk[data-k={k}]')
+def sacL(pg):
+    """{objet : chiffre affiché ('' si 1)}, puis referme"""
+    J="s=>Object.fromEntries([...document.querySelectorAll(s)].map(b=>[b.dataset.k,b.querySelector('i')?b.querySelector('i').textContent:'']))"
+    if not pg.locator('#sac').count(): return pg.evaluate(J,'#bres .bk')
+    pg.click('#sac');pg.wait_for_timeout(60);r=pg.evaluate(J,'.sacp .si');pg.click('#bkOk');return r

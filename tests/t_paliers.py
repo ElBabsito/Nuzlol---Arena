@@ -80,7 +80,7 @@ with sync_playwright() as p:
         pg.locator('.brw[data-b=AD]').click();chk(pg.inner_text('#bOk').upper()=='PRENDRE AD' and pg.locator('.brw.on').count()==1,f'{tag} changement de sélection')
         if vp[0]==390:pg.screenshot(path=SHOTS+'/p_choix.png')
         pg.click('#bOk');pg.wait_for_timeout(200)
-        chk('Passer en AD ?' in pg.inner_text('#ovBody') and 'seul changement' in pg.inner_text('#ovBody'),f'{tag} confirmation')
+        chk('passe en AD ?' in pg.text_content('#ovBody') and 'seul changement' in pg.inner_text('#ovBody'),f'{tag} confirmation')
         pg.click('button:has-text("Annuler")');pg.wait_for_selector('.bscr')
         chk(pg.locator('.brw.on').get_attribute('data-b')=='AD' and st(pg)['build']['MasterYi']=='On-hit',f'{tag} annuler garde la sélection sans rien changer')
         pg.click('#bOk');pg.wait_for_timeout(200);pg.click('button:has-text("Confirmer")');pg.wait_for_selector('#fBuild')
@@ -104,7 +104,7 @@ with sync_playwright() as p:
         while not pg.is_hidden('#ov'):
             if pg.locator('#cpOk').count():pg.locator('.cw').nth(0).click();pg.click('#cpOk');pg.wait_for_timeout(300);continue
             if pg.locator('.camp').count():pg.click('#campGo');pg.wait_for_timeout(300);continue
-            if pg.locator('button:has-text("Super")').count():pg.click('button:has-text("Super")');pg.wait_for_timeout(300);continue
+            if pg.locator('button:has-text("Continuer")').count():pg.click('button:has-text("Continuer")');pg.wait_for_timeout(300);continue
             break
         chk(st(pg).get('rerolls',0)==rr0,f'{tag} une victoire simple ne donne pas de relance')
         fiche(pg,'Ahri');chk(pg.inner_text('#fW')=='2' and pg.locator('.frow.lock').count()==0,f'{tag} Ahri débloquée en jouant')

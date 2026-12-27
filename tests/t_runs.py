@@ -1,3 +1,4 @@
+import srv
 import os
 import random,sys,json
 from playwright.sync_api import sync_playwright
@@ -127,7 +128,7 @@ def run_one(pg,seed,vp):
             if 'a quitté la cordée' in t:
                 stats['departs']=stats.get('departs',0)+1;rr=st(pg)
                 if not rr.get('gone'):fails.append('message de départ sans départ en attente')
-                if pg.locator('.letter').count()!=1:fails.append('billet absent')
+                if pg.locator('.letter,.plq .lt').count()!=1:fails.append('billet absent')
                 pg.click('button:has-text("Compris")');pg.wait_for_timeout(300);continue
             if 'Nouveau run' in t:
                 if 'Sommet' in t:stats['summit']+=1
@@ -139,7 +140,7 @@ def run_one(pg,seed,vp):
                 if not PN or not PN['runs'] or PN['runs'][0]['n']!=rr.get('n') or PN['runs'][0]['st']!=('sum' if 'Sommet' in t else 'fall') or PN['runs'][0]['r']['wins']+PN['runs'][0]['r']['losses']!=rr['wins']+rr['losses']:fails.append(f"Panthéon : run n°{rr.get('n')} mal gardée")
                 else:stats['pantheon']=stats.get('pantheon',0)+1
                 stats['games']+=st(pg)['wins']+st(pg)['losses'];pg.click('text=Nouveau run');return
-            for lbl in ['Oui, défaite','Super']:
+            for lbl in ['Oui, défaite','Continuer']:
                 if lbl=='Oui, défaite' and pg.locator(f'button:has-text("{lbl}")').count():
                     rr=st(pg);sh_=bon(pg,'bouclier')>0;nd0=len(rr['dead']);pg.locator(f'button:has-text("{lbl}")').click();pg.wait_for_timeout(450);r3=st(pg)
                     if sh_ and (len(r3['dead'])!=nd0 or not r3['log'][0].get('sh') if r3['log'][0]['r']=='D' else False):fails.append('bouclier ignoré')
@@ -246,10 +247,11 @@ def run_one(pg,seed,vp):
             if ng!=len(r['dead'])+len(r.get('left') or []):fails.append('cimetière')
             pg.click('.sheet .close');continue
         if x<.24:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
-        if x<.28 and pg.locator('.bk').count():pg.locator('.bk').nth(rnd.randrange(pg.locator('.bk').count())).click();stats['pastilles']=stats.get('pastilles',0)+1;pg.wait_for_timeout(200);continue
+        if x<.28 and srv.sacL(pg):srv.sac(pg,rnd.choice(list(srv.sacL(pg))));stats['pastilles']=stats.get('pastilles',0)+1;pg.wait_for_timeout(200);continue
         # réserve affichée = réserve sauvegardée
         nk=len([k for k in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,k)])
-        if pg.locator('.bk').count()!=nk:fails.append(f"pastilles {pg.locator('.bk').count()} vs {nk}")
+        nb_=len(srv.sacL(pg))
+        if nb_!=nk:fails.append(f"pastilles {nb_} vs {nk}")
         if pg.locator('#cur').count()==0:
             fails.append('pas de #cur: g=%d team=%d camps=%s resv=%d home=%s'%(r['wins']+r['losses'],len(r['team']),r.get('camps'),len(r.get('reserve',[])),pg.is_visible('#home')));pg.screenshot(path=SHOTS+'/dbg.png');return
         pg.click('#cur')

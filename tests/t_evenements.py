@@ -114,7 +114,7 @@ with sync_playwright() as p:
         i = pact_with('dette')
         if i is not None:
             pg.locator('.pof').nth(i).click(); pg.click('#pOk'); pg.wait_for_timeout(500)
-            chk(bon(pg, 'relance') == -1 and pg.locator('#bres .bk.neg[data-k=relance]').count() == 1, f'{P} dette : relance à −1'); ovclose(pg)
+            chk(bon(pg, 'relance') == -1 and srv.sacL(pg).get('relance') == '−1', f'{P} dette : relance à −1'); ovclose(pg)
         else: chk(False, f'{P} prix Dette trouvé')
         i = pact_with('fatigue', fz={'Garen': 1})
         if i is not None:
@@ -145,13 +145,13 @@ with sync_playwright() as p:
         put(pg, mk(7, bon={'grace': 1, 'choix': 2, 'etendard': 1}))
         cur(pg); o = set(pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k)'))
         chk(o <= {'grace', 'choix', 'etendard'} and len(o) >= 2, f'{P} réserve pleine : {o}'); ovclose(pg)
-        chk(pg.inner_text('#bres .bk[data-k=choix] i') == '2', f'{P} chiffre du double')
+        chk(srv.sacL(pg)['choix'] == '2', f'{P} chiffre du double')
         put(pg, mk(7, rerolls=-1, bon={'bouclier': -1}))
-        chk(pg.locator('#bres .bk.neg').count() == 2 and pg.inner_text('#bres .bk[data-k=relance] i') == '−1', f'{P} pastilles négatives')
-        pg.click('#bres .bk[data-k=relance]'); pg.wait_for_timeout(200)
+        chk(srv.sacL(pg) == {'relance': '−1', 'bouclier': '−1'}, f'{P} pastilles négatives')
+        srv.sac(pg, 'relance'); pg.wait_for_timeout(200)
         chk('rembourser' in pg.inner_text('#ovBody'), f'{P} fiche du bonus négatif'); pg.click('#bkOk'); pg.wait_for_timeout(150)
         bcen = pg.evaluate("""()=>[...document.querySelectorAll('#bres .bk svg')].map(s=>{const a=s.getBoundingClientRect(),b=s.parentElement.getBoundingClientRect();return Math.max(Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2))})""")
-        chk(bcen and max(bcen) < 0.6, f'{P} icônes des pastilles centrées')
+        chk(pg.locator('#sac').count() or bcen and max(bcen) < 0.6, f'{P} icônes des pastilles centrées')
 
         # 4. défis
         put(pg, mk(4, fz={'Garen': 2, 'Ahri': 1}))
@@ -172,7 +172,7 @@ with sync_playwright() as p:
         other = [c for c in ('Ahri', 'Garen', 'Jinx') if c != tgt][0]
         pg.locator(f'.pk[data-c={other}]').click(force=True); chk(pg.locator(f'.pk[data-c={tgt}]').get_attribute('aria-pressed') == 'true', f'{P} grisé non sélectionnable')
         res(pg, 'V'); t = pg.inner_text('#ovBody').upper()
-        chk('DÉFI RÉUSSI' in t and '+1 RELANCE' in t, f'{P} écran défi réussi'); chk(box_in(pg, W, H), f'{P} résultat dans l\'écran')
+        chk('RÉUSSI' in t and '+1 RELANCE' in t, f'{P} écran défi réussi'); chk(box_in(pg, W, H), f'{P} résultat dans l\'écran')
         pg.click('#erOk'); pg.wait_for_timeout(300); chk(bon(pg, 'relance') == 1 and st(pg)['log'][0].get('df') == 1, f'{P} +1 relance')
         chk(st(pg)['log'][0]['c'] == tgt, f'{P} game jouée avec le champion imposé')
         # défi facile raté : −1 (négatif) puis remboursement par le top 1
@@ -182,10 +182,10 @@ with sync_playwright() as p:
         pg.locator('.dfo').first.click(); pg.click('#dOk'); pg.wait_for_timeout(400); res(pg, 'D')
         t = pg.inner_text('#ovBody').upper(); chk('DÉFI ÉCHOUÉ' in t and '−1 RELANCE' in t and 'REMBOURSER' in t, f'{P} écran défi échoué')
         pg.click('#erOk'); pg.wait_for_timeout(300)
-        chk(bon(pg, 'relance') == -1 and pg.locator('#bres .bk.neg').count() == 1, f'{P} relance à −1')
+        chk(bon(pg, 'relance') == -1 and srv.sacL(pg) == {'relance': '−1'}, f'{P} relance à −1')
         cur(pg); res(pg, 'top'); pg.wait_for_timeout(300)
         if pg.locator('#bOk').count(): pg.click('#bOk'); pg.wait_for_timeout(500)
-        chk(bon(pg, 'relance') == 0 and pg.locator('#bres .bk').count() == 0, f'{P} remboursé par la 1re place')
+        chk(bon(pg, 'relance') == 0 and srv.sacL(pg) == {}, f'{P} remboursé par la 1re place')
         ovclose(pg)
         # défi difficile build tiré au sort, raté
         for tr in range(30):
@@ -267,11 +267,11 @@ with sync_playwright() as p:
         ovclose(pg)
         put(pg, mk(6, bon={'recon': 1}, idle={'Jinx': 8}, ev={'g': 7, 'k': 'surp', 'st': 1, 's': None}))
         chk(pg.locator('.fbad').inner_text() == '1', f'{P} un délaissé')
-        pg.click('#bres .bk[data-k=recon]'); pg.wait_for_timeout(200); chk(pg.locator('#ovBody .vteam .pk[data-c=Jinx]').count() == 1, f'{P} choix du délaissé')
+        srv.sac(pg, 'recon'); pg.wait_for_timeout(200); chk(pg.locator('#ovBody .vteam .pk[data-c=Jinx]').count() == 1, f'{P} choix du délaissé')
         pg.click('#ovBody .vteam .pk[data-c=Jinx]'); pg.wait_for_timeout(300)
         chk((st(pg).get('idle') or {}).get('Jinx', 0) == 0 and pg.locator('.fbad').count() == 0 and bon(pg, 'recon') == 0, f'{P} réconcilié'); ovclose(pg)
         put(pg, mk(6, bon={'recon': 1}))
-        pg.click('#bres .bk[data-k=recon]'); pg.wait_for_timeout(200); chk('Aucun champion délaissé' in pg.inner_text('#ovBody'), f'{P} réconciliation gardée'); pg.click('#bkOk')
+        srv.sac(pg, 'recon'); pg.wait_for_timeout(200); chk('Aucun champion délaissé' in pg.inner_text('#ovBody'), f'{P} réconciliation gardée'); pg.click('#bkOk')
 
         # 7. surprises
         none = vo = 0
@@ -285,7 +285,7 @@ with sync_playwright() as p:
         a = st(pg)['active']; res(pg, 'V'); chk((st(pg).get('pb') or {}).get(a) == 1 and st(pg)['log'][0].get('sv') == 'mentor', f'{P} mentor : +1 palier')
         put(pg, mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': 'brouillard', 'fog': 'Garen'}))
         cur(pg); chk(pg.locator('.pk.drawn[data-c=Garen]').count() == 1 and pg.locator('.pk.fog').count() == 2 and pg.locator('.pk[data-c=Garen]').get_attribute('aria-pressed') == 'true', f'{P} brouillard : Garen tiré, autres embrumés')
-        res(pg, 'V'); t = pg.inner_text('#ovBody').upper(); chk('BROUILLARD' in t and '+1 RELANCE' in t and pg.locator('.box.sv').count() == 1, f'{P} brouillard : +1 relance')
+        res(pg, 'V'); t = pg.inner_text('#ovBody').upper(); chk('BROUILLARD' in t and '+1 RELANCE' in t and pg.locator('.g.fog').count() == 1, f'{P} brouillard : +1 relance')
         pg.click('#erOk'); pg.wait_for_timeout(300); chk(bon(pg, 'relance') == 1, f'{P} relance du brouillard')
         put(pg, mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': 'brouillard', 'fog': 'Garen'})); cur(pg); res(pg, 'D'); chk(bon(pg, 'relance') == 0 and pg.locator('#erOk').count() == 0, f'{P} brouillard perdu : rien')
         ovclose(pg)

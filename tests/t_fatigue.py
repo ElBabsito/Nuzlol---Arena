@@ -28,7 +28,7 @@ def popups(pg, seen):
         t = pg.inner_text('#ovBody')
         if 'Nouveau run' in t: return
         if 'a quitté la cordée' in t: seen.append('depart:' + t.split('a quitté')[0].strip().split('\n')[-1].strip()); pg.click('button:has-text("Compris")'); continue
-        for l in ['Super', 'Oui, défaite']:
+        for l in ['Continuer', 'Oui, défaite']:
             if pg.locator(f'button:has-text("{l}")').count(): pg.click(f'button:has-text("{l}")'); break
 def play(pg, c, res='W'):
     seen = []
@@ -144,9 +144,9 @@ with sync_playwright() as p:
         # ---------- 4. message de départ : rechargement ----------
         put(pg, mk(['Ahri', 'Garen', 'Lux'], 25, idle={'Lux': 9}, fz={}, ko={}, nick={'Lux': '<img src=x onerror=alert(1)>'}))
         pg.click('#cur'); pg.wait_for_timeout(250); pg.click('.pk[data-c=Garen]'); pg.click('#gW'); pg.wait_for_timeout(900)
-        chk('a quitté la cordée' in pg.inner_text('#ovBody') and '<img src=x' in pg.inner_text('#ovBody .letter'), f'{W} message, surnom affiché tel quel')
-        chk(pg.locator('#ovBody .letter img').count() == 0, f'{W} pas d\'injection')
-        chk(pg.locator('.box.gone .med').count() == 1, f'{W} médaillon gris')
+        chk('a quitté la cordée' in pg.inner_text('#ovBody') and '<img src=x' in pg.inner_text('#ovBody'), f'{W} message, surnom affiché tel quel')
+        chk(pg.locator('#ovBody :is(.letter,.lt,h2) img').count() == 0, f'{W} pas d\'injection')
+        chk(pg.locator('.box.gone .med,.plq.sad .ci').count() == 1, f'{W} médaillon gris')
         pg.screenshot(path=f'{srv.SHOTS}/f_depart_{W}.png')
         chk(st(pg)['gone'] == ['Lux'], f'{W} départ en attente sauvegardé')
         pg.reload(); pg.wait_for_timeout(900)

@@ -84,7 +84,7 @@ with sync_playwright() as p:
     chk(set(r2['offerB'])==set(r2['offer']),'relance : offerB pas renouvelé')
     c=pg.locator('.cw').nth(2).get_attribute('data-c');pg.locator('.cw').nth(2).click();pg.click('#cpOk');pg.wait_for_timeout(150)
     r3=st(pg);chk(r3['build'].get(c,'').upper()==P2[c] and 'offerB' not in r3 and 'offer' not in r3,f'capture : build gardé {r3.get("build")}')
-    pg.click('button:has-text("Super")');pg.wait_for_timeout(200)
+    pg.click('button:has-text("Continuer")');pg.wait_for_timeout(200)
     # ancienne sauvegarde avec offer sans offerB
     put(pg,mk(['Ahri'],wins=3,caps=0,offer=['Zed','Lux','Jinx']))
     if pg.is_hidden('#ov'):pg.click('#cur')

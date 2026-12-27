@@ -93,7 +93,7 @@ with sync_playwright() as p:
         if W == 390: pg.screenshot(path=srv.SHOTS + '/sp_choix.png')
         # nouvelle game : skin noté
         pg.locator('.pk[data-c=Jinx]').click(); pg.click('#gW'); pg.wait_for_timeout(500)
-        for lbl in ['Super', 'Compris']:
+        for lbl in ['Continuer', 'Compris']:
             if pg.locator(f'#ovBody button:has-text("{lbl}")').count(): pg.locator(f'#ovBody button:has-text("{lbl}")').click(); pg.wait_for_timeout(300)
         r = run(pg); e = r['log'][0]
         chk(e['r'] == 'V' and e['c'] == 'Jinx' and e.get('sk') == 4, f'{tag} victoire : skin porté noté {e}')

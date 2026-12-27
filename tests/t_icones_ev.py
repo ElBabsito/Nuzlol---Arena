@@ -46,12 +46,12 @@ with sync_playwright() as p:
         for g, k, f in ((7, 'pact', 'pacte'), (4, 'defi', 'defi'), (3, 'surp', 'surprise')):
             put(mk(g, rerolls=1, bon=full)); pg.add_style_tag(content='.evstep .eimg{animation:none!important}'); good(pg, f'#mtnIn .evm.evstep.{k}', [f], 66, f'{T} montagne', W, H)
             if g > 3: put(mk(g - 2)); good(pg, f'#mtnIn .evm.evmid.{k}', [f], 26, f'{T} montagne, plus loin', W, H, False)
-        put(mk(7, rerolls=1, bon=full)); r = good(pg, '#bres .bk', BK, 44, f'{T} réserve', W, H)
-        chk(all(a['b'] <= b['y'] + .5 for a, b in zip(r, r[1:])), f'{T} réserve : icônes sans chevauchement')
+        put(mk(7, rerolls=1, bon=full)); sq = lambda n: n * min(W / 1920, H / 964); pg.click('#sac'); pg.wait_for_timeout(500)
         for k in BK:
-            pg.click(f'#bres .bk[data-k={k}]'); pg.wait_for_timeout(120); good(pg, '#ovBody .bki', [k], 96, f'{T} fiche', W, H); pg.evaluate("document.getElementById('ov').hidden=true")
-        put(mk(7, rerolls=-1, bon={'bouclier': -1})); good(pg, '#bres .bk.neg', ['relance', 'bouclier'], 44, f'{T} dette', W, H)
-        chk(all('rgb(224, 103, 94)' in x for x in pg.eval_on_selector_all('#bres .bk.neg svg', 'e=>e.map(x=>getComputedStyle(x).filter)')), f'{T} dette : halo rouge')
+            pg.click(f'.sacp .si[data-k={k}]'); pg.wait_for_timeout(260); chk(pg.locator('.sacp .det h3').count() == 1 and pg.locator('.sacp .si.on').get_attribute('data-k') == k, f'{T} fiche {k}')
+        good(pg, '.sacp .si:not(.on)', BK[:-1], sq(116), f'{T} sacoche', W, H); q = pg.eval_on_selector_all('.sacp .si', 'e=>e.map(x=>{const r=x.getBoundingClientRect();return [r.left,r.right]})')
+        chk(all(a[1] <= b[0] + .5 for a, b in zip(q[:-1], q[1:-1])), f'{T} sacoche : icônes sans chevauchement'); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} sacoche entière')
+        put(mk(7, rerolls=-1, bon={'bouclier': -1})); chk('neg' in pg.get_attribute('#sac', 'class') and pg.inner_text('#sac b') == '−2', f'{T} dette sur la sacoche')
         seen = set()
         for _ in range(12):
             put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', ks, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
@@ -65,7 +65,7 @@ with sync_playwright() as p:
             b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
         for s in ('mentor', 'brouillard'):
             put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 1, 's': s, 'fog': 'Garen'})); cur(); band(pg, [s], f'{T} bandeau', W)
-        pg.click('#gW'); pg.wait_for_timeout(350); good(pg, '.stagS', ['brouillard'], 34, f'{T} brouillard gagné', W, H, False)
+        pg.click('#gW'); pg.wait_for_timeout(350); chk('PERCÉ LE BROUILLARD' in pg.inner_text('#ovBody').upper() and pg.locator('.g.fog').count() == 1, f'{T} brouillard gagné')
         put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
         for win in (True, False):
             put(mk(4)); cur(); good(pg, '.dfp.p0 .sk', ['relance'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise facile', W, H); good(pg, '.dfp.p1 .sk', ['bouclier'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise difficile', W, H); pg.locator('.dfp').first.click(); pg.click('#dOk'); pg.wait_for_timeout(1500)
@@ -73,7 +73,7 @@ with sync_playwright() as p:
             if pg.locator('#ovBody .pk[aria-pressed=true]').count() == 0: pg.locator('#ovBody .pk:not(.fog)').first.click()
             pg.click('#gW' if win else '#gL'); pg.wait_for_timeout(350)
             if not win: pg.click('#ovBody button.defeat'); pg.wait_for_timeout(450)
-            pg.evaluate("document.querySelector('.dres').getAnimations().forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 110, f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
+            pg.evaluate("document.getElementById('ovBody').getAnimations({subtree:true}).forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 124 * min(W / 1920, H / 964), f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(2500); ctx.set_offline(True)
     n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == len(ALL), f'hors connexion : {n}/{len(ALL)}'); br.close()

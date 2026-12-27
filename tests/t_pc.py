@@ -148,7 +148,7 @@ with sync_playwright() as p:
         tb = tip.bounding_box(); nb2 = nd.bounding_box()
         chk(tb['x'] >= nb2['x'] + nb2['width'] or tb['x'] + tb['width'] <= nb2['x'], f'{tag} bulle à côté du médaillon')
         chk('rgb(230, 203, 134)' in pg.evaluate("getComputedStyle(document.querySelector('#mtnIn .nd[data-g=\"16\"]')).boxShadow"), f'{tag} halo doré au survol')
-        for g, t in ((11, '1re place'), (13, 'Défaite')):
+        for g, t in ((11, '1ère'), (13, 'Défaite')):
             x = pg.locator(f'#mtnIn .nd[data-g="{g}"]'); x.scroll_into_view_if_needed(); pg.wait_for_timeout(150); x.hover(); pg.wait_for_timeout(200)
             chk(t in tip.inner_text() and f'Game {g}' in tip.inner_text(), f'{tag} bulle game {g} : {t}')
         pg.mouse.move(W - 60, H - 60); pg.wait_for_timeout(150); chk(tip.is_hidden(), f'{tag} bulle cachée hors du médaillon')

@@ -91,7 +91,7 @@ with sync_playwright() as p:
         pg.locator('.pk[data-c=Ahri]').click();pg.click('#gW');pg.wait_for_timeout(500)
         while pg.locator('#cpOk').count():
             pg.locator('.cw').first.click();pg.click('#cpOk');pg.wait_for_timeout(400)
-            if pg.locator('text=Super').count():pg.click('text=Super');pg.wait_for_timeout(400)
+            if pg.locator('text=Continuer').count():pg.click('text=Continuer');pg.wait_for_timeout(400)
         if not pg.is_hidden('#ov'):
             pg.keyboard.press('Escape');
         pg.evaluate("document.getElementById('ov').hidden=true")

@@ -22,7 +22,7 @@ with sync_playwright() as p:
     for n,t in ((1,'t'),(2,'v'),(4,'d'),(6,'d')):
         c2=mk(reduced_motion='reduce');pg=boot(c2,run(8,bon={}));enter(pg);pg.click(f'[data-p="{n}"]');pg.click('#gV');pg.wait_for_timeout(700);r=get(pg);l=r['log'][0];ok(f'place {n}',l['pl']==n and l['r']==('V' if n<4 else 'D') and bool(l.get('top'))==(n==1) and (('Jinx' in r['team'])==(n<4)))
         if n==6:
-            pg.reload();pg.wait_for_timeout(900);pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(x=>/journal/i.test(x.getAttribute('aria-label')||x.textContent));b&&b.click()}");pg.wait_for_timeout(700);ok('journal « 6e place »','6e place' in pg.inner_text('body'));pg.screenshot(path=O+'journal.png')
+            pg.reload();pg.wait_for_timeout(900);pg.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(x=>/journal/i.test(x.getAttribute('aria-label')||x.textContent));b&&b.click()}");pg.wait_for_timeout(700);ok('journal « 6ème »','6ème' in pg.inner_text('body'));pg.screenshot(path=O+'journal.png')
         c2.close()
     for w,h,k in ((1280,720,{}),(1920,1080,{}),(2560,1080,{}),(1280,577,{})):
         c3=mk(w,h);pg=boot(c3,run(8,bon={}));enter(pg);pg.click('[data-p="1"]');pg.wait_for_timeout(600);z=pg.evaluate("()=>{const f=s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};return [f('.sth'),f('.rcT .tp'),f('#gV'),f('.ares')]}");ok(f'{w}x{h} tient',z[0][1]>=z[1][3]-4 and z[2][3]<=h and z[3][3]<=z[2][1] and z[3][0]>=0);pg.click('[data-p="5"]');pg.wait_for_timeout(500);pg.screenshot(path=f'{O}{w}.png');c3.close()

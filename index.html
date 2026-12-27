@@ -137,7 +137,7 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
     <li>Choisis 2 starters, chacun parmi 3 champions tirés au hasard.</li>
     <li>Chaque game est une étape du sentier, jusqu'au sommet (50 games).</li>
     <li>Top 1 à 3 = victoire. Top 4 à 6 = défaite : le champion part au cimetière.</li>
-    <li>1re place : une couronne sur le sentier et une relance pour la prochaine capture.</li>
+    <li>1ère place : une couronne sur le sentier et une relance pour la prochaine capture.</li>
     <li>Toutes les 3 games, un round de capture : gagne-le pour choisir une recrue parmi 3 champions. Perdu, pas de recrue.</li>
     <li>En route : pactes (un bonus contre un prix), défis à relever ou non, et surprises.</li>
     <li>5 champions maximum dans la cordée : les autres recrues attendent au camp de base, toutes les 10 games.</li>
@@ -1045,8 +1045,7 @@ function tick(r,c){/* après une game jouée avec c (avant un éventuel départ 
 const BYE=['« Toutes ces games sans me jouer… Je redescends la montagne. »','« Tu as trouvé mieux que moi, on dirait. Bonne ascension quand même. »','« J\'ai attendu au pied de la paroi. Assez attendu. »','« Je pars chercher une cordée qui a besoin de moi. »','« Même pas une petite Arena ensemble… Adieu. »','« Le camp était froid sans toi. Je rentre au village. »'];
 function goneMsg(){
   const r=S.run,c=r.gone[0];SFX.lose();buzz([40,30,40]);
-  modal('Départ',c,[dn(c),'a quitté la cordée'],'',[{t:'Compris',cls:'big',f:()=>{r.gone.shift();if(!r.gone.length)delete r.gone;save();afterGame()}}]);
-  const B=$('ovBody');B.classList.add('gone');B.querySelector('.row2').insertAdjacentHTML('beforebegin',`<div class="letter">${esc(pick(BYE))}<small>— ${esc(dn(c))}</small></div>`);
+  plaque({k:'Départ',c,sad:1,t:dn(c),p:'a quitté la cordée',lt:pick(BYE),b:[{t:'Compris',cls:'big',f:()=>{r.gone.shift();if(!r.gone.length)delete r.gone;save();afterGame()}}]});
 }
 
 /* ===== événements (règles validées le 16/12) =====
@@ -1686,26 +1685,17 @@ function openBon(k){
   const extra=k==='recon'&&v>0?(sl.length?`<p class="sdesc">Choisis le champion à réconcilier :</p><div class="vteam">${sl.map(c=>`<button class="pk" data-c="${esc(c)}"><span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span></button>`).join('')}</div>`:'<p class="sdesc">Aucun champion délaissé pour l\'instant : garde-la pour plus tard.</p>')
     :k==='stratege'?'<p class="sdesc">S\'utilise dans l\'écran de la game.</p>':'';
   B.innerHTML=`<span class="bki${v<0?' neg':''}">${BON[k][2]}</span><h2 style="margin:0">${esc(BON[k][0])}${v>1?' ×'+v:''}</h2><p style="margin:0">${esc(BON[k][1])}</p>${neg}${extra}<button class="ghost" id="bkOk" style="width:100%">Fermer</button>`;
-  B.querySelectorAll('.vteam .pk').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(r.idle)r.idle[c]=0;bonAdd(r,'recon',-1);save();close();render();SFX.nick();
-    modal('Réconciliation',c,[dn(c),'ne boude plus'],'Son compteur de délaissement repart à 0.',[{t:'Super',cls:'big'}],true)});
+  B.querySelectorAll('.vteam .pk').forEach(b=>b.onclick=()=>recon(b.dataset.c));
   $('bkOk').onclick=closeS;ov.hidden=false;
 }
-/* écrans de résultat (défi, brouillard) */
-function evResult(kind,ok,k,after){
-  const r=S.run,v=bonN(r,k),ov=$('ov'),B=$('ovBody');ov.className='ov mid';ov.dataset.dismiss='';
-  const blue=kind==='fog',col=ok?'#9FD3A8':'#F0A39C';B.className='box '+(blue?'sv':'dv');
-  B.innerHTML=blue?`<span class="stagS">${SURP.brouillard[2]}Le brouillard</span><span class="dres" style="color:#BFD6F2">${BON.relance[2]}</span><h2 style="margin:0">Le brouillard se lève</h2><p class="dgain" style="color:#BFD6F2">+1 relance</p><button class="big" id="erOk" style="width:100%">Super</button>`
-    :`<span class="stagD">${EVI.defi}${lvN(kind)}</span><span class="dres" style="color:${col}">${BON[k][2]}</span><h2 style="margin:0">${ok?'Défi réussi':'Défi échoué'}</h2><p class="dgain" style="color:${col}">${ok?'+1 ':'−1 '}${unit(k,1).replace('1 ','')}</p>${v<0?`<p class="sdesc">Tu es à −${-v} : ${k==='relance'?'ta prochaine relance gagnée':'ton prochain bouclier gagné'} servira à rembourser.</p>`:''}<button class="big" id="erOk" style="width:100%">${ok?'Super':'Continuer'}</button>`;
-  $('erOk').onclick=()=>{close();after()};ov.hidden=false;$('erOk').focus();
-}
-/* à la fin d'une game : applique mentor / étendard / défi / brouillard ; renvoie la liste des écrans à montrer */
+/* à la fin d'une game : applique mentor / étendard / défi / brouillard ; renvoie les gains et pertes [{s source, k objet, n}] */
 function evSettle(r,e,won){
   const E=r.ev&&r.ev.g===e.h?r.ev:null,gb=r.gb&&r.gb.g===e.h?r.gb:null,Q=[];
   if(gb){e.b=gb.b}
   r.pb=r.pb||{};
-  if(E&&E.k==='surp'&&E.s){e.sv=E.s;if(E.s==='mentor'){if(E.m)e.sm=E.m;else r.pb[e.c]=(r.pb[e.c]|0)+1}if(E.s==='brouillard'&&won){bonAdd(r,'relance',1);Q.push(n=>evResult('fog',1,'relance',n))}}
+  if(E&&E.k==='surp'&&E.s){e.sv=E.s;if(E.s==='mentor'){if(E.m)e.sm=E.m;else r.pb[e.c]=(r.pb[e.c]|0)+1}if(E.s==='brouillard'&&won){bonAdd(r,'relance',1);Q.push({s:'fog',k:'relance',n:1})}}
   if(won&&!e.sulk&&bonN(r,'etendard')>0){bonAdd(r,'etendard',-1);r.pb[e.c]=(r.pb[e.c]|0)+1;e.etd=1}
-  if(E&&E.k==='defi'&&E.d){const D=DEFI[E.d.id];e.df=won?1:-1;e.dl=D.lv;e.di=E.d.id;bonAdd(r,D.stk,won?1:-1);Q.push(n=>evResult(D.lv,won,D.stk,n))}
+  if(E&&E.k==='defi'&&E.d){const D=DEFI[E.d.id];e.df=won?1:-1;e.dl=D.lv;e.di=E.d.id;bonAdd(r,D.stk,won?1:-1);Q.push({s:'defi',k:D.stk,n:won?1:-1})}
   if(E&&E.k==='pact'&&E.x)e.pa={k:E.x.k,p:E.x.p,c:E.x.c};
   if(E&&E.k==='surp'&&E.vx)e.vx=E.vx;
   if(!Object.keys(r.pb).length)delete r.pb;
@@ -1750,13 +1740,106 @@ const buzz=ms=>{if(O.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}
 /* fenêtres */
 function close(){if(!$('ov').hidden&&$('jBody'))SFX.jclose();$('ov').hidden=true}
 $('ov').onclick=e=>{if((e.target===$('ov')||isPC()&&e.target===$('ovBody')&&e.target.classList.contains('sel'))&&$('ov').dataset.dismiss==='1')close()};
-function modal(k,id,title,text,btns,dismiss){
-  const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss=dismiss?'1':'';
-  $('ovBody').className='box';
-  $('ovBody').innerHTML=`<span class="lbl">${esc(k)}</span>${id?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(id,skinOf(id))}</span>`:''}${Array.isArray(title)?`<h2 class="tn"><span>${esc(title[0])}</span></h2><p class="tp">${esc(title[1])}</p>`:`<h2>${esc(title)}</h2>`}${text?`<p>${esc(text)}</p>`:''}<div class="row2">${btns.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}" data-i="${i}" style="${btns.length===1||b.full?'grid-column:1/-1':''}">${esc(b.t)}</button>`).join('')}</div>`;
-  $('ovBody').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{close();const f=btns[+el.dataset.i].f;f&&f()});
-  ov.hidden=false;const an=btns.findIndex(b=>b.t==='Annuler');$('ovBody').querySelector(an<0?'button':`[data-i="${an}"]`).focus();
+/* ===== PETITS MESSAGES (27/12) : « carte posée ». plaque({k titre lu à voix haute, c champion, sk skin, sad mauvaise nouvelle, cr couronne, t nom, p phrase, g [{k,n,s}] objets gagnés ou perdus, ic build, lt lettre, n note, b boutons, dismiss})
+   Sur un écran étroit (moins de 1024 px) : l'ancienne petite fenêtre. */
+const supN=s=>esc(s).replace(/(\d)(ère|ème)/g,'<span class="rk">$1<i>$2</i></span>');
+function plaque(o){
+  const ov=$('ov'),B=$('ovBody'),P=isPC(),one=o.b.length===1;ov.className='ov mid'+(P?' plo':'');ov.dataset.dismiss=o.dismiss?'1':'';
+  const bt=`<div class="row2${o.b.length>2&&P?' t3':''}">${o.b.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}"${b.id?` id="${b.id}"`:''} data-i="${i}"${P?'':` style="${one||b.full?'grid-column:1/-1':''}"`}>${esc(b.t)}</button>`).join('')}</div>`;
+  const h=`<h2 class="${o.p?'tn':P&&o.t.length<20?'tn':''}"><span>${esc(o.t)}</span></h2>${o.p?`<p class="tp">${supN(o.p)}</p>`:''}`;
+  const g=(o.g||[]).map((q,i)=>`<div class="g${q.n<0?' ko':''}${q.s==='fog'?' fog':''}" style="--i:${i}"><span class="dres">${BON[q.k][2]}</span><span class="dgain"><span class="rk">${q.n>0?'+':'−'}${Math.abs(q.n)}</span> ${esc(BON[q.k][0])}${Math.abs(q.n)>1?'s':''}</span></div>`).join(''),
+    gn=g?`<div class="gn">${g}</div>`:o.ic&&P?`<div class="gn"><div class="g" style="--i:0">${bico(o.ic,24)}</div></div>`:'',lt=o.lt?`<div class="${P?'lt':'letter'}">${esc(o.lt)}</div>`:'',nt=o.n?`<p class="nt">${esc(o.n)}</p>`:'';
+  if(P){
+    B.className='plq'+(o.sad?' sad':'')+(o.c?'':' mt');
+    B.innerHTML=`<div class="bg"></div><div class="pcd"><div class="ci" style="background-image:${o.c?vtBg(o.c,o.sk==null?skinOf(o.c):o.sk).replace(/"/g,'&quot;'):"url('img/sommet-v1.webp')"}"></div>${pnFrame(360,560,.999,o.sad||!o.c?'or':shyOf(o.c)?'shy':legend(o.c)?'leg':'or')}</div><div class="tx"><span class="lbl">${esc(o.k)}</span><div class="hd">${o.cr?CROWN.replace('<svg','<svg class="cr"'):''}${h}</div>${gn}${lt}${nt}${bt}</div>`;
+  }else{
+    B.className='box'+(o.lt?' gone':'');B.innerHTML=`<span class="lbl">${esc(o.k)}</span>${o.cr?`<div class="bcrown">${CROWN}</div>`:o.c?`<span class="med pop" style="width:104px;height:104px;border-width:3px">${img(o.c,o.sk==null?skinOf(o.c):o.sk)}</span>`:''}${h}${gn}${lt}${nt}${bt}`;
+  }
+  B.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const b=o.b[+el.dataset.i];if(b.keep)return b.f(el);close();b.f&&b.f()});
+  ov.hidden=false;if(P)plqFit(B);
+  const an=o.b.findIndex(b=>b.t==='Annuler');B.querySelector(an<0?'.row2 button':`[data-i="${an}"]`).focus();
 }
+/* nom et phrase sur une ligne tant que possible, puis cadre à la bonne hauteur */
+function plqFit(B){
+  const T=B.querySelector('.tx');[['h2',58,34],['.tp',33,22]].forEach(([q,z,m])=>{const e=T.querySelector(q);if(!e)return;e.style.whiteSpace='nowrap';const w=()=>{const g=document.createRange();g.selectNodeContents(e.firstElementChild&&q==='h2'?e.firstElementChild:e);return g.getBoundingClientRect().width};
+    while(w()>T.clientWidth*(q==='h2'?.8:1)&&z>m)e.style.fontSize=`calc(${z-=2}*var(--p))`;if(w()>T.clientWidth)e.style.whiteSpace='normal'});
+  const o=B.querySelector(':scope>.pnr');if(o)o.remove();B.querySelector('.bg').insertAdjacentHTML('afterend',pnFrame(1000,Math.round(1000*B.offsetHeight/B.offsetWidth),B.classList.contains('nc')?.999:1,'or'));
+}
+function modal(k,id,title,text,btns,dismiss){const a=Array.isArray(title);plaque({k,c:id,t:a?title[0]:title,p:a?title[1]:'',n:text,b:btns,dismiss,sad:k==='Run terminé'})}
+/* ----- gains et pertes d'une game, tous dans la même fenêtre ; puis les objets filent dans la sacoche, ou en sortent et tombent en cendres ----- */
+function gains(e,GA,next){
+  const r=S.run,o=[],has=s=>GA.some(q=>q.s===s),bad=GA.some(q=>q.n<0);
+  GA.forEach(q=>{const x=o.find(y=>y.k===q.k);if(x)x.n+=q.n;else o.push({...q})});
+  const L=[];if(has('top'))L.push('1ère');if(has('defi'))L.push(bad?'a échoué au défi':GA.length>1?'défi réussi':'a réussi le défi');if(has('fog'))L.push(GA.length>1?'brouillard levé':'a percé le brouillard');
+  const q=o[0],v=bonN(r,q.k),M=q.k==='bouclier',n=bad&&v<0?(M?'Le prochain gagné le remboursera.':'La prochaine gagnée la remboursera.'):!bad&&o.length===1&&v-q.n<0?(v<0?'Il en reste '+-v+' à rembourser.':'Dette remboursée.'):'';
+  plaque({k:bad?'Défi échoué':has('defi')?'Défi réussi':'Récompense',c:e.c,sk:e.sk,sad:bad,cr:has('top'),t:dn(e.c),p:L.join(' · '),g:o,n,b:[{t:'Continuer',cls:'big',id:has('top')?'bOk':'erOk',keep:1,f:()=>{SFX.tap();sacAnim(o,()=>{close();next()})}}]});
+}
+/* la sacoche affiche encore l'ancien compte tant que les objets n'y sont pas arrivés */
+let SACD=0;
+const sacSum=r=>bonKinds(r).reduce((a,k)=>a+Math.max(0,bonN(r,k)),0),sacNeg=r=>bonKinds(r).reduce((a,k)=>a+Math.min(0,bonN(r,k)),0);
+const sacHold=GA=>{const r=S.run;SACD=0;if(!isPC()||!GA.length)return;const D={};GA.forEach(q=>D[q.k]=(D[q.k]|0)+q.n);for(const k in D){const v=bonN(r,k);SACD-=Math.max(0,v)-Math.max(0,v-D[k])}};
+const sacTxt=r=>{const n=sacSum(r)+SACD,d=sacNeg(r);return n>0?''+n:d?'−'+-d:''};
+const SAC=`<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="sacA" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#A9713C"/><stop offset=".5" stop-color="#7A4A22"/><stop offset="1" stop-color="#3E2310"/></linearGradient><linearGradient id="sacB" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#C58A4C"/><stop offset=".6" stop-color="#8A562A"/><stop offset="1" stop-color="#5A3517"/></linearGradient><linearGradient id="sacC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEDBE"/><stop offset=".5" stop-color="#C99F49"/><stop offset="1" stop-color="#7A5A25"/></linearGradient></defs><path d="M24 50C22 14 98 14 96 50" fill="none" stroke="#2A170A" stroke-width="10"/><path d="M24 50C22 14 98 14 96 50" fill="none" stroke="#8A562A" stroke-width="6"/><path d="M18 44h84q6 0 7 7l4 46q0 13-13 13H20q-13 0-13-13l4-46q1-7 7-7z" fill="url(#sacA)" stroke="#1C0F06" stroke-width="3"/><path d="M16 96q0 8 8 8h72q8 0 8-8" fill="none" stroke="#D9A868" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/><ellipse cx="60" cy="46" rx="44" ry="8" fill="#120804"/><ellipse class="gl" cx="60" cy="46" rx="38" ry="6" fill="#FFD67A"/><g class="fp"><path d="M14 43h92q5 0 5 6v18q0 7-6 9L66 90q-6 2-12 0L15 76q-6-2-6-9V49q0-6 5-6z" fill="url(#sacB)" stroke="#1C0F06" stroke-width="3"/><path d="M15 66q0 4 4 5.500l36 13q5 1.500 10 0l36-13q4-1.500 4-5.500" fill="none" stroke="#E3B577" stroke-width="1.600" stroke-dasharray="4 3" opacity=".8"/><path d="M60 68l13 13-13 15-13-15z" fill="url(#sacC)" stroke="#2A1A06" stroke-width="2.500"/><path d="M60 75l6 6-6 7-6-7z" fill="#2F63B8" stroke="#F8EBBE" stroke-width="1.200"/></g></svg>`;
+const sacH=r=>{if(!r||r.archived)return '';const t=sacTxt(r);return `<button class="sac${sacNeg(r)?' neg':''}" id="sac" aria-label="Sacoche : ${sacSum(r)} objet${sacSum(r)>1?'s':''}">${SAC}${t?`<b>${t}</b>`:'<b hidden></b>'}</button>`};
+function sacAnim(o,done){
+  const bag=$('sac'),ov=$('ov'),pl=$('ovBody'),bad=o.some(q=>q.n<0),set=()=>{const b=$('sac')&&$('sac').querySelector('b');if(b){const t=sacTxt(S.run);b.textContent=t;b.hidden=!t;b.style.display=t?'':'none'}};
+  if(!bag||!isPC()||ivReduced()||window.__nzFlyFast){SACD=0;set();return done()}
+  let raf=0,on=true;const K=innerHeight/900,D=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,cv=document.createElement('canvas');cv.className='flyc';cv.width=W*D;cv.height=H*D;
+  const cx=cv.getContext('2d'),I=[],P=[],R=bag.getBoundingClientRect(),tx=R.left+R.width/2,ty=R.top+R.height*.4,ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);cx.scale(D,D);
+  const fin=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);cv.remove();I.forEach(q=>q.d&&q.d.remove());ov.classList.remove('bye');SACD=0;set();bag.classList.remove('op','hot');ov.removeEventListener('click',sk);done()},sk=()=>fin();
+  const go=f=>{let t0=0,pt=0;const k=ts=>{if(!on)return;if(!t0)t0=pt=ts;const t=(ts-t0)/1000,dt=Math.min(.05,(ts-pt)/1000);pt=ts;cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.clearRect(0,0,W,H);f(t,dt);if(on)raf=requestAnimationFrame(k)};raf=requestAnimationFrame(k)};
+  const jump=()=>bag.querySelector('b').animate([{transform:'scale(1)'},{transform:'scale(1.65)',color:bad?'#FF8573':'#fff'},{transform:'scale(1)'}],{duration:450});
+  if(!bad)pl.querySelectorAll('.g .dres svg').forEach((e,i)=>{const r=e.getBoundingClientRect();for(let n=o[i].n;n--;)I.push({r,h:e.outerHTML,x:r.left+r.width/2,y:r.top+r.height/2})});
+  document.body.append(cv);pl.classList.add('bye');ov.classList.add('bye');setTimeout(()=>on&&ov.addEventListener('click',sk),0);/* un clic pendant l'animation la termine */
+  if(bad)return sacCendres(o[0],{K,D,cx,P,bag,tx,ty,ease,go,fin,set,jump});
+  I.forEach(q=>{const d=q.d=document.createElement('div');d.className='flyo';d.innerHTML=q.h;d.style.cssText=`left:${q.r.left}px;top:${q.r.top}px;width:${q.r.width}px;height:${q.r.height}px`;document.body.append(d)});bag.classList.add('hot');
+  const sp=document.createElement('canvas');sp.width=sp.height=64;{const x=sp.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,236,180,1)');g.addColorStop(.3,'rgba(245,195,95,.55)');g.addColorStop(1,'rgba(230,150,50,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
+  let end=0,op=0;
+  go((t,dt)=>{cx.globalCompositeOperation='lighter';if(t>.25&&!op){op=1;bag.classList.add('op');SFX.jopen()}
+    let left=0;I.forEach((q,i)=>{if(q.z)return;left++;const s=t-.12-i*.3,l=ease(s/.42),f=(s-.42)/.85,u=f<=0?0:Math.min(1,f)**1.7,y1=q.y-46*K*l;let x=q.x,y=y1,k=1+.22*l;
+      if(f>0){if(!q.w){q.w=1;SFX['flip'+(1+i%6)]()}const mx=q.x+(tx-q.x)*.42,my=Math.min(y1,ty)-150*K+(y1-ty)*.35;x=(1-u)**2*q.x+2*u*(1-u)*mx+u*u*tx;y=(1-u)**2*y1+2*u*(1-u)*my+u*u*ty;k=1.22-.86*u;
+        for(let n=dt*120+Math.random();n>=1;n--)P.push({x:x+(Math.random()-.5)*46*k*K,y:y+(Math.random()-.5)*46*k*K,vx:(Math.random()-.5)*26,vy:14+Math.random()*30,l:0,m:.45+Math.random()*.7,s:2+Math.random()*5})}
+      q.d.style.transform=`translate(${x-q.x}px,${y-q.y}px) scale(${k}) rotate(${f>0?16*Math.sin(u*3.14):0}deg)`;q.d.style.filter=`drop-shadow(0 0 ${14*l*K}px rgba(255,214,120,.9))`;
+      if(f>=1){q.z=1;q.d.remove();for(let n=26;n--;){const a=Math.random()*6.283,v=150*K*(.3+Math.random());P.push({x:tx,y:ty,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:0,m:.35+Math.random()*.5,s:2+Math.random()*4})}
+        SFX.skin();buzz(20);SACD=Math.min(0,SACD+1);set();bag.animate([{transform:'none'},{transform:'scale(1.16,.84) translateY(6%)',offset:.25},{transform:'scale(.94,1.1) translateY(-5%)',offset:.55},{transform:'none'}],{duration:420,easing:'ease-out'});jump()}});
+    if(!left&&!end)end=t;if(end&&t>end+.4&&op===1){op=2;bag.classList.remove('op','hot');SFX.jclose()}
+    for(let i=P.length;i--;){const p=P[i];p.l+=dt/p.m;if(p.l>=1){P.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.97;const r=p.s*(1-p.l*.5)*2.4*K;cx.globalAlpha=(1-p.l)**1.2;cx.drawImage(sp,p.x-r,p.y-r,r*2,r*2)}
+    if(end&&t>end+.75)fin()});
+}
+/* perte : l'objet sort de la sacoche, se ternit et s'effrite ; s'il n'y en avait plus (dette), il ne sort qu'un peu de cendre */
+function sacCendres(o,{K,D,cx,P,bag,tx,ty,ease,go,fin,set,jump}){
+  const vide=bonN(S.run,o.k)<0,Z=128*K,S0=Math.round(Z*D),q=2,A=document.createElement('canvas'),G=document.createElement('canvas');A.width=A.height=G.width=G.height=S0;const a=A.getContext('2d',{willReadFrequently:true}),gx=G.getContext('2d'),hx=tx-225*K,hy=ty+165*K,C=[];
+  const h2=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)},N=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=ease(x-i),v=ease(y-j);return(h2(i,j)*(1-u)+h2(i+1,j)*u)*(1-v)+(h2(i,j+1)*(1-u)+h2(i+1,j+1)*u)*v};
+  const ash=(x,y,vx,vy,g)=>{const em=Math.random()<.3;P.push({x,y,vx:vx*K,vy:vy*K,l:0,m:.8+Math.random()*1.5,s:(em?1.5:2.3)*K*(.7+Math.random()*.7),em,g,p:Math.random()*9})};
+  const src=new Image;src.onerror=fin;src.onload=()=>{a.drawImage(src,0,0,S0,S0);const d=a.getImageData(0,0,S0,S0).data;for(let y=0;y<S0;y+=q)for(let x=0;x<S0;x+=q){const i=(Math.min(S0-1,y+1)*S0+Math.min(S0-1,x+1))*4;if(d[i+3]<60)continue;C.push({x,y,l:d[i]*.35+d[i+1]*.5+d[i+2]*.15,h:.42*(1-x/S0)+.2*(y/S0)+.38*N(x/S0*7,y/S0*7)})}
+    let m=9,M=-9;C.forEach(c=>{m=Math.min(m,c.h);M=Math.max(M,c.h)});C.forEach(c=>c.h=(c.h-m)/(M-m||1));const keep=.35*(128*128/4)/Math.max(1,C.length)*1.6;let st=0,cl=0;
+    go((t,dt)=>{if(t>.3&&!st){st=1;bag.classList.add('op');SFX.jopen()}
+      const e=ease((t-.55)/.95),f=(t-1.95)/1.75;
+      if(vide){if(t>.7&&st<3){st=3;SFX['ad-braise']();set();jump();buzz(20);for(let n=46;n--;)ash(tx+(Math.random()-.5)*46*K,ty,(Math.random()-.75)*70,-30-Math.random()*70,60+Math.random()*50|0)}}
+      else{if(e>0&&st<2){st=2;SFX.flip2();SACD=0;set();jump()}if(f>0&&st<3){st=3;SFX['ad-braise']()}
+        if(e>0&&f<1.02){const gr=ease((t-1.45)/.7),k=.3+.9*e,x=tx+(hx-tx)*e,y=ty+(hy-ty)*e**1.5-110*K*Math.sin(e*3.1416)*.6+Math.sin(t*2.2)*4*K*e;
+          if(f>0)for(const c of C)if(!c.z&&c.h<f){c.z=1;a.clearRect(c.x,c.y,q,q);if(Math.random()<keep)ash(x+(c.x/D-Z/2)*k,y+(c.y/D-Z/2)*k,26+Math.random()*60,-10-Math.random()*46,Math.min(150,46+c.l*.5)|0)}
+          gx.globalCompositeOperation='copy';gx.filter=`grayscale(${gr*.9}) brightness(${1-.38*gr})`;gx.drawImage(A,0,0);gx.filter='none';gx.globalCompositeOperation='lighter';
+          if(f>0)for(const c of C){const w=c.h-f;if(!c.z&&w<.085){const v=1-w/.085;gx.fillStyle=`rgba(255,${90+110*v|0},${30+50*v|0},${v*.95})`;gx.fillRect(c.x,c.y,q,q)}}
+          const lu=(c,v)=>{if(v<=.02)return;const g=cx.createRadialGradient(x,y,0,x,y,95*K*k);g.addColorStop(0,`rgba(${c},${v})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-130*K,y-130*K,260*K,260*K)};lu('255,205,110',.5*(1-gr)*e);if(f<1)lu('20,8,8',.6*gr*(1-Math.max(0,f)));
+          cx.save();cx.translate(x,y);cx.rotate(-.16*Math.sin(e*3.14));cx.scale(k,k);cx.drawImage(G,-Z/2,-Z/2,Z,Z);cx.restore()}}
+      for(let i=P.length;i--;){const p=P[i];p.l+=dt/p.m;if(p.l>=1){P.splice(i,1);continue}p.vy+=(p.em?-26:16)*K*dt;p.x+=(p.vx+Math.sin(t*3+p.p)*16*K)*dt;p.y+=(p.vy+Math.cos(t*2.3+p.p)*10*K)*dt;const v=(1-p.l)**1.1,s=p.s*(1-p.l*.45);
+        if(p.em&&p.l<.75){cx.globalCompositeOperation='lighter';cx.globalAlpha=v*.35;cx.fillStyle='#FF7A2A';cx.beginPath();cx.arc(p.x,p.y,s*2.4,0,7);cx.fill();cx.globalAlpha=v;cx.fillStyle='#FFC47A'}else{cx.globalCompositeOperation='source-over';cx.globalAlpha=v*.9;cx.fillStyle=`rgb(${p.g},${p.g},${p.g+6})`}cx.beginPath();cx.arc(p.x,p.y,s,0,7);cx.fill()}
+      if(t>1.7&&!cl){cl=1;bag.classList.remove('op');SFX.jclose()}
+      if(vide?t>2.4:f>1.35)fin()})};
+  src.src='img/ev/'+o.k+'.webp';
+}
+/* intérieur de la sacoche : les objets, et l'explication de celui qu'on touche */
+function openSac(k){
+  const r=S.run,ov=$('ov'),B=$('ovBody'),L=bonKinds(r);ov.className='ov mid plo';ov.dataset.dismiss='1';B.className='plq nc sacp';SFX.jopen();if(!L.includes(k))k=L[0];
+  B.innerHTML=`<div class="bg"></div><button class="plx" id="bkOk" aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tx"><div class="hd" style="margin:0"><h2 class="tn"><span>Sacoche</span></h2></div><div class="its" style="margin-top:auto">${L.map(k=>{const v=bonN(r,k);return `<button class="si${v<0?' neg':''}" data-k="${k}" aria-label="${esc(BON[k][0])}${v!==1?' : '+v:''}">${BON[k][2]}${v!==1?`<i>${v<0?'−'+-v:v}</i>`:''}</button>`}).join('')}</div><div class="det" aria-live="polite"></div></div>`;
+  const det=k=>{const v=bonN(r,k),E=B.querySelector('.det'),sl=k==='recon'?r.team.filter(c=>sulky(c)):[];B.querySelectorAll('.si').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k)});
+    E.innerHTML=`<h3>${esc(BON[k][0])}</h3><p class="nt">${esc(BON[k][1])}</p>${v<0?`<p class="nt r">Tu en dois ${-v} : ${k==='relance'?'la prochaine gagnée servira':'le prochain gagné servira'} à rembourser.</p>`:k==='stratege'?'<p class="nt">S\'utilise dans l\'arène.</p>':k==='recon'?(sl.length?`<p class="nt">Choisis le champion à réconcilier :</p><div class="vteam">${sl.map(c=>`<button class="pk" data-c="${esc(c)}"><span class="med">${img(c,skr(r,c))}</span><span class="pn">${esc(dn(c))}</span></button>`).join('')}</div>`:'<p class="nt">Aucun champion délaissé pour l\'instant : garde-la pour plus tard.</p>'):''}`;
+    E.querySelectorAll('.pk').forEach(b=>b.onclick=()=>recon(b.dataset.c));if(!ov.hidden)plqFit(B)};
+  B.querySelectorAll('.si').forEach(b=>b.onclick=()=>{SFX.tap();det(b.dataset.k)});$('bkOk').onclick=()=>{SFX.jclose();close()};
+  if(k)det(k);else B.querySelector('.det').innerHTML='<p class="nt">Elle est vide pour l\'instant.</p>';ov.hidden=false;plqFit(B);
+}
+function recon(c){const r=S.run;if(r.idle)r.idle[c]=0;bonAdd(r,'recon',-1);save();close();render();SFX.nick();modal('Réconciliation',c,[dn(c),'ne boude plus'],'',[{t:'Continuer',cls:'big'}],true)}
 function sheet(title,html,bind){
   const ov=$('ov');ov.className='ov';ov.dataset.dismiss='1';
   $('ovBody').className='sheet';
@@ -2018,7 +2101,7 @@ function gameMenu(){
   const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='1';$('ovBody').className='box';SFX.tap();
   const choose=solo?`<span class="med" style="width:104px;height:104px;border-width:3px">${img(r.active,skr(r,r.active))}</span><h2 class="cname">${esc(dn(r.active))}</h2>${pb(r.active)}`
     :`<div class="pick ${r.team.length<=4?'team4':''}">${r.team.map(c=>pkH(c,LK,fogC,gb)).join('')}</div>${allKo(r)?'<p class="allko">Toute la cordée est surmenée : la fatigue est ignorée pour cette game.</p>':''}<p class="fwarn" id="fWarn" role="status">${warnH()}</p>`;
-  $('ovBody').innerHTML=`${evBands(r)}${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1re place</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
+  $('ovBody').innerHTML=`${evBands(r)}${choose}<div class="col3"><button class="top1" id="gT">${CROWN.replace('<svg','<svg width="24" height="16"')}1ère</button><button class="win" id="gW">Victoire<small>top 2–3</small></button><button class="defeat" id="gL">Défaite<small>top 4–6</small></button></div>`;
   const st=$('evStr');if(st)st.onclick=()=>{close();SFX.tap();openStratege()};
   $('ovBody').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{if(!playable(b.dataset.c)||(LK&&!LK.includes(b.dataset.c))){SFX.tap();return}r.active=b.dataset.c;$('ovBody').querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b));$('fWarn').innerHTML=warnH();SFX.tap()});
   $('gW').onclick=()=>{close();win()};$('gT').onclick=()=>{close();win(true)};$('gL').onclick=()=>{close();lose()};
@@ -2150,7 +2233,7 @@ function areneBands(r,gb){
   if(allKo(r))L.push(['#FF9A85',flm(2,1),'Cordée surmenée','La fatigue est ignorée pour cette game','']);
   return L.map(([c,i,t,x,z,b])=>`<${b?'button id="evStr"':'div'} class="arb" style="--t:${c}">${i}<b>${esc(t)}</b><span>${esc(x)}</span>${z}</${b?'button':'div'}>`).join('')}
 /* marches : hauteur dans l'image, bas du panneau (où s'écrit le numéro), taille du numéro */
-const ARH={1:[251,100,58],2:[226,101,56],3:[201,50,58],4:[178,50,56],5:[155,50,50],6:[133,42,42]},plL=n=>n===1?'1re place':n+'e place';
+const ARH={1:[251,100,58],2:[226,101,56],3:[201,50,58],4:[178,50,56],5:[155,50,50],6:[133,42,42]},plL=n=>n===1?'1ère':n+'ème';
 /* r.ar = {g, c} : le champion c est dans l'arène pour la game g (gardé si la page est fermée) */
 const arIn=(r,LK)=>{const a=r.ar;if(a&&a.g===games(r)+1&&r.team.includes(a.c)&&playable(a.c)&&!(LK&&!LK.includes(a.c)))return true;if(a){delete r.ar;save()}return false};
 function arene(r,LK,gb,fogC){
@@ -2161,7 +2244,7 @@ function arene(r,LK,gb,fogC){
   B.innerHTML=`<div class="arz"><div class="rcS" style="background-image:url(img/renc/arene-${sn?'neige':'terre'}.webp)"><canvas class="rcC arh" aria-hidden="true"></canvas><canvas class="rcC arl" aria-hidden="true"></canvas><canvas class="rcC" aria-hidden="true"></canvas></div></div><div class="rcV"></div>
    <div class="rcT"><h2>Qui entre dans l'arène ?</h2><p class="tp">est dans l'arène</p><div class="arB">${areneBands(r,gb)}</div></div><button class="arx" aria-label="Fermer"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    <div class="rcB"><div class="arC" role="group" aria-label="Ta cordée">${r.team.map(card).join('')}</div><div class="arR"><button class="top1" id="gE">Entrer dans l'arène</button></div></div>
-   <div class="rcB2"><div class="ares" role="group" aria-label="Classement" style="--im:url(img/renc/arene-marches-${sn?'neige':'terre'}.webp)">${[6,5,4,3,2,1].map((n,i)=>`<button class="st ${n===1?'g':n<4?'v':'d'}" data-p="${n}" style="--i:${i};--h:${ARH[n][0]};--p:${ARH[n][1]};--f:${ARH[n][2]}" aria-pressed="false" aria-label="${plL(n)}, ${n<4?'victoire':'défaite'}"><span class="sti"></span><span class="stn">${n===1?CROWN:''}${n}<sup>${n===1?'re':'e'}</sup></span></button>`).join('')}</div><p class="arw" id="gI" role="status"></p><div class="arR two"><button class="top1" id="gV" disabled>Choisis sa place</button><button class="ghost2" id="gC">Changer de champion</button></div></div>`;
+   <div class="rcB2"><div class="ares" role="group" aria-label="Classement" style="--im:url(img/renc/arene-marches-${sn?'neige':'terre'}.webp)">${[6,5,4,3,2,1].map((n,i)=>`<button class="st ${n===1?'g':n<4?'v':'d'}" data-p="${n}" style="--i:${i};--h:${ARH[n][0]};--p:${ARH[n][1]};--f:${ARH[n][2]}" aria-pressed="false" aria-label="${plL(n)}, ${n<4?'victoire':'défaite'}"><span class="sti"></span><span class="stn">${n===1?CROWN:''}${n}<sup>${n===1?'ère':'ème'}</sup></span></button>`).join('')}</div><p class="arw" id="gI" role="status"></p><div class="arR two"><button class="top1" id="gV" disabled>Choisis sa place</button><button class="ghost2" id="gC">Changer de champion</button></div></div>`;
   ov.hidden=false;const q=u=>B.querySelector(u),[c1,cl,c2]=B.querySelectorAll('canvas'),hx=areneFx(c1,cl,q('.arz'),!P2),fx=rcFx(c2,{fires:[],coals:[[330,284],[1014,284]],cz:i=>hx.cz(i),eyes:[],glows:[],stars:ARST,snow:sn},[1,1]);
   const W=q('.arB');if(W.firstChild){let z=1;while(W.scrollWidth>W.clientWidth+1&&z>.6){z-=.04;W.style.setProperty('--z',z.toFixed(2))}}
   B.querySelectorAll('.arc .nn').forEach(n=>{const p=n.querySelector('.pntx');let z=100;while(p&&p.scrollWidth>n.clientWidth*.86&&z>55){z-=5;p.style.fontSize=z+'%'}});
@@ -2207,8 +2290,8 @@ function postCapture(){
 function win(top,pl){
   const r=S.run;r.wins++;const e={c:r.active,r:'V',t:now(),h:games(r),sk:skr(r,r.active)};if(pl)e.pl=pl;if(top){e.top=1;r.top1=(r.top1||0)+1;r.rerolls=(r.rerolls||0)+1}
   if(sulky(e.c))e.sulk=1;
-  const cw0=cwins(e.c);r.log.unshift(e);const Q=evSettle(r,e,true);tick(r,e.c);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c),up=v=>cw0<v&&cw>=v;if(EVA()){if(top)(r.tp=r.tp||{})[e.c]=1;const n0=(r.evq||[]).length;evDue(r,e);if(up(P1)&&!((r.evq||[]).length>n0))SFX.palier();if((r.evq||[]).length)Q.unshift(evoRun)}else if(up(P3))SFX.legend();else if(up(P1)||up(P2))SFX.palier();buzz(30);
-  if(top)Q.unshift(n=>bonus(n));
+  const cw0=cwins(e.c);r.log.unshift(e);const GA=evSettle(r,e,true),Q=[];if(top)GA.unshift({s:'top',k:'relance',n:1});sacHold(GA);tick(r,e.c);save();render(true);SFX[top?'top':'win']();const cw=cwins(e.c),up=v=>cw0<v&&cw>=v;if(EVA()){if(top)(r.tp=r.tp||{})[e.c]=1;const n0=(r.evq||[]).length;evDue(r,e);if(up(P1)&&!((r.evq||[]).length>n0))SFX.palier();if((r.evq||[]).length)Q.unshift(evoRun)}else if(up(P3))SFX.legend();else if(up(P1)||up(P2))SFX.palier();buzz(30);
+  if(GA.length)Q.unshift(n=>gains(e,GA,n));
   if(Q.length)chainQ(Q,afterGame);else afterGame();
 }
 /* ===== ÉVOLUTIONS (22/12) =====
@@ -2398,7 +2481,7 @@ async function dexOpen(c,o){
     return `${cad}<div class="pv calme"><h2 class="tn" style="left:${e(40)};right:${e(40)};width:auto;top:${e(48)}"><span>${esc(nm(c))}</span></h2>
     <button class="ct gc${d?'':' no'}" ${d?`data-pl="${s}"`:''} aria-label="${esc(d?nom(c,s):'Jamais joué')}" style="${box(x,130,W,H)}"><span><i style="background-image:url('skins/l/${esc(c)}_${s}.webp');background-position:center 10%"></i>${fr(W,H,.85,d&&a===b?'leg':'or')}</span></button>
     <p class="sl" style="left:0;right:0;top:${e(130+H+12)};color:${d?'var(--gold2)':'#7D86A0'}">${d?`${a} / ${b} évolutions`:'Jamais joué'}</p>
-    ${d?`<div class="dst" style="left:0;right:0;top:${e(130+H+64)}"><span title="Victoires" aria-label="${d.v} victoires">${d.v}${PNLAUR}</span><span title="1res places" aria-label="${d.t} premières places">${d.t}${CROWN}</span></div>`:''}
+    ${d?`<div class="dst" style="left:0;right:0;top:${e(130+H+64)}"><span title="Victoires" aria-label="${d.v} victoires">${d.v}${PNLAUR}</span><span title="1ères places" aria-label="${d.t} premières places">${d.t}${CROWN}</span></div>`:''}
     ${ins.length?`<div class="ins" role="group" aria-label="Évolutions instables" style="left:0;right:0;top:${e(130+H+118)}">Instables ${ins.slice(-4).map(q=>`<span role="img" aria-label="${esc(nom(c,q[0]))}, ${esc(EVR[q[1]][0])}" title="${esc(nom(c,q[0]))} · ${EVR[q[1]][0]}"><i style="background-image:url('${DXI[dxK(c,q)]||pUrl(c,q[0])}')"${DXI[dxK(c,q)]?'':' class="gr"'}></i>${DXG}</span>`).join('')}</div>`:''}</div>`};
   let ND=[];
   const droite=c=>{const A=dxL(c),n=A.length,d=DEX[c],a=s=>!!d&&d.g.includes(s),bb=A.some(z=>z.b),V0=(PW-86)/n,PX=Math.min(n<3?330:ph?330:280,V0),cx=PW/2,W=Math.min(ph?108:104,bb?PX*.46:PX-26),H=W*1.52,dx=W/2+4,pas=200,RY=[2,1,0].map(k=>116+k*pas),col=i=>cx+(i-(n-1)/2)*PX,yb=G.h-114;
@@ -2449,11 +2532,6 @@ async function dexOpen(c,o){
 let PNL=0;function pnAnim(c){const j=++PNL,cv=$('ovBody').querySelector('canvas.pnf'),u=uxOf(c,skinOf(c));if(!cv||!u)return;const n=skinOf(c);
   loadEvo().then(N=>Promise.all([N.charge(pUrl(c,n)),N.charge(pUrl(c,u[1]))]).then(([ap,av])=>{let d=0;const x=cv.getContext('2d'),f=w=>{if(j!==PNL||!cv.isConnected||$('ov').hidden)return;if(w-d>40){d=w;N.abimee(x,ap,av,u[2],EVR[u[0]][2],w/1000)}requestAnimationFrame(f)};requestAnimationFrame(f)})).catch(()=>{})}
 
-function bonus(next){
-  const ov=$('ov');ov.className='ov mid';ov.dataset.dismiss='';$('ovBody').className='box bonus';
-  $('ovBody').innerHTML=`<div class="bcrown">${CROWN}</div><div class="bval">+1 relance</div><p>bonus à la prochaine capture</p><button class="big" id="bOk" style="width:100%">Super</button>`;
-  $('bOk').onclick=()=>{close();(next||afterGame)()};ov.hidden=false;$('bOk').focus();
-}
 /* défaite : ce qui va se passer (texte), puis l'effet ; partagé par la fenêtre du téléphone et la plaque de l'écran PC */
 function loseInfo(){
   const r=S.run,c=r.active;
@@ -2466,7 +2544,7 @@ function loseDo({c,sh,gr},pl,scene){
     const r=S.run,e={c,r:'D',t:now(),h:0,sk:skr(r,c)};if(pl)e.pl=pl;r.losses++;e.h=games(r);r.log.unshift(e);
     if(games(r)%3===0&&capLeft(r)>0){if(gr){bonAdd(r,'grace',-1);e.gr=1}else r.capMiss=(r.capMiss|0)+1}
     if(sh){bonAdd(r,'bouclier',-1);e.sh=1;faute(r,c,'b')}
-    const Q=evSettle(r,e,false);tick(r,c);
+    const GA=evSettle(r,e,false),Q=GA.length?[n=>gains(e,GA,n)]:[];sacHold(GA);tick(r,c);
     if(!sh){resetC(r,c);evOubli(r,c);r.team=r.team.filter(n=>n!==c);r.dead.unshift({c,t:now()});cool(r);r.active=r.team.find(playable)||r.team[0]||null}
     save();const go=()=>{render(true);if(Q.length)chainQ(Q,afterGame);else afterGame()};
     if(scene)return scene(go);SFX.lose();buzz([60,40,60]);go();
@@ -2486,9 +2564,9 @@ function capture(relance){
     onReroll:()=>{r.rerolls--;delete r.offer;delete r.offerB;delete r.inv;save();SFX.reroll();capture(true)},
     onOk:(sel,sk)=>{r.caps++;(r.build=r.build||{})[sel]=r.offerB&&r.offerB[sel]||drawBuild(sel);const wasShy=r.inv&&r.inv.sh===sel;if(wasShy){(r.shiny=r.shiny||{})[sel]=1;if(sk)(r.skin=r.skin||{})[sel]=sk}delete r.inv;delete r.ivM;const toCamp=r.team.length>=MAXT;if(toCamp)resv(r).push(sel);else r.team.push(sel);if(!r.active)r.active=sel;delete r.offer;delete r.offerB;delete r.offer4;delete r.offerN;
       r.log.unshift({c:sel,r:'C',t:now(),h:games(r),camp:toCamp?1:undefined,shy:wasShy?1:undefined});save();render();SFX.cap();buzz(40);
-      modal('Capture réussie',sel,[nm(sel),toCamp?'t\'attend au camp de base':'rejoint ta cordée'],toCamp?'Ta cordée est complète.':'',[{t:'Super',cls:'big',f:postCapture}]);if(wasShy)shyNote(sel,toCamp)}});
+      modal('Capture réussie',sel,[nm(sel),toCamp?'t\'attend au camp de base':'rejoint ta cordée'],toCamp?'Ta cordée est complète.':'',[{t:'Continuer',cls:'big',f:postCapture}]);if(wasShy)shyNote(sel,toCamp)}});
 }
-const resT=l=>l.pl?plL(l.pl):l.top?'1re place':l.r==='V'?'Victoire':'Défaite';/* classement exact noté depuis le 25/12 (l.pl), sinon victoire ou défaite */
+const resT=l=>l.pl?plL(l.pl):l.top?'1ère':l.r==='V'?'Victoire':'Défaite';/* classement exact noté depuis le 25/12 (l.pl), sinon victoire ou défaite */
 const LOGL={V:['Victoire','var(--gold)'],D:['Défaite','var(--red2)'],C:['Capture','var(--gold2)'],R:['Résurrection','var(--gold2)'],P:['Parti','var(--red2)'],Y:['Parti avec le voyageur','#BFD6F2'],A:['Arrivé avec le voyageur','#BFD6F2']};
 function evInfo(l){const x=[];
   if(l.sh)x.push('Bouclier : '+nm(l.c)+' est resté dans la cordée.');
@@ -2554,13 +2632,13 @@ function openRun0(n){
   const pilT=pil?(r.team.includes(pil)?(e.st==='sum'?'debout au sommet':'toujours debout'):deadAt(r,pil)?'chute à la game '+deadAt(r,pil):(r.left||[]).some(x=>x.c===pil)?'parti en route':'au camp de base'):'';
   const alive=[...r.team],dead=r.dead.map(d=>d.c),left=(r.left||[]);
   const L=LOGL;
-  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?[resT(l)+' · bouclier','var(--red2)']:l.pl?[resT(l),L[l.r][1]]:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
+  const logH=r.log.length?`<ul class="log">${r.log.map(l=>{const q=l.r==='V'&&l.top?['1ère','var(--gold2)']:l.r==='D'&&l.sh?[resT(l)+' · bouclier','var(--red2)']:l.pl?[resT(l),L[l.r][1]]:L[l.r]||['','var(--mute)'];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${q[1]};font-weight:600">${q[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game.</p>';
   const html=`<div class="rf"><button class="pback" id="rfBack">‹ Toutes les runs</button>
   <div class="rfh"><h3>Run n°${n}</h3><span class="pst ${PST[e.st][1]}">${PST[e.st][0]}${e.st==='sum'?'':' · game '+w}</span></div>
   <div class="lbl">${d1&&d2&&d1!==d2?`Du ${esc(d1)} au ${esc(d2)}`:`Le ${esc(d2||d1)}`} · ${w} game${w>1?'s':''}</div>
   <div class="pvw" id="pvw" role="button" tabindex="0" aria-label="Revoir la montagne en grand"><div class="mtn pv souvt" id="pvBox"><div class="mtn-in" id="pvIn"></div></div><span class="pvb">Revoir en grand ›</span></div>
   <button class="replay" id="rfReplay"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>Rejouer l'ascension</button>
-  <div class="rst"><div><b>${r.wins}</b><span>victoires</span></div><div><b>${r.losses}</b><span>défaites</span></div><div><b>${r.log.filter(l=>l.r==='V'&&l.top).length}</b><span>1res places</span></div><div><b>${k}</b><span>camp${k>1?'s':''}</span></div></div>
+  <div class="rst"><div><b>${r.wins}</b><span>victoires</span></div><div><b>${r.losses}</b><span>défaites</span></div><div><b>${r.log.filter(l=>l.r==='V'&&l.top).length}</b><span>1ères places</span></div><div><b>${k}</b><span>camp${k>1?'s':''}</span></div></div>
   ${pil?`<div class="pil"><span class="med">${img(pil,skr(r,pil))}</span><span><b>Pilier de la cordée : ${esc(nm(pil))}</b><br><span class="lbl">${rWins(r,pil)} victoire${rWins(r,pil)>1?'s':''} · ${pilT}</span></span></div>`:''}
   <div class="rsec">Moments forts</div><ul class="mom">${moments(e).map(m=>`<li>${m[0]}<span>${m[1]}</span></li>`).join('')}</ul>
   <div class="rsec">Cordée · ${alive.length} debout, ${dead.length} tombé${dead.length>1?'s':''}${left.length?', '+left.length+' parti'+(left.length>1?'s':''):''}</div>
@@ -2692,7 +2770,7 @@ function openBuilds(c,pre){
   $('bBack').onclick=()=>{SFX.tap();openFiche(c)};$('bClose').onclick=closeS;
   const apply=()=>{r.build=r.build||{};r.build[c]=sel;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();SFX.forge();buzz(25);openFiche(c)};
   $('bOk').onclick=()=>{if(!sel)return;if(free)return apply();const s2=sel;
-    modal('Changement unique',c,'Passer en '+s2+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}])};
+    plaque({k:'Changement unique',c,t:dn(c),p:'passe en '+s2+' ?',ic:s2,n:'Ton seul changement avant '+P2+' victoires.',b:[{t:'Annuler',cls:'ghost',f:()=>openBuilds(c,s2)},{t:'Confirmer',cls:'big',f:()=>{sel=s2;apply()}}]})};
   upd();ov.hidden=false;
 }
 function editNick(c){
@@ -2767,7 +2845,7 @@ function pnBuild(b){
   const c=PNC,r=S.run,free=shyOf(c)||cwins(c)>=P2;if(!canForge(c))return;if(b===bld(c)){SFX.tap();return pnShut()}
   const apply=()=>{r.build=r.build||{};r.build[c]=b;if(!free){r.bchg=r.bchg||{};r.bchg[c]=(r.bchg[c]||0)+1}save();pcTeamR();SFX.forge();buzz(25);openPano(c)};
   if(free)return apply();SFX.tap();
-  modal('Changement unique',c,'Passer en '+b+' ?','C\u2019est ton seul changement avant '+P2+' victoires.',[{t:'Annuler',cls:'ghost',f:()=>openPano(c,true)},{t:'Confirmer',cls:'big',f:apply}]);
+  plaque({k:'Changement unique',c,t:dn(c),p:'passe en '+b+' ?',ic:b,n:'Ton seul changement avant '+P2+' victoires.',b:[{t:'Annuler',cls:'ghost',f:()=>openPano(c,true)},{t:'Confirmer',cls:'big',f:apply}]});
 }
 /* nom : la plus grande taille qui tient */
 function pnFit(){
@@ -2876,7 +2954,7 @@ function openJournal(tab){
   const r=S.run;tab=r?tab||'log':'pan';
   const L=LOGL;
   const nd=r?r.dead.length+(r.left||[]).length:0;
-  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1re place','var(--gold2)']:l.r==='D'&&l.sh?[resT(l)+' · bouclier','var(--red2)']:l.pl?[resT(l),L[l.r][1]]:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
+  const logH=r&&r.log.length?`<ul class="log">${r.log.slice(0,80).map(l=>{const k=l.r==='V'&&l.top?['1ère','var(--gold2)']:l.r==='D'&&l.sh?[resT(l)+' · bouclier','var(--red2)']:l.pl?[resT(l),L[l.r][1]]:L[l.r];return `<li><span class="med">${img(l.c,skr(r,l.c,l))}</span><span style="flex:1">${l.r==='V'||l.r==='D'?`<span class="g">G${l.h} · </span>`:''}${esc(nm(l.c))} · <b style="color:${k[1]};font-weight:600">${k[0]}</b>${evNote(l)}</span><span class="lbl">${esc(l.t)}</span></li>`}).join('')}</ul>`:'<p class="lbl" style="margin:0">Aucune game jouée.</p>';
   const graveH=nd?`${r.dead.length?`<div class="grave">${r.dead.map(d=>`<div class="tomb"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span></div>`).join('')}</div>`:''}${(r.left||[]).length?`<div class="gsec">Partis</div><div class="grave">${r.left.map(d=>`<div class="tomb gone"><span class="med">${img(d.c,skr(r,d.c))}</span><span>${esc(nm(d.c))}</span><small>Parti à la game ${d.h}</small></div>`).join('')}</div>`:''}`:'<p class="lbl" style="margin:0">Personne pour l\'instant.</p>';
   const B={log:()=>logH,grave:()=>graveH,pan:panH},bind=el=>{if(el.querySelector('.pan'))panBind(el)};
   sheet('Journal',`<div class="tabs" role="tablist">${r?`<button role="tab" data-t="log" aria-selected="${tab==='log'}">Carnet</button><button role="tab" data-t="grave" aria-selected="${tab==='grave'}">Cimetière (${nd})</button>`:''}<button role="tab" data-t="pan" aria-selected="${tab==='pan'}">Panthéon (${panN()})</button><button id="dexJ">Lignées</button></div><div id="jBody">${B[tab]()}</div>`,
@@ -2924,7 +3002,7 @@ function openOpts(){
     el.querySelectorAll('.ico').forEach(b=>b.onclick=()=>{const k=b.dataset.m;O[k]=!O[k];if(O[k]&&!O[k==='sfx'?'vs':'va'])O[k==='sfx'?'vs':'va']=50;el.querySelector(`input[data-k=${k}]`).value=O[k==='sfx'?'vs':'va'];saveO();sndVol();ambSync();out(k);SFX.tap()});
     el.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{const k=r.dataset.k;O[r.dataset.v]=+r.value;O[k]=+r.value>0;sndVol();ambSync();out(k)};r.onchange=()=>{saveO();SFX.tap()}});
     el.querySelector('#svEx').onclick=openExport;el.querySelector('#svIm').onclick=openImport;const u=el.querySelector('#svUndo');if(u)u.onclick=svUndo;
-    const q=el.querySelector('#quit');q.hidden=!S.run;q.onclick=()=>{const keep=games(S.run)>0,end=()=>{S.run=null;save();render()};modal('Abandonner',null,'Abandonner le run ?',keep?'Tu peux le garder au Panthéon pour revoir ton ascension plus tard.':'Aucune game jouée : ce run ne sera pas gardé au Panthéon.',keep?[{t:'Annuler',cls:'ghost'},{t:'Sans garder',cls:'ghost',f:end},{t:'Abandonner et garder',cls:'lose',full:1,f:()=>{archive('ab');end()}}]:[{t:'Annuler',cls:'ghost'},{t:'Abandonner',cls:'lose',f:end}])}});
+    const q=el.querySelector('#quit');q.hidden=!S.run;q.onclick=()=>{const keep=games(S.run)>0,end=()=>{S.run=null;save();render()};modal('Abandon de la run',null,'Abandonner ?',keep?'Tu peux garder cette run au Panthéon pour revoir ton ascension plus tard.':'Aucune game jouée : cette run ne sera pas gardée au Panthéon.',keep?[{t:'Annuler',cls:'ghost'},{t:'Effacer',cls:'lose',f:end},{t:'Garder',cls:'lose',full:1,f:()=>{archive('ab');end()}}]:[{t:'Annuler',cls:'ghost'},{t:'Abandonner',cls:'lose',f:end}])}});
   SFX.tap();
 }
 document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>({team:openTeam,journal:()=>openJournal(),opts:openOpts})[b.dataset.p]());
@@ -3069,7 +3147,7 @@ function mountain0(r,smooth,T){
 }
 function render(smooth){
   const r=S.run;$('home').hidden=!!r;$('fab').hidden=!r;mountain(r,smooth);pcTeamR();$('pcTip').hidden=true;
-  const br=$('bres');br.innerHTML=r&&EVON()?bresH(r):'';br.hidden=!br.innerHTML;br.querySelectorAll('.bk').forEach(b=>b.onclick=()=>openBon(b.dataset.k));
+  const br=$('bres');br.innerHTML=r&&EVON()?isPC()?sacH(r):bresH(r):'';br.hidden=!br.innerHTML;br.querySelectorAll('.bk').forEach(b=>b.onclick=()=>openBon(b.dataset.k));if($('sac'))$('sac').onclick=()=>openSac();
   const ph=$('panHome'),pc=PN.runs.length;ph.hidden=!pc;ph.innerHTML=CROWN.replace('<svg','<svg width="21" height="14"')+'Panthéon ('+pc+' run'+(pc>1?'s':'')+')';
   const tb=document.querySelector('.fb[data-p=team]'),ns=nSulk(r);let bd=tb.querySelector('.fbad');if(ns){if(!bd){bd=document.createElement('span');bd.className='fbad';tb.appendChild(bd)}bd.textContent=ns;tb.setAttribute('aria-label','Équipe, '+ns+' délaissé'+(ns>1?'s':''))}else{bd&&bd.remove();tb.setAttribute('aria-label','Équipe')}
 }
@@ -3202,7 +3280,7 @@ html.ph .cards .cd .bp{font-size:16px}html.ph .sel .stp{font-size:17px}
 html.ph .pscr .pnk em{font-size:15px}html.ph .pscr .pne{font-size:17px}html.ph .pscr .pnk b{font-size:18px}
 html.ph .mtn .nd{width:50px;height:50px;margin:-25px 0 0 -25px}
 html.ph .mtn .next{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:16px}
-html.ph .bk i{font-size:15px;min-width:21px;height:21px}
+html.ph .bk i{font-size:15px;min-width:21px;height:21px}html.ph .pscr .pnev{font-size:19px;height:46px}
 html.ph .start{width:980px;bottom:auto;top:50%;transform:translate(-50%,-50%)}
 html.ph .start .rules{columns:2;column-gap:36px;font-size:17px;line-height:1.4}html.ph .start .rules li{break-inside:avoid;margin-bottom:6px}
 /* TITRES SUR DEUX LIGNES (26/12) : .tn = nom ou surnom entre deux filets d'or, .tp = la phrase en dessous (arène, petites fenêtres, build et skin du shiny) */
@@ -3240,6 +3318,40 @@ html.ph .cscr #campGo{font-size:21px}html.ph .sel .selbar>:is(.big,.ghost){font-
 html.ph .arR button,html.ph .rcA button,html.ph .asm .asR button{font-size:calc(27*var(--b))!important}html.ph .arn .adb button{font-size:calc(34*var(--b))!important}
 html.ph :is(.box,.nkbox) button:is(.big,.ghost,.lose,.defeat,.win),html.ph .start button:is(.big,.ghost),html.ph .sbar .big{font-size:21px!important}
 }
+/* « CARTE POSÉE » (validée le 27/12) : petits messages, gains, pertes, confirmations. --p = 1 px d'un écran 1920 × 1080 (agrandi). Hauteur libre : pnFrame est dessiné après mesure. */
+.ov.plo{background:radial-gradient(ellipse at 50% 50%,rgba(5,8,16,.66),rgba(5,8,16,.86));backdrop-filter:blur(3px)}
+.plq{--p:min(100vw/1920,100vh/964);position:relative;left:calc(70*var(--p));width:calc(1000*var(--p));text-align:center;filter:drop-shadow(0 calc(18*var(--p)) calc(44*var(--p)) #000);animation:arp .35s cubic-bezier(.2,1.3,.4,1) both}
+html.ph .plq{--p:min(100vw/1500,100vh/680)}.plq.nc{left:0}
+.plq>.bg,.plq>.pnr,.pcd>.ci,.pcd>.pnr{position:absolute;inset:0;width:100%;height:100%;--k:calc(26*var(--p));clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+.plq>.bg{background:radial-gradient(ellipse at 68% 35%,#1C2A47,#0A1122 72%)}.plq>.pnr{pointer-events:none}
+.pcd{position:absolute;z-index:4;left:calc(-70*var(--p));top:50%;width:calc(360*var(--p));height:calc(560*var(--p));margin-top:calc(-280*var(--p));transform:rotate(-4deg);filter:drop-shadow(0 calc(10*var(--p)) calc(22*var(--p)) #000);animation:pcd .45s .08s cubic-bezier(.2,1.2,.4,1) backwards}@keyframes pcd{from{opacity:0;transform:translateX(calc(-60*var(--p))) rotate(-13deg)}}
+.pcd>.ci{inset:2.2%;width:95.6%;height:95.6%;--k:calc(26*var(--p));background:center 18%/cover}.plq.sad .ci{filter:grayscale(.85) brightness(.62)}
+.plq>.tx{position:relative;z-index:3;box-sizing:border-box;min-height:calc(500*var(--p));margin:0 calc(70*var(--p)) 0 calc(330*var(--p));padding:calc(48*var(--p)) 0 calc(48*var(--p));display:flex;flex-direction:column;align-items:center;gap:calc(16*var(--p))}.plq.nc>.tx{margin-left:calc(70*var(--p))}
+.plq .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.plq .hd{width:100%;margin-top:auto}.plq .row2{margin-top:auto;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:1fr;gap:calc(16*var(--p))}
+.plq .cr{display:block;width:calc(74*var(--p));margin:0 auto calc(2*var(--p));filter:drop-shadow(0 0 calc(16*var(--p)) rgba(240,205,110,.8))}
+.plq h2{margin:0;font:700 calc(58*var(--p))/1.12 Cinzel,serif;color:#F6E3AE;text-shadow:0 2px 8px #000}.plq h2.tn::before,.plq h2.tn::after{flex:0 1 calc(90*var(--p));height:max(1px,calc(2*var(--p)));background:linear-gradient(90deg,transparent,#E6CB86)}
+.plq .tp{margin:calc(2*var(--p)) 0 0;font:600 calc(33*var(--p))/1.2 Cinzel,serif;color:#E9DDC0}.plq.sad .tp{color:#F0A99C}
+.plq .gn{display:flex;justify-content:center;gap:calc(50*var(--p))}.plq .g{position:relative;display:flex;flex-direction:column;align-items:center;font:700 calc(29*var(--p))/1.1 Cinzel,serif;color:#F6E3AE;animation:plg .55s calc(.25s + var(--i)*.16s) cubic-bezier(.2,1.5,.4,1) both}@keyframes plg{from{opacity:0;transform:scale(.4)}}
+.plq .g::before{content:"";position:absolute;left:50%;top:calc(58*var(--p));width:calc(230*var(--p));height:calc(230*var(--p));transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(240,205,120,.34),transparent 66%)}
+.plq .g svg{position:relative;width:calc(124*var(--p));height:calc(124*var(--p));margin:0;filter:drop-shadow(0 calc(4*var(--p)) calc(8*var(--p)) #000)}.plq .g .dgain{position:relative;margin-top:calc(6*var(--p))}
+.plq .g.ko{color:#F0A99C}.plq .g.ko svg{filter:grayscale(.75) brightness(.7)}.plq .g.ko::before{background:radial-gradient(circle,rgba(210,80,60,.32),transparent 66%)}.plq .g.fog::before{background:radial-gradient(circle,rgba(160,200,245,.38),transparent 66%)}
+.plq .nt{margin:0;max-width:calc(580*var(--p));font:500 max(14px,calc(24*var(--p)))/1.4 Inter,sans-serif;color:#C9C1AE}
+.plq .lt{width:100%;box-sizing:border-box;padding:calc(20*var(--p)) calc(28*var(--p));background:linear-gradient(160deg,#EADBB6,#C9B27F);color:#3A2C12;font:italic 500 max(14px,calc(25*var(--p)))/1.4 Georgia,serif;clip-path:polygon(0 3%,3% 0,97% 2%,100% 5%,99% 96%,96% 100%,4% 98%,1% 95%)}
+.plq .row2 button{font-size:calc(26*var(--p))!important}
+/* objets qui vont dans la sacoche ou en sortent */
+.ov.plo.bye{background:none;backdrop-filter:none;transition:background .5s}.plq.bye{animation:none;opacity:0;transform:scale(.95);transition:opacity .32s,transform .32s;pointer-events:none}
+.flyc{position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none}.flyo{position:fixed;z-index:42;pointer-events:none}.flyo svg{width:100%;height:100%;display:block;margin:0}
+.sac{position:relative;z-index:1;width:max(50px,8.4vh);height:max(50px,8.4vh);min-height:0;padding:0;border:0;background:none;filter:drop-shadow(0 4px 8px #000);transition:filter .2s}.sac svg{display:block;width:100%;height:100%;overflow:visible}.sac:hover,.sac.hot{filter:drop-shadow(0 0 14px rgba(255,205,110,.75))}
+.sac b{position:absolute;right:-6%;bottom:-6%;min-width:1.55em;height:1.55em;padding:0 .2em;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font:700 max(14px,1.9vh)/1 Inter,sans-serif;color:#F6E3AE;background:#111A2E;border:1.5px solid #C8A85A}.sac.neg b{background:#5E1510;border-color:#E0675E;color:#FFD9D2}html.ph .sac{width:66px;height:66px}html.ph .sac b{font-size:18px}
+.sac .fp{transform-origin:60px 44px;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}.sac.op .fp{transform:scaleY(-.42)}.sac .gl{opacity:0;transition:opacity .3s}.sac.op .gl{opacity:.95;filter:blur(3px)}body:has(.ov.renc:not([hidden])) .bres{visibility:hidden}/* sous une grande scène : pas redessinée */
+/* intérieur de la sacoche */
+.sacp .its{display:flex;justify-content:center;gap:calc(14*var(--p))}.sacp .si{position:relative;width:calc(116*var(--p));height:calc(116*var(--p));min-height:0;padding:0;border:0;background:none;opacity:.62;transition:opacity .2s,transform .2s}.sacp .si svg{width:100%;height:100%;margin:0}.sacp .si:hover,.sacp .si.on{opacity:1}.sacp .si.on{transform:scale(1.12);filter:drop-shadow(0 0 calc(14*var(--p)) rgba(240,205,120,.75))}.sacp .si.neg svg{filter:drop-shadow(0 0 5px #E0675E) saturate(.7)}
+.sacp .si i{position:absolute;right:4%;bottom:4%;min-width:1.5em;height:1.5em;border-radius:99px;display:grid;place-items:center;font:700 max(13px,calc(22*var(--p)))/1 Inter,sans-serif;color:#1A1406;background:#E6CB86}.sacp .si.neg i{background:#E0675E;color:#fff}
+.sacp .det{min-height:calc(170*var(--p));display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--p));margin-bottom:auto}.sacp .det h3{margin:0;font:700 calc(38*var(--p))/1.2 Cinzel,serif;color:#F6E3AE}.sacp .nt{max-width:calc(760*var(--p))}.sacp .nt.r{color:#F0A99C}
+.plq .plx{position:absolute;z-index:5;top:calc(44*var(--p));right:calc(44*var(--p));width:max(30px,calc(48*var(--p)));height:max(30px,calc(48*var(--p)));min-height:0;padding:0;border-radius:50%;border:1px solid #4A4636;background:#0E1420;color:var(--gold2);display:grid;place-items:center}.plq .plx svg{width:45%}.plq .plx:hover{border-color:var(--gold2)}
+.plq h2.tn>span{flex:none}.plq .row2.t3 button{font-size:calc(22*var(--p))!important;padding:0 1.2em!important}
+.rk{font:800 1.12em/1 Inter,sans-serif;letter-spacing:0;text-transform:none}.rk i{font-style:normal;font-weight:700;font-size:.72em}.plq .tp .rk{font-size:1.3em}.st .stn sup{font-family:Inter,sans-serif;font-weight:800}
+@media(prefers-reduced-motion:reduce){.plq,.pcd,.plq .g{animation:none}}
 /* « ÉVOLUTIONS » D'UN CHAMPION (26/12) : bouton de l'écran Équipe, parcours, arbre d'une Légende, image en grand. --e = 1 px d'un écran 1920×1080 */
 .pscr .pnev{position:absolute;left:calc(76*var(--u));top:calc(160*var(--u));height:calc(56*var(--u));display:flex;align-items:center;gap:calc(12*var(--u));padding:0 calc(24*var(--u)) 0 calc(20*var(--u));border:1px solid #6B5A2C;border-radius:99px;background:rgba(14,20,32,.82);font:700 max(13px,calc(26*var(--u)))/1 Cinzel,serif;color:var(--gold2);transition:border-color .2s,background .2s}.pscr .pnv{z-index:3}.pnev:hover{border-color:var(--gold2);background:#26304A}.pnev svg{width:calc(32*var(--u));height:calc(32*var(--u))}
 .pv{position:absolute;inset:0;animation:evap .4s both}.pv .bg,.pv .bs{position:absolute;inset:calc(540*var(--e) - 50vh) calc(960*var(--e) - 50vw);background:linear-gradient(rgba(6,9,18,.62),rgba(6,9,18,.62)),url(img/sommet-v1.webp) center/cover}
