@@ -14,6 +14,7 @@ Ils tournent aussi sans l'invocation (srv.routes pose window.__nzNoInv) ; t_invo
     python3 t_paysage.py # téléphone en paysage (tel.html + html.ph) : tous les écrans à 3 tailles, textes, portrait, rotation, vrai plein écran, game, évolution et invocation au doigt, hors connexion (~7 min ; NZSUITE=parcours = 2 min). Les autres tests gardent l'ancien affichage du téléphone (srv.routes pose window.__nzNoPh)
     python3 t_armurerie.py # bonus Stratège : 9 armes, noms jamais cachés, prendre / annuler / recharger, bonus au choix, 4 tailles PC et 2 téléphones, icône du build dans le cadre des cartes (~4 min)
     python3 t_pwa.py     # appli installable + hors ligne
+    python3 t_separation.py # jeux séparés (30/12) : Nuzlocke n'efface que ses caches « nz- », jamais ceux ni les sauvegardes d'un autre jeu (5 vérifs, quelques secondes) ; à relancer si sw.js change
     python3 t_insp.py    # note « Inspiration » (Splinter) dans Options : texte, place, 360/390 px (26 vérifs)
     python3 t_apk.py     # appli Android : projet android/ + fabrication (41 vérifs) ; NZAPK=nuzlocke.apk python3 t_apk.py pour analyser l'APK (52 vérifs, pip install androguard)
     python3 t_fatigue.py # fatigue « les 2 flammes » (22/12) et délaissement : montée, épuisement, repos, gel, départs, partis, camp, mort, solo, tous épuisés, paliers, 360/390 px (204 vérifs, ~4 min)
