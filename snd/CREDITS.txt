@@ -16,3 +16,4 @@ Cartes à retourner (21/12) : flip1 à flip6 = variations de card (Kenney) ; shi
 Sceau du pacte (24/12) : pacte = vent + feu + forge ralentie (ci-dessus) + basse de synthèse (tools/pacte/son.py)
 Armurerie (25/12) : as-arc, as-bois, as-chaine, as-metal, as-grave = synthèse ; as-forge = forge (« Hammer on Anvil ») + synthèse (tools/armurerie/sons.py)
 Fil d'or des rangs (27/12) : fil = feu + vent (ci-dessus) + synthèse ; fil-rang = forge ralentie (« Hammer on Anvil ») + feu + vent + graves de synthèse (tools/rangs/son.py)
+Sortie de l'arène (30/12, provisoire) : ar-sort, ar-roi = instruments FluidR3_GM (Frank Wen, https://github.com/gleitz/midi-js-soundfonts, CC BY 3.0) + feu et vent ci-dessus + synthèse (tools/victoire/son.py)

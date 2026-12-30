@@ -12,8 +12,8 @@ with sync_playwright() as p:
         pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('http://127.0.0.1:8765/index.html');pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1200);pg.mouse.click(5,5);pg.wait_for_timeout(300)
         pg.click('#cur');pg.wait_for_timeout(1500);pg.locator('.arn.p2').count() or pg.screenshot(path=O+'/bloque.png');pg.wait_for_selector('.arn.p2 .st',timeout=4000);pg.wait_for_timeout(700);pg.click(f'.st[data-p="{pl}"]');pg.wait_for_timeout(1500)
         pg.evaluate("window.__vt0(performance.now());window.__on=1;window.__log.length=0");pg.wait_for_timeout(150);cd=c.new_cdp_session(pg);V0=pg.evaluate('__vtn()')
-        IMP=37;end={'sort':4.75,'neige':4.75,'roi':7.15,'defi':4.75}[V];N=IMP+int((end+(4.6 if gain else 2.6))*30);cl=IMP+int((end+3.0)*30) if gain else -1
-        TT=[.5,1.2,1.8,2.3,2.8,3.2,3.7,4.3]+([5.2,5.7,6,6.6] if V=='roi' else [])+([end+z for z in(.36,.5,.65,.8,1,1.3,2.4,3.3,3.9)] if gain else [6.2]);K=set(range(N)) if MODE=='film' else {IMP+int(z*30) for z in TT}
+        IMP=37;end=5.9 if V=='roi' else 3.9;N=IMP+int((end+(4.6 if gain else 2.6))*30);cl=IMP+int((end+3.0)*30) if gain else -1
+        TT=[.8,1.3,1.6,1.9,2.1,2.3,2.5,2.7,2.9,3.2,3.6]+([4,4.3,4.5,5.2] if V=='roi' else [])+([end+z for z in(.36,.5,.65,.8,1,1.3,2.4,3.3,3.9)] if gain else [5.6]);K=set(range(N)) if MODE=='film' else {IMP+int(z*30) for z in TT}
         d=f'{O}/{V}{"-tel" if TEL else ""}';subprocess.run(['rm','-rf',d]);os.makedirs(d);cx,cy=[(z['x']+z['width']/2,z['y']+z['height']/2) for z in[pg.locator('#gV').bounding_box()]][0]
         for i in range(N):
             if i==20:pg.evaluate("document.querySelector('#gV').click()")
