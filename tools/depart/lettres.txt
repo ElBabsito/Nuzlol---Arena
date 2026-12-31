@@ -64,7 +64,7 @@ Kayle|J'ai jugé ta conduite avec impartialité.|Verdict : négligence. Peine : 
 Kayn|Tu aurais pu avoir une arme vivante. Tu as préféré la laisser parler toute seule, et crois-moi, elle parle beaucoup.|Rhaast voulait brûler le camp. J'ai dit non.|Ne me remercie pas. J'ai hésité.
 Kennen|Dix journées à rester sans bouger, pour moi, c'est à peu près dix siècles.|J'ai fait quatre cents fois le tour du camp. J'ai compté.|Le devoir m'appelle, et la foudre ne reste jamais assise.
 Khazix|J'ai observé. J'ai appris. J'ai évolué.|Conclusion : dans cette cordée, la meilleure adaptation, c'est la fuite.|Tu étais une proie peu intéressante.
-Kindred|« Il ne nous appelle pas, Loup. — Alors on ne chasse pas, Agnelle ? »|« Non. Nous reviendrons à la fin, comme pour tout le monde. »|« J'aime bien les fins. »
+Kindred|« Il ne nous appelle pas, Loup. »|« Alors on ne chasse pas, Agnelle ? »|« Non. Nous reviendrons à la fin, comme pour tout le monde. »|« J'aime bien les fins. »
 Kled|DIX JOURS ! DIX JOURS QUE CETTE MONTAGNE EST À MOI ET QUE TU MARCHES DESSUS SANS DEMANDER !|Skaarl a mangé la carte. C'était un ordre.|JE PARS CONQUÉRIR LA MONTAGNE D'À CÔTÉ ! ELLE EST PLUS POLIE !
 KogMaw|Kog'Maw attendre très longtemps. Ventre faire du bruit.|Kog'Maw avoir goûté la tente. Pas bonne. Avoir mangé quand même.|Au revoir ! Kog'Maw partir manger ailleurs. Désolé pour le trou.
 Leblanc|Tu crois vraiment que je pars aujourd'hui ?|Cela fait une semaine que tu passes devant une illusion sans lui adresser la parole.|Je te laisse deviner depuis quand la vraie est à Noxus.
