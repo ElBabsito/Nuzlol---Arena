@@ -46,7 +46,7 @@ with sync_playwright() as p:
     c=mk();pg=boot(c,mkrun(team=['Jinx']));go(pg,6);pg.wait_for_selector('.arn.f-d',timeout=15000);pg.wait_for_timeout(600);pg.mouse.click(300,300);pg.wait_for_selector('#adOk');pg.click('#adOk');pg.wait_for_timeout(2500);r=pg.evaluate("localStorage.getItem('nuzlocke-arena-v2')");pg.screenshot(path=O+'chute.png');ok('chute après la scène',pg.evaluate("!document.getElementById('ov').hidden||!!document.querySelector('.over,.fin')||!JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run||!JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run.team.length"));c.close()
     # mouvements réduits ; victoire inchangée ; images manquantes
     c=mk(reduced_motion='reduce');pg=boot(c,mkrun());go(pg);pg.wait_for_timeout(500);ok('mouvements réduits : direct',pg.evaluate("document.getElementById('ov').hidden") and 'Jinx' not in get(pg)['team']);c.close()
-    c=mk();pg=boot(c,mkrun());go(pg,2);pg.wait_for_timeout(6000);ok('victoire inchangée',get(pg)['log'][0]['r']=='V' and pg.locator('.adt').count()==0);c.close()
+    c=mk();pg=boot(c,mkrun());go(pg,2);pg.wait_for_selector('.arn.f-w',timeout=15000);ok('victoire : sa propre scène (t_victoire)',get(pg)['log'][0]['r']=='V' and pg.locator('.arn.f-d').count()==0);c.close()
     c=mk();c.route('**/skins/**',lambda q:q.abort());c.route('**/art/**',lambda q:q.abort());c.route('**/bouclier-grand.webp',lambda q:q.abort());pg=boot(c,mkrun(bon={'bouclier':1}));go(pg);pg.wait_for_selector('#adOk',timeout=60000);pg.click('#adOk');pg.wait_for_timeout(400);ok('images manquantes',pg.evaluate("document.getElementById('ov').hidden"));c.close()
     ok('aucune erreur '+str(E[:3]),not E);b.close()
 print('t_defaite : %d/%d'%(N[1],N[0]))
