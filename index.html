@@ -1704,7 +1704,7 @@ function evSettle(r,e,won){
 const chainQ=(Q,done)=>{const step=()=>{const f=Q.shift();if(!f)done();else if(VOY.on)f(step);else setTimeout(()=>f===evoRun?passe(()=>f(step),1):f(step),300)};step()};
 
 /* sons : vrais enregistrements CC0 (snd/, voir snd/CREDITS.txt), joués avec Web Audio */
-const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny','pacte','mentor','fil','fil-rang','ar-v','ar-t','ar-d','ar-sort','ar-roi','va','revient','ad-herse','ad-braise','ad-bouclier','as-arc','as-bois','as-chaine','as-metal','as-grave','as-forge'];
+const SNDF=['win','top','lose','cap','start','camp','palier','over','tap','card','jopen','jtab','jclose','team','skin','nick','swap','forge','reroll','amb','vent','feu','flip1','flip2','flip3','flip4','flip5','flip6','shiny','pacte','mentor','fil','fil-rang','ar-v','ar-t','ar-d','ar-sort','ar-roi','ar-foule','va','revient','ad-herse','ad-braise','ad-bouclier','as-arc','as-bois','as-chaine','as-metal','as-grave','as-forge'];
 const JING={win:1,top:1,lose:1,cap:1,start:1,camp:1,palier:1,over:1};
 const SNDA={legend:['top'],summit:['cap','top']};
 let AC=null,AG={},ABUF={},nappe=null,feuN=null,windT=null,campFire=false,jEnd=0,unlocked=false;
@@ -1735,6 +1735,11 @@ function unlock(){if(!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{}
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(unlocked)AC.resume().catch(()=>{})});
 sndInit();
+/* rumeur de l'arène (31/12) : en boucle tant que la herse est ouverte (choix du champion), elle s'efface quand il entre ou quand on quitte l'écran, quel que soit le chemin */
+let fouN=null;const fouSync=()=>{const B=$('ovBody'),c=B.classList,on=!$('ov').hidden&&c.contains('arn')&&c.contains('p1')&&!c.contains('ent');if(!AC)return;const t=AC.currentTime;
+  if(on&&!fouN&&unlocked&&ABUF['ar-foule']){fouN=srcOf('ar-foule',AG.sfx,true);fouN.g.gain.setValueAtTime(0,t);fouN.g.gain.linearRampToValueAtTime(1,t+.9);fouN.s.start(t,Math.random()*12);LG('ar-foule',t)}
+  if(!on&&fouN){const n=fouN;fouN=null;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+.9);n.s.stop(t+1);LG('-ar-foule',t)}};
+{const m=new MutationObserver(fouSync);m.observe($('ov'),{attributes:true,attributeFilter:['hidden']});m.observe($('ovBody'),{attributes:true,attributeFilter:['class']})}
 const buzz=ms=>{if(O.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 
 /* fenêtres */
