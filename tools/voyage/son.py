@@ -12,8 +12,3 @@ def fait(nom,L,pic,g,inv):
         o[:,c]=(bp(x+r,120,480)*1.5*(1-m*.5)+bp(x+r,350,1500)*m**1.5*.9+bp(r,45,130)*1.6)*e
     o*=g/np.abs(o).max();subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar','44100','-ac','2','-i','-','-b:a','112k',f'{D}{nom}.mp3'],input=o.astype(np.float32).tobytes(),check=True)
 fait('va',1.9,.58,.5,0);fait('revient',1.7,.36,.38,1)
-# passe = l'or brûlé : le feu du jeu qui court, sans mélodie
-f=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',D+'feu.mp3','-ac','1','-ar','44100','-f','f32le','-'],capture_output=True).stdout,np.float32).copy();f/=np.abs(f).max();n=int(1.7*sr);t=np.arange(n)/sr;o=np.zeros((n,2));e=np.minimum(1,t/.32)**1.5*np.exp(-np.maximum(0,t-.7)*3.4)*np.clip((1.7-t)/.3,0,1)
-for c in(0,1):
-    r=np.random.default_rng(c).normal(size=n);o[:,c]=(bp(np.resize(f[c*30000:],n),300,5200)*2+bp(r,140,900)*.32+bp(r*(np.repeat(np.random.default_rng(c+5).random(n//60+1)**14,60)[:n]),1200,6500)*1.5)*e
-o*=.42/np.abs(o).max();subprocess.run(['ffmpeg','-y','-loglevel','error','-f','f32le','-ar','44100','-ac','2','-i','-','-b:a','112k',f'{D}passe.mp3'],input=o.astype(np.float32).tobytes(),check=True)
