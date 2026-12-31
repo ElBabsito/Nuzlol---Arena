@@ -6,8 +6,8 @@ CLK=re.search(r'CLK=r"""(.*?)"""',open(R+'/tools/film/film_arene.py').read(),re.
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     for V in VS:
-        men=V in('cote','profond','filet');r=run(8 if not men else 7,bon={});r.pop('ev')
-        c=b.new_context(viewport={'width':W,'height':H},service_workers='block');c.add_init_script(CLK);srv.routes(c,ev=not men,evo=True,ph=TEL,tr=True);c.add_init_script(f"window.__nzPas='{V}';window.__nzMen='{V}'");TEL and c.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('ph'))")
+        men=V=='menus';r=run(8 if not men else 7,bon={});r.pop('ev')
+        c=b.new_context(viewport={'width':W,'height':H},service_workers='block');c.add_init_script(CLK);srv.routes(c,ev=not men,evo=True,ph=TEL,tr=True);c.add_init_script(f"");TEL and c.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('ph'))")
         pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('http://127.0.0.1:8765/index.html');pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1200);pg.mouse.click(5,5);pg.wait_for_timeout(300)
         if not men:pg.click('.evstep');pg.wait_for_timeout(2500)
         A=([(26,'.fb[data-p=team]'),(84,'.pnx,#fClose'),(118,'.fb[data-p=journal]'),(170,'#ovBody .close'),(204,'.fb[data-p=opts]'),(252,'#ovBody .close')] if men else [(28,'#pNo'),(112,'#cur')]);N=A[-1][0]+(34 if men else 78)

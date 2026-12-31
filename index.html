@@ -1580,7 +1580,7 @@ function openMent(){
   const lecon=i=>{if(fin||!el||le===i||q('.p'+i).disabled)return;le=i;SFX.card();mark();carte();speak(i?'corr':'prog',0);sc.nod(4);sc.blue(.5);sc.flare();mx.page(i)};
   qa('[data-t]').forEach(b=>b.onclick=()=>eleve(b.dataset.t));qa('.mnP').forEach(b=>b.onclick=()=>lecon(+b.dataset.l));carte();
   const deja=r.log.some(l=>l.sv==='mentor');if(calm){sc.face(0);speak(deja?'vide':'prem',0)}else later(()=>{sc.nod(-5);speak(deja?'vide':'prem',0)},1300);
-  const done=()=>{const f=()=>{fx.off();sc.off();mx.off();close();render()};if(r.evq&&r.evq.length)passe(()=>{f();evoRun(()=>{})},1);else evFin(f)};
+  const done=()=>{const f=()=>{fx.off();sc.off();mx.off();close();render()};if(r.evq&&r.evq.length)passe(()=>{f();evoRun(eveil)},1);else evFin(f)};
   $('mGo').onclick=()=>{if(fin||le<0)return;fin=true;TM.splice(0).forEach(clearTimeout);B.classList.remove('flip');const f=evMenace(el),w=cwins(el);
     /* effet tout de suite, sauvegardé avant l'animation */
     if(le===0){(r.pb=r.pb||{})[el]=(r.pb[el]|0)+1;if(EVA())evDue(r,{c:el,h:-1})}else if(r.fau)delete r.fau[el];
@@ -2117,23 +2117,17 @@ function passe(change,att){if(VOY.on||!voyOk())return change();VOY.on=1;const B=
   voyRun(.46,.55,a=>{B.style.transform=`scale(${(1+.16*a*a).toFixed(4)})`;const d=Math.min(1,a/.95);fx.draw(a*a*.7,d*d*(3-2*d),Math.max(0,1-Math.max(0,(a-.2)/.75))*1.1,.5,.5)},()=>{net();VOY.mu=1;try{change()}finally{VOY.mu=0}B.style.transformOrigin='50% 50%'},
     a=>{const e=1-Math.pow(1-a,3);if(!$('ov').hidden)B.style.transform=`scale(${(.94+.06*e).toFixed(4)})`;const d=1-Math.min(1,a/.85);fx.draw(.7+.8*(1-Math.pow(1-a,1.8)),d*d*(3-2*d),Math.pow(a,.8)*1.3,.5,.5)},()=>{net();fx.off();VOY.on=0},
     att?w=>{fx.draw(.7+w*.12,1,0,.5,.5);return $('ov').hidden&&w<2}:0)}
-const evFin=f=>{if(isPC())return retour(()=>{f();const c=$('cur');if(c)c.classList.add('pret')});f();setTimeout(gameMenu,200)};
-/* menus : ils s'ouvrent depuis leur bouton et y retournent. MAQUETTE : window.__nzMen = 'cote', 'profond' ou 'filet' */
+const eveil=()=>{const c=$('cur');if(c)c.classList.add('pret')},evFin=f=>{if(isPC())return retour(()=>{f();eveil()});f();setTimeout(gameMenu,200)};
+/* menus (Équipe, Journal, Options) : le panneau grandit depuis son bouton et y retourne (choisi le 31/12). menuOuvre(el, f) : el = le bouton ou le médaillon */
 let MEN=null;
-function menuOuvre(el,f){if(!voyOk())return f();const v=$('ovG');if(v)v.remove();const r=el.getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2;f();const ov=$('ov');if(ov.hidden)return;MEN={X,Y};menuAnim(ov,$('ovBody'),X,Y,.42,false)}
-function menuAnim(ov,B,X,Y,T,inv,fin){const V=window.__nzMen||'cote',m=$('mtn'),W=innerWidth,H=innerHeight,fl=[];B.style.animation='none';let t=0,l=performance.now();
-  if(V==='filet')for(let i=0;i<2;i++){const d=document.createElement('div');d.className='menF';document.body.append(d);fl.push(d)}
-  if(V==='profond'&&!inv){/* le contenu arrive en cascade, du haut vers le bas */let L=[...B.children];for(let k=0;k<4&&L.length<9;k++)L=L.flatMap(e=>{const n=[...e.children].filter(c=>c.offsetWidth&&getComputedStyle(c).position!=='fixed'&&!(c.offsetWidth>W*.98&&c.offsetHeight>H*.98&&!c.children.length));return e.matches('button,svg,canvas,img,p,h2,h3')||n.length<2&&!(n.length&&L.length<3)?[e]:n});
-    const R=L.map(e=>[e,e.getBoundingClientRect()]).filter(z=>z[1].width&&!(z[1].width>W*.98&&z[1].height>H*.9)).sort((a,b)=>a[1].top*2+a[1].left-b[1].top*2-b[1].left);R.forEach(([e],i)=>e.animate([{opacity:0,translate:`0 ${H*.028}px`},{opacity:getComputedStyle(e).opacity,translate:'0 0'}],{duration:320,delay:90+Math.min(i,12)*32,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))}
-  const pas=u=>{const f=u>=1&&!inv;
-    if(V==='cote'){ov.style.transform=f?'':`translateX(${((1-u)*100).toFixed(2)}%)`;m.style.transform=f||u<=0?'':`translateX(${(-u*22).toFixed(2)}%)`}
-    else if(V==='profond'){ov.style.opacity=f?'':Math.min(1,u*1.25);B.style.transformOrigin='50% 50%';B.style.transform=f?'':`scale(${(inv?1.05-.05*u:1).toFixed(4)})`;m.style.transformOrigin=`50% ${m.clientHeight/2}px`;m.style.transform=f||u<=0?'':`scale(${(1+.09*u).toFixed(4)})`}
-    else{const a=Math.min(1,u/.3),b=Math.max(0,(u-.3)/.7),h=H/2*(1-b);ov.style.clipPath=f?'':`inset(${h.toFixed(1)}px 0)`;fl.forEach((d,i)=>d.style.cssText=`width:${a*100}%;left:${50-a*50}%;top:${i?H-h-1:h-1}px;opacity:${b>.8?(1-b)*5:1}`)}};
-  const go=()=>{const n=performance.now();t+=Math.min(40,n-l)/1000;l=n;const a=Math.min(1,t/T),e=inv?1-(a<.5?2*a*a:1-2*(1-a)*(1-a)):V==='filet'?(a<.35?a/.35*.3:.3+.7*(1-Math.pow(1-(a-.35)/.65,2.4))):1-Math.pow(1-a,3);pas(e);if(a>=1||!ov.isConnected){pas(inv?0:1);m.style.transform=m.style.transformOrigin='';fl.forEach(d=>d.remove());return fin&&fin()}requestAnimationFrame(go)};pas(inv?1:0);requestAnimationFrame(go)}
+function menuOuvre(el,f){if(VOY.on)return;const r=el&&el.getBoundingClientRect(),v=$('ovG');if(v)v.remove();if(!voyOk()||!r||!r.width)return f();const X=r.left+r.width/2,Y=r.top+r.height/2;f();const ov=$('ov');if(ov.hidden)return;MEN={X,Y};menuAnim(ov,$('ovBody'),X,Y,.36,false)}
+function menuAnim(ov,B,X,Y,T,inv,fin){B.style.animation='none';B.style.transform='';const r=B.getBoundingClientRect();B.style.transformOrigin=`${X-r.left}px ${Y-r.top}px`;let t=0,l=performance.now();
+  const pas=u=>{const f=u>=1&&!inv;B.style.transform=f?'':`scale(${(.06+.94*u).toFixed(4)})`;B.style.opacity=f?'':Math.min(1,u*2.2);ov.style.opacity=f?'':Math.min(1,u*3);if(f)B.style.transformOrigin=''};
+  const go=()=>{const n=performance.now();t+=Math.min(40,n-l)/1000;l=n;const a=Math.min(1,t/T),fini=a>=1||!ov.isConnected||!inv&&ov.hidden;pas(fini?(inv?0:1):inv?1-a*a:1-Math.pow(1-a,2.6));if(fini)return fin&&fin();requestAnimationFrame(go)};pas(inv?1:0);requestAnimationFrame(go)}
 /* fermeture : une copie figée du menu retourne dans son bouton, le vrai est déjà fermé (rien n'attend l'animation) */
 function menuFerme(){const m=MEN;MEN=null;const ov=$('ov');if(!m||!voyOk()||ov.hidden)return;const g=ov.cloneNode(true),A=ov.querySelectorAll('canvas'),C=g.querySelectorAll('canvas');A.forEach((c,i)=>{try{C[i].getContext('2d').drawImage(c,0,0)}catch(e){}});
   const S=ov.querySelectorAll('*'),G=g.querySelectorAll('*');S.forEach((e,i)=>{if(e.scrollTop)G[i].dataset.st=e.scrollTop});g.id='ovG';g.style.pointerEvents='none';$('ovBody').style.animation='';g.classList.add('men-g');document.body.append(g);G.forEach(e=>{if(e.dataset.st)e.scrollTop=+e.dataset.st});
-  setTimeout(()=>{if(!ov.hidden)g.remove()},0);menuAnim(g,g.firstElementChild,m.X,m.Y,.3,true,()=>g.remove())}
+  setTimeout(()=>{if(!ov.hidden)g.remove()},0);menuAnim(g,g.firstElementChild,m.X,m.Y,.26,true,()=>g.remove())}
 function playMenu(){
   const r=S.run;if(!r.team.length)return;
   if(capLeft(r)>0)return capture();
@@ -2414,7 +2408,7 @@ function afterGame(){
 function postCapture(){
   const r=S.run;if(!r)return true;
   if(!r.team.length){archive('fall');const c=r.dead[0]&&r.dead[0].c;SFX.over();modal('Run terminé',c,'Chute en montagne','Bilan : '+games(r)+' game(s) sur '+SUMMIT+', '+r.wins+' victoire(s), '+r.caps+' capture(s).',[{t:'Nouveau run',cls:'big',f:()=>{S.run=null;save();render()}}]);return true}
-  if(campDue(r)){if(resv(r).length){setTimeout(openCamp,350);return true}(r.camps=r.camps||[]).push(games(r));save();render()}
+  if(campDue(r)){if(resv(r).length){if(VOY.on)openCamp();else setTimeout(()=>passe(openCamp,1),350);return true}(r.camps=r.camps||[]).push(games(r));save();render()}
   return false;
 }
 /* scene (30/12) : dans l'arène, tout est enregistré d'abord, puis scene(suite, gain) joue la sortie du champion */
@@ -3356,7 +3350,7 @@ function pcTeamR(){
   const el=$('pcTeam'),r=S.run;if(!r||!r.team.length||!isPC()){el.innerHTML='';return}
   el.innerHTML=r.team.map(c=>{const K=ko(c),f=K?FMAX:fat(c),D=sulky(c)&&!K;
     return `<div class="pcw"><button class="pcm${K?' ko':f?' hot':''}${D?' sulk':''}" data-c="${esc(c)}"${f&&!K?` style="--h:${f/FMAX}"`:''} aria-label="${esc(dn(c))}, ${esc(bld(c))}${K?acc(c,', surmené'):f?', '+flT(f):''}${D?acc(c,', délaissé'):''} : ouvrir sa fiche"><span class="med">${img(c,skr(r,c))}</span>${f?`<span class="pcf">${flm(f,K)}</span>`:''}</button>${D?`<span class="pcdl">${acc(c,'Délaissé')}</span>`:''}<span class="pctt"><b>${esc(dn(c))}</b>${pill(bld(c))}</span></div>`}).join('');
-  el.querySelectorAll('.pcm').forEach(b=>b.onclick=()=>{if(!$('ov').hidden&&!pcClosable())return;pcCloseAll();SFX.team();openFiche(b.dataset.c)});
+  el.querySelectorAll('.pcm').forEach(b=>b.onclick=()=>{if(!$('ov').hidden&&!pcClosable())return;pcCloseAll();SFX.team();menuOuvre(b,()=>openFiche(b.dataset.c))});
 }
 /* survol d'une game du sentier : bulle */
 $('mtnIn').addEventListener('pointerover',e=>{
@@ -3378,8 +3372,8 @@ const pcFree=()=>(!pcOv()&&!pcSouv())||pcClosable();
 function pcKey(k){
   if(VOY.on)return;/* pendant le voyage, rien d'autre ne s'ouvre */
   if(k!==' '&&pcOv()&&pcCls()==='escr'){const b=$('pvZ')||$('pvQ')||$('pvX');if(b)b.click();return}/* écran « Évolutions » : Échap ou Tab referme l'image, l'animation, puis l'écran */
-  if(k==='Tab'){if(pcOv()&&/^[pt]scr$/.test(pcCls())){close();return}if(S.run&&pcFree()){pcCloseAll();openTeam()}return}
-  if(k==='Escape'){if(pcOv()&&pcCls()==='cscr'){CPS&&CPS.esc();return}if(pcOv()&&pcCls()==='pscr'&&pnShut())return;if(pcIsOpts()){close();return}if(S.run&&pcFree()){pcCloseAll();openOpts()}return}
+  if(k==='Tab'){if(pcOv()&&/^[pt]scr$/.test(pcCls())){close();return}if(S.run&&pcFree()){pcCloseAll();menuOuvre(document.querySelector('.fb[data-p=team]'),openTeam)}return}
+  if(k==='Escape'){if(pcOv()&&pcCls()==='cscr'){CPS&&CPS.esc();return}if(pcOv()&&pcCls()==='pscr'&&pnShut())return;if(pcIsOpts()){close();return}if(S.run&&pcFree()){pcCloseAll();menuOuvre(document.querySelector('.fb[data-p=opts]'),openOpts)}return}
   if(k===' '&&FL&&FL.live()&&!FL.all()){FL.next();return}
   if(k===' '){if(pcOv()||pcSouv()){const x=pcOv()&&pcCls()==='rc'&&$('ovBody').querySelector('.arx');if(x&&pcClosable())return x.click();if(pcClosable()){pcCloseAll();SFX.tap()}return}
     const c=$('cur'),m=$('mtn');if(c){m.style.scrollBehavior='smooth';m.scrollTop=Math.max(0,c.offsetTop-m.clientHeight*.55)}}
@@ -3527,7 +3521,7 @@ html.ph .plq{--p:min(100vw/1500,100vh/680)}.plq.nc{left:0}
 .ov.plo.apres{backdrop-filter:none;background:none}.apres::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(5,8,16,.5),rgba(5,8,16,.8));animation:apv .7s backwards;transition:opacity .5s}.apres.bye::before{opacity:0}@keyframes apv{from{opacity:0}}.apres .plq{animation:none}.apres .pcd{animation:none}.apres .pcd .vue{position:absolute;inset:0;width:100%;height:100%;z-index:1}.apres .plq>.bg,.apres .plq>.pnr{animation:apl .55s .3s cubic-bezier(.3,.9,.3,1) both}@keyframes apl{from{opacity:0;transform:translateX(calc(-190*var(--p))) scaleX(.62)}}
 .apres .plq h2,.apres .plq .tp,.apres .plq .nt,.apres .plq .row2{animation:apt .4s .58s both}@keyframes apt{from{opacity:0;translate:0 calc(14*var(--p))}}.apres .plq .g{animation-delay:calc(.75s + var(--i)*.16s)}.apres .plq .cr{position:relative;z-index:6}.apres .plq>.tx{z-index:5}
 .adt.vic{bottom:calc(148*var(--b))}.adt.low.vic::before{display:block;left:32%;right:32%;top:-30%;bottom:-20%;background:radial-gradient(ellipse,rgba(5,7,14,.62),transparent 70%)}.adt.vic h2{font-size:calc(64*var(--b))}.adt.vic p{font-size:calc(38*var(--b));margin:0}html.ph .adt.vic h2{font-size:calc(56*var(--b))}
-#voy{position:fixed;inset:0;width:100%;height:100%;z-index:40}#mtn{will-change:auto}#pcTeam,#fab,#pcTip{transition:opacity .25s}.voy #pcTeam,.voy #fab,.voy #pcTip{opacity:0}.voy #mtn{will-change:transform}.men-g *{animation:none!important;transition:none!important}.menF{position:fixed;z-index:12;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#F3DE9E 12%,#FFF3CC 50%,#F3DE9E 88%,transparent);box-shadow:0 0 16px 3px rgba(230,190,100,.75)}.flyc{position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none}.flyo{position:fixed;z-index:42;pointer-events:none}.flyo svg{width:100%;height:100%;display:block;margin:0}
+#voy{position:fixed;inset:0;width:100%;height:100%;z-index:40}#mtn{will-change:auto}#pcTeam,#fab,#pcTip{transition:opacity .25s}.voy #pcTeam,.voy #fab,.voy #pcTip{opacity:0}.voy #mtn{will-change:transform}.men-g *{animation:none!important;transition:none!important}.flyc{position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none}.flyo{position:fixed;z-index:42;pointer-events:none}.flyo svg{width:100%;height:100%;display:block;margin:0}
 .sac{position:relative;z-index:1;width:max(50px,8.4vh);height:max(50px,8.4vh);min-height:0;padding:0;border:0;background:none;filter:drop-shadow(0 4px 8px #000);transition:filter .2s}.sac svg{display:block;width:100%;height:100%;overflow:visible}.sac:hover,.sac.hot{filter:drop-shadow(0 0 14px rgba(255,205,110,.75))}
 .sac b{position:absolute;right:-6%;bottom:-6%;min-width:1.55em;height:1.55em;padding:0 .2em;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font:700 max(14px,1.9vh)/1 Inter,sans-serif;color:#F6E3AE;background:#111A2E;border:1.5px solid #C8A85A}.sac.neg b{background:#5E1510;border-color:#E0675E;color:#FFD9D2}html.ph .sac{width:66px;height:66px}html.ph .sac b{font-size:18px}
 .sac .s1,.sac.op .s0{visibility:hidden}.sac.op .s1{visibility:visible}body:has(.ov.renc:not([hidden])) .bres{visibility:hidden}/* sous une grande scène : pas redessinée */

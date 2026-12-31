@@ -42,17 +42,43 @@ with sync_playwright() as p:
     for n in (2,5):
         c=mk();pg=boot(c,mkrun(g=8));go(pg,n);pg.wait_for_selector('#adOk',timeout=60000);pg.click('#adOk');pg.wait_for_timeout(120);ok(f'place {n} : retour en voyage',pg.evaluate("!!document.getElementById('voy')"));repos(pg)
         ok(f'place {n} : montagne, nouvelle case en vue',pg.evaluate(ferme) and net(pg) and vue(pg) and pg.inner_text('#cur').split()[-1]=='9');ok(f'place {n} : une seule game comptée',get(pg)['wins']+get(pg)['losses']==8);c.close()
-    # un écran suit : pas de détour par la montagne
-    for nom,r,n in (('capture',mkrun(g=9),2),('dernier champion',mkrun(team=['Jinx']),6),('sommet',mkrun(g=50),2)):
-        c=mk();pg=boot(c,r);go(pg,n);pg.wait_for_selector('#adOk',timeout=60000);pg.click('#adOk');pg.wait_for_timeout(120);ok(nom+' : direct',not pg.evaluate("!!document.getElementById('voy')"));pg.wait_for_timeout(2500);ok(nom+' : écran suivant ouvert',not pg.evaluate(ferme) and net(pg));c.close()
+    # un écran suit : la brume, sans revoir la montagne entre les deux
+    def suite(nom,r,n,cl,evo=False):
+        c=mk(evo=evo);pg=boot(c,r);go(pg,n);pg.wait_for_selector('#adOk',timeout=60000);pg.click('#adOk');vu=[]
+        for _ in range(60):
+            vu.append(tuple(pg.evaluate("()=>[!!document.getElementById('voy'),document.getElementById('ov').hidden,document.getElementById('ovBody').classList[0]]")));pg.wait_for_timeout(50)
+        try:pg.wait_for_function("!document.getElementById('voy')&&!document.getElementById('ov').hidden",timeout=20000);vu.append((False,False,pg.evaluate("document.getElementById('ovBody').classList[0]")))
+        except Exception:pass
+        ok(f'{nom} : dans la brume, sans montagne nue',vu[0][0] and not any(not v and h for v,h,_ in vu) and vu[-1][2]==cl and net(pg));pg.screenshot(path=f'{O}{nom}.png');c.close()
+    r=mkrun();k=sum(l['c']=='Jinx' and l['r']=='V' for l in r['log']);r['pb']['Jinx']=2-k
+    suite('capture',mkrun(g=9),2,'sel');suite('evolution',r,2,'escr',True);suite('sommet',mkrun(g=50),2,'plq');suite('chute',mkrun(team=['Jinx']),6,'plq');suite('camp',mkrun(g=10,caps=3,reserve=['Ahri','Lux'],camps=[]),2,'cscr')
     # capture en attente au clic : direct ; rechargement en plein voyage ; mouvements réduits
     c=mk();r=mkrun(g=10,caps=2);r.pop('ar');pg=boot(c,r);ok('capture en attente : ouverte sans voyage',not pg.evaluate(ferme) and not pg.evaluate("!!document.getElementById('voy')"));c.close()
     c=mk();r=mkrun();r.pop('ar');pg=boot(c,r);L=len(get(pg)['log']);pg.click('#cur');pg.wait_for_timeout(300);pg.reload();pg.wait_for_timeout(1200);ok('rechargement en plein voyage',net(pg) and len(get(pg)['log'])==L);c.close()
     c=mk(reduced_motion='reduce');r=mkrun();r.pop('ar');pg=boot(c,r);pg.click('#cur');pg.wait_for_timeout(100);ok('mouvements réduits : direct',not pg.evaluate("!!document.getElementById('voy')") and pg.locator('.arn').count()==1);pg.click('.arx');pg.wait_for_timeout(100);ok('mouvements réduits : fermé',pg.evaluate(ferme));c.close()
-    # rencontre : l'icône mène au pacte, puis l'arène
-    c=mk(ev=True);r=mkrun(g=8);r.pop('ar');r.pop('ev',None);pg=boot(c,r);pg.wait_for_selector('.evstep');pg.click('.evstep');pg.wait_for_function("!!document.getElementById('voy')");repos(pg);ok('pacte ouvert',pg.locator('#pNo').count()==1 and net(pg));pg.screenshot(path=O+'pacte.png');pg.click('#pNo');pg.wait_for_timeout(1500);ok('puis l arène',pg.locator('.arn').count()==1);pg.click('.arx');pg.wait_for_timeout(100);repos(pg);ok('retour après la rencontre',pg.evaluate(ferme) and net(pg));c.close()
+    # rencontre : la case mène à la rencontre, puis retour à la montagne, case éveillée, et c'est le joueur qui va à l'arène
+    for w,h,ph in ((1600,900,0),(1280,577,1)):
+        for bt in ('#pNo','#pOk'):
+            c=mk(w,h,bool(ph),ev=True);r=mkrun(g=8);r.pop('ar');r.pop('ev',None);pg=boot(c,r);pg.wait_for_selector('.evstep');t=f'{w} {bt} : ';pg.evaluate("document.getElementById('cur').click()");pg.wait_for_timeout(100);repos(pg);ok(t+'la case mène d abord au pacte',pg.locator('#pNo').count()==1 and net(pg))
+            pg.click(bt);pg.wait_for_function(ferme,timeout=15000);repos(pg);ok(t+'retour à la montagne',net(pg) and pg.locator('.evstep').count()==0 and pg.locator('#cur.pret').count()==1 and vue(pg));pg.wait_for_timeout(2500);ok(t+'rien ne s ouvre tout seul',pg.evaluate(ferme))
+            pg.click('#cur');pg.wait_for_timeout(100);repos(pg);ok(t+'un clic, et c est l arène',pg.locator('.arn.p1').count()==1 and pg.evaluate("document.getElementById('ov').hidden")==False);c.close()
+    c=mk(ev=True);r=mkrun(g=11);r.pop('ar');r.pop('ev',None);r['camps']=[10];r['caps']=3;pg=boot(c,r);pg.click('.evstep');pg.wait_for_timeout(100);repos(pg);pg.click('#dNo');pg.wait_for_function(ferme,timeout=15000);repos(pg);ok('défi refusé : montagne, case éveillée',pg.locator('#cur.pret').count()==1);pg.reload();pg.wait_for_timeout(1200);pg.click('#cur');pg.wait_for_timeout(100);repos(pg);ok('après rechargement : arène',pg.locator('.arn').count()==1);c.close()
+    # menus : ouverts et refermés de toutes les façons
+    pose="()=>{const o=document.getElementById('ov'),b=document.getElementById('ovBody');return !document.getElementById('ovG')&&!o.style.opacity&&!b.style.transform&&!b.style.opacity}"
+    def calme(pg):
+        try:pg.wait_for_function(pose,timeout=15000);pg.wait_for_timeout(60);return pg.evaluate(pose)
+        except Exception:return False
+    for w,h,ph in ((1280,720,0),(2560,1440,0),(1280,577,1)):
+        c=mk(w,h,bool(ph));r=mkrun();r.pop('ar');pg=boot(c,r);t=f'menus {w} : '
+        for nom,ou,fe in (('équipe','.fb[data-p=team]','.pnx'),('journal','.fb[data-p=journal]','#ovBody .close'),('options','.fb[data-p=opts]','#ovBody .close'),('médaillon','.pcm','.pnx')):
+            pg.locator(ou).first.click();z=pg.evaluate("document.getElementById('ovBody').style.transform");pg.wait_for_timeout(100);z2=calme(pg) and not pg.evaluate(ferme);pg.screenshot(path=f'{O}{w}-{nom}.png');q=pg.evaluate("()=>{const r=document.getElementById('ovBody').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}")
+            ok(t+nom+' ouvert',z.startswith('scale') and z2 and q[0]>=-1 and q[2]<=w+1);pg.locator(fe).first.click();ok(t+nom+' fermé tout de suite',pg.evaluate(ferme));ok(t+nom+' : rien ne traîne',calme(pg))
+        if not ph:
+            for k in ('Tab','Tab','Escape','Escape','Tab',' ','Escape','Tab','Tab','Tab'):pg.keyboard.press(k);pg.wait_for_timeout(60)
+            ok(t+'touches rapides',calme(pg) and not pg.evaluate(ferme) and pg.locator('#ovBody.pscr').count()==1)
+        c.close()
     # camp : retour à la montagne
-    c=mk();r=mkrun(g=11,camps=[],reserve=['Ahri','Lux']);r.pop('ar');r['caps']=3;pg=boot(c,r);pg.wait_for_timeout(1200);ok('camp ouvert',pg.locator('#campGo').count()==1 and net(pg));pg.screenshot(path=O+'camp.png')
+    c=mk();r=mkrun(g=11,camps=[],reserve=['Ahri','Lux']);r.pop('ar');r['caps']=3;pg=boot(c,r);pg.wait_for_selector('#campGo',timeout=20000);repos(pg);pg.wait_for_timeout(300);ok('camp ouvert',pg.locator('#campGo').count()==1 and net(pg));pg.screenshot(path=O+'camp.png')
     if pg.locator('#campGo').count():pg.click('#campGo');pg.wait_for_timeout(150);ok('camp : retour en voyage',pg.evaluate("!!document.getElementById('voy')"));repos(pg);ok('camp refermé',pg.evaluate(ferme) and net(pg) and get(pg)['camps']==[10])
     c.close()
     c=mk();r=mkrun();r.pop('ar');pg=boot(c,r);pg.click('#cur');repos(pg);pg.click('.arx');pg.wait_for_timeout(100);repos(pg);z=[x[0] for x in pg.evaluate("window.__nzSnd")];ok('sons '+str(z[-4:]),'va' in z and 'revient' in z and z.count('tap')==2);c.close()

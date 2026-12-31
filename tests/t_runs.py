@@ -188,7 +188,9 @@ def run_one(pg,seed,vp):
                 s0=st(pg);bd=(s0.get('build') or {}).get(c,'');shy=bool((s0.get('shiny') or {}).get(c));stats['builds']=stats.get('builds',0)+1
                 if not bd or pg.inner_text('#fBuild')!=bd:fails.append(f'build {c} {bd}')
                 if (pg.locator(f'.pnw.leg[data-c={c}]').count()==1)!=(wp>=7):fails.append(f'légende {c} w={wp}')
-                if pg.locator('.pnk.y').count()!=1+(wp>=2)+(wp>=3)+(wp>=5)+(wp>=7):fails.append(f'rangs {c} w={wp}')
+                nr=1+(wp>=2)+(wp>=3)+(wp>=5)+(wp>=7)
+                try:pg.wait_for_function("n=>document.querySelectorAll('.pnk.y').length===n",arg=nr,timeout=9000)  # un rang tout juste gagné s'allume après le filet d'or
+                except Exception:fails.append(f"rangs {c} w={wp} vus={pg.locator('.pnk.y').count()}")
                 if (pg.locator(f'.pnw.ko[data-c={c}]').count()==1)!=bool(len(r['team'])>1 and ko.get(c)):fails.append(f'épuisé {c}')
                 if rnd.random()<.5:
                     pg.click('#pnB');used=(s0.get('bchg') or {}).get(c,0);can=wp>=5 or (wp>=2 and not used) or shy
