@@ -11,8 +11,8 @@ with sync_playwright() as p:
         c=b.new_context(viewport=dict(width=w,height=h),service_workers='block',**k);srv.routes(c,ev=False);c.route('**/index.html',lambda q:q.fulfill(status=200,content_type='text/html',body=HT));c.add_init_script('window.__nzSnd=[]')
         if ph:c.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('ph'))")
         if sans:c.route('**/lettres.json*',lambda q:q.fulfill(status=404,body=''))
-        pg=c.new_page();pg.on('pageerror',lambda e:E.append(str(e)));pg.goto('http://127.0.0.1:8765/index.html');r=run(g);r.pop('ev',None);r['gone']=list(gone);r['team']=[x for x in r['team'] if x not in gone]
-        pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1500);pg.mouse.click(5,5);pg.wait_for_timeout(200);return c,pg
+        pg=c.new_page();pg.on('pageerror',lambda e:E.append(str(e)));pg.goto('http://127.0.0.1:8765/index.html');r=run(g);r.pop('ev',None);r['team']=[x for x in r['team'] if x not in gone]
+        pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1500);pg.mouse.click(5,5);pg.wait_for_timeout(1500);pg.evaluate("g=>{window.__g=g;window.__E('S.run.gone=window.__g;save()')}",list(gone));return c,pg
     get=lambda pg:pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')).run")
     ouvre=lambda pg:(pg.wait_for_timeout(300),pg.locator('.dpt').count() or pg.evaluate("window.__E('goneMsg()')"),pg.wait_for_selector('.dpt canvas',timeout=9000),pg.wait_for_function("window.__nzSnd.some(x=>x[0]==='depart')||1"))
     ferme=lambda pg:pg.wait_for_function("document.getElementById('ov').hidden",timeout=20000)
