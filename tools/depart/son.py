@@ -12,3 +12,11 @@ while q<5.1:
     d=np.interp(q,[0,VA,BORD,FIN],[1,1,.6,.07]);co=np.interp(q,[0,VA,BORD,FIN],[3600,3600,2200,600]);g=d*(1 if q>VA else .45)
     s.add(q,fondu(lp(hp(vit(gr,(.92 if n%2 else 1.06)*.8),500),co),.02,.08),.13*g,.18);s.add(q+.07,lp(vit(fe,.62+.05*(n%3)),co),.075*g,.2);n+=1;q+=.78 if q>VA else 1.1
 s.fin('depart',0,1.15,.6,1.2)
+# la lettre qu'on ouvre (dépliage, classes .dpf) : frôlement, sceau qui cède (0,6), pli vers la droite (0,8 à 1,35), pli vers le bas (1,4 à 2)
+s=Son(2.8);o=load('jopen');s.add(.05,hp(vit(j,.95),400),.3)
+n=int(.05*sr);u=np.arange(n)/sr
+for at,g in((.6,.6),(.622,.35),(.66,.18)):s.add(at,bp(s.r.normal(size=n),900,4200)*np.exp(-u*150),g)
+s.add(.6,vit(brut('100-cc0-metal-and-wood-sfx/x/wood_hit_09.ogg'),1.5)[:int(.12*sr)],.22)
+for at,v,g,pn in((.8,.8,.6,.35),(1.06,1.05,.42,.45),(1.4,.72,.65,0),(1.72,.95,.5,-.1)):s.add(at,hp(vit(j,v),220),g,pn)
+s.add(.82,hp(vit(o,.9),300)[:int(.7*sr)],.25,.2);s.add(1.44,hp(vit(o,.78),260)[:int(.8*sr)],.28)
+s.fin('lettre',0,2.1,.6,.4)
