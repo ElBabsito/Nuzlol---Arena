@@ -19,20 +19,17 @@ def src(k):
         x=dec(I+'/crowd_shouting_0.ogg' if k==0 else glob.glob(f'{I}/**/* - {k:02} - *.mp3',recursive=True)[0],2);_S[k]=sans_sifflets(x)/np.abs(x).max()
     return _S[k]
 vent,feu=load('vent'),load('feu');ARR,CR1=3.35,4.35
+def herse(o,rng):# de 0,15 à 1,55 : chaînes lourdes, fer sur la pierre
+    G=dict(globals());sys_a=sys.argv;sys.argv=['',I,O,'rien'];exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../herse/son.py')).read().replace('../victoire/foule.py',os.path.abspath(__file__)),G);sys.argv=sys_a
+    z=G['Son'](2.4);z.leve(.15,1.55,.75);n=min(len(o),z.N);o[:n]+=z.o[:n]*1.25
 def fait(nom,L,roi):
     rng=np.random.default_rng(5);N=int(L*sr);t=np.arange(N)/sr;o=np.zeros((N,2));c=np.zeros((N,2));r=np.zeros((N,2))
     def add(b,at,x,g=1,pan=0):k=int(at*sr);x=x[:max(0,N-k)];b[k:k+len(x),0]+=x*g*(1-max(0,pan));b[k:k+len(x),1]+=x*g*(1+min(0,pan))
     # gradins : passage k du fichier, l'instant s de la source tombe sur at ; v = vitesse (< 1 : voix plus graves, foule plus grande)
     def foule(b,k,s,at,v,g,env,flip=0):
         x=src(k);q=(t-at)*v+s;p=np.arange(len(x))/sr;y=np.stack([np.interp(q,p,x[:,j^flip],0,0) for j in(0,1)],1);b+=y*g*np.interp(t,*zip(*env))[:,None]
-    def cran(at,g):
-        n=int(.2*sr);u=np.arange(n)/sr;f=rng.uniform(170,240);x=bp(rng.normal(size=n),700,2400)*np.exp(-u*70)*.8
-        for z,a,d in((1,.5,24),(2.76,.3,32),(4.1,.12,46)):x+=a*np.sin(6.283*f*z*u+rng.uniform(0,6))*np.exp(-u*d)
-        add(o,at,x,g,rng.uniform(-.35,.35))
-    # la scène d'avant, inchangée : herse, souffle de la carte, braseros
-    n=int(1.45*sr);u=np.linspace(0,1,n);add(o,.14,bp(rng.normal(size=n),50,170)*np.sin(np.pi*u)**.5,.9)
-    for i in range(10):cran(.2+i*.133,.12+.008*i)
-    cran(1.55,.26)
+    # la scène : herse (la même que tools/herse/son.py), souffle de la carte, braseros
+    herse(o,rng)
     n=int(2.5*sr);u=np.linspace(0,1,n);e=u**2.2*np.exp(-np.maximum(0,u-.72)*9)
     for w,pn in((0,-.4),(1,.4)):x=np.resize(vent[w*30000:],n);add(o,1.15,(bp(x,160,600)*(1-u)+bp(x,300,1500)*u)*e,.8,pn)
     def souffle(at,d,g):
