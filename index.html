@@ -2272,7 +2272,7 @@ function burn(U,p,o,fz){const D=U.px,I=U.I.data,T=U.th,w=U.w,h=U.h,n=w*h;for(let
   const A={h,l,hx:0,fin,skip};init();return A}
 /* ===== VICTOIRE DANS L'ARÈNE (30/12) : la herse se lève, la carte vient tout droit du fond de l'arène, en ombre, jusqu'à nous ; les braseros s'emballent à son passage ;
    1ère place : la couronne s'enfile sur le coin droit de la carte (bord avant devant, ouverture et bord arrière derrière), puis se relève avant de partir, sous une pluie d'étincelles. o = {top, n (nom et phrase, sans gain), gain}. Avec un gain, la carte et la couronne glissent jusqu'au petit message (arFond).
-   Un clic passe la scène. Repère : 1344 x 756. Instants partagés avec les sons ar-sort et ar-roi (tools/victoire/son.py) */
+   Un clic passe la scène. Repère : 1344 x 756. Instants partagés avec les sons ar-sort et ar-roi (tools/victoire/foule.py) */
 const ARS={VOL:1.15,ARR:3.35,CR0:3.25,CR1:4.35,END:[3.9,6.15]};let arFond=null;
 function sortie(B,tx,o,done){
   const R=Math.random,lerp=(a,b,u)=>a+(b-a)*u,sm=(a,b,q)=>{q=Math.max(0,Math.min(1,(q-a)/(b-a)));return q*q*(3-2*q)},Q=1.5,CW=226,CH=350,CX=672,SEUIL=.7,ZF=o.gain?1.24:PH?.98:1.1,YF=o.gain?(o.top?372:352):PH?262:292,{VOL,ARR,CR0,CR1}=ARS,END=ARS.END[o.top?1:0],P=[],BK=[];
