@@ -3,7 +3,7 @@ import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(H));N=sys.argv[1]
-NOMS={'1':['choc1','choc2','choc3','cad1','cad2','cad3','ent1','ent2','ent3'],'2':['filet1','filet2','fil','tente','piment','boussole','piece','pieces','marchand']}[N]
+NOMS={'1':['choc1','choc2','choc3','cad1','cad2','cad3','ent1','ent2','ent3'],'2':['filet1','filet2','fil','tente','piment','boussole','piece','pieces','marchand'],'sac':['ferme','ouvert']}[N]
 I=np.asarray(Image.open(f'{H}/src/planche-{N}.jpg').convert('RGB')).astype(float);h,w=I.shape[:2];bg=np.median(I[:12].reshape(-1,3),0)
 m=np.minimum(I[...,0],I[...,2])-I[...,1];m0=min(bg[0],bg[2])-bg[1];a=1-np.clip((m/m0-.07)/.86,0,1)
 C=(I-(1-a[...,None])*bg)/np.maximum(a[...,None],.08)
@@ -16,6 +16,11 @@ FINS={'filet1':(1.17,.74),'filet2':(1.36,.5),'fil':(1.38,.5)} if N=='2' else {}
 b=nd.binary_dilation(a<.985,iterations=2);C=np.clip(C,0,255);r,g,u=C[...,0],C[...,1],C[...,2];bleu=u>r*1.25;so=np.clip((95-g)/45,0,1);r1=np.minimum(r,g*1.55+10);r=r*(1-so)+r1*so;u=np.where(bleu,u,np.minimum(u,g*.86+4));cl=np.clip((g-150)/40,0,1);r=r*(1-cl)+np.minimum(r,g*1.07+3)*cl;u=np.where((cl>0)&~bleu,np.minimum(C[...,2],g*(.86+.06*cl)+4),u)
 C=np.where(b[...,None],np.dstack([r,g,u]),C);C=np.clip(C,0,255);a[a<.05]=0
 A=np.dstack([C,a*255]).astype(np.uint8)
+if N=='sac':   # python3 icones.py sac : les deux états, même cadre et même échelle (ils se superposent)
+    g=w//2;B=[A[:,:g],A[:,g:]];bb=[Image.fromarray(q).getchannel('A').point(lambda v:255*(v>12)).getbbox() for q in B];T=[q[2]-q[0] for q in bb];hh=max(q[3] for q in bb)-min(q[1] for q in bb);y0=min(q[1] for q in bb);L=max(T);z=250/max(L,hh)
+    for q,c,n in zip(B,bb,NOMS):
+        cx=c[0];im=Image.fromarray(q[y0:y0+hh,cx:min(cx+L,q.shape[1])]).convert('RGBa');im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS).convert('RGBA');o=Image.new('RGBA',(256,256));o.paste(im,((256-round(L*z))//2,(256-im.height)//2));o.save(f'{R}/img/ic/sac-voyage-{n}.webp',quality=90,method=6);print(n,c,im.size)
+    sys.exit()
 # chaque morceau va dans la case qui contient son centre (rien n'est coupé)
 L,n=nd.label(a>.05,np.ones((3,3)));ctr=nd.center_of_mass(a>.05,L,range(1,n+1));S=nd.sum(a>.05,L,range(1,n+1));case=np.full(n+1,-1)
 for i,(y,x) in enumerate(ctr):
