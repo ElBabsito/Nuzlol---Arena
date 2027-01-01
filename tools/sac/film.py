@@ -19,7 +19,7 @@ with sync_playwright() as p:
     CL={float(a):b for a,b in (z.split('=',1) for z in os.environ['NZC'].split(';'))} if os.environ.get('NZC') else {3:h('Brand'),4.6:'#zkU',7.4:o('ent3'),8.8:h('Yasuo'),10:h('Leona'),11.4:'#zkU',14.2:o('cad1'),15.6:h('Garen'),17:o('choc3'),18.6:'#zkU',21.6:o('bouclier'),23.2:'#zkQ'};CL={k:(o(v[2:]) if v[:2]=='o:' else h(v[2:]) if v[:2]=='h:' else v) for k,v in CL.items()};CL={int(k*30):v for k,v in CL.items()}
     for i in range(N):
         pg.evaluate("__step(1000/30)")
-        if i==(8 if MODE=='film' else 2):pg.evaluate('window.__E(`openZak(()=>{close();render()})`)')
+        if i==(8 if MODE=='film' else 2):pg.evaluate('window.__E(`openZak(()=>{close();render()},'+os.environ.get('NZM','0')+')`)')
         if 8<i<60:pg.wait_for_timeout(40)
         if i in CL:pg.click(CL[i],force=True,timeout=3000)
         if i in K:open(f'{d}/{i:04}.jpg','wb').write(base64.b64decode(cd.send('Page.captureScreenshot',{'format':'jpeg','quality':93})['data']))
