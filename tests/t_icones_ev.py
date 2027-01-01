@@ -1,3 +1,4 @@
+import json
 # Icônes d'événements (images peintes du 23/12, planches 1 et 2, PC) : fichiers, bonne image sur chaque écran, ni rond ni cadre, rien ne dépasse, hors connexion
 import os
 from PIL import Image
@@ -70,12 +71,12 @@ with sync_playwright() as p:
         pg.click('#gW'); pg.wait_for_timeout(350); chk('PERCÉ LE BROUILLARD' in pg.inner_text('#ovBody').upper() and pg.locator('.g.fog').count() == 1, f'{T} brouillard gagné')
         put(mk(3, ev={'g': 4, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Vi', 'Zed', 'Lux'], 'vb': {}})); pg.evaluate("voyOut('Vi')"); pg.wait_for_timeout(150); good(pg, '.stagS', ['voyageur'], 34, f'{T} voyageur', W, H, False)
         for win in (True, False):
-            put(mk(4)); cur(); good(pg, '.dfp.p0 .sk', ['relance'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise facile', W, H); good(pg, '.dfp.p1 .sk', ['bouclier'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise difficile', W, H); pg.locator('.dfp').first.click(); pg.click('#dOk'); pg.wait_for_timeout(1500)
+            put(mk(4)); cur(); ob = json.loads(pg.evaluate("localStorage.getItem('nuzlocke-arena-v2')"))['run']['ev']['o'][0].get('ob'); good(pg, '.dfp.p0 .sk', ['obj-' + str(ob)], 54 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise facile (objet)', W, H); chk(pg.locator('.dfp.p0 .sk .eimg').count() == 2, f'{T} mise facile : relance en jeu'); good(pg, '.dfp.p1 .sk', ['bouclier'], 58 * max(W / 1440, H / 810 if W / H > 1.7 else 0), f'{T} mise difficile', W, H); pg.locator('.dfp').first.click(); pg.click('#dOk'); pg.wait_for_timeout(1500)
             band(pg, ['defi'], f'{T} bandeau du défi', W)
             if pg.locator('#ovBody .pk[aria-pressed=true]').count() == 0: pg.locator('#ovBody .pk:not(.fog)').first.click()
             pg.click('#gW' if win else '#gL'); pg.wait_for_timeout(350)
             if not win: pg.click('#ovBody button.defeat'); pg.wait_for_timeout(450)
-            pg.evaluate("document.getElementById('ovBody').getAnimations({subtree:true}).forEach(a=>a.finish())"); good(pg, '.dres', ['relance'], 124 * min(W / 1920, H / 964), f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
+            pg.evaluate("document.getElementById('ovBody').getAnimations({subtree:true}).forEach(a=>a.finish())"); good(pg, '.dres', ['obj-' + str(ob), 'obj-piece'] if win else ['relance'], pg.locator('.dres svg').first.bounding_box()['width'], f'{T} résultat du défi', W, H); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} résultat entier')
         chk(not er, f'{T} erreurs {er[:2]}'); ctx.close()
     ctx = br.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(URL); pg.evaluate("navigator.serviceWorker.ready"); pg.wait_for_timeout(2500); ctx.set_offline(True)
     n = pg.evaluate("async l=>{let n=0;for(const f of l){const r=await caches.match('img/ev/'+f+'.webp');if(r&&r.ok)n++}return n}", ALL); chk(n == len(ALL), f'hors connexion : {n}/{len(ALL)}'); br.close()

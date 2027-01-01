@@ -127,7 +127,7 @@ def run_one(pg,seed,vp):
                 if rnd.random()<.75:
                     L=pg.eval_on_selector_all('.zkF:first-child .zkI','e=>e.map(x=>x.dataset.k)')
                     if L:
-                        k=rnd.choice(L);r0=st(pg);n0=bon(pg,k);pg.keyboard.press('a');pg.click(f'.zkI[data-k={k}]');pg.wait_for_timeout(200)
+                        k=rnd.choice(L);r0=st(pg);n0=bon(pg,k);[x.click() for x in pg.locator('.zkI.on').all()[:1]];pg.mouse.move(3,895);pg.wait_for_timeout(300);pg.click(f'.zkI[data-k={k}]');pg.wait_for_timeout(200)
                         if pg.locator('.zkI.on').count()==0:pg.click(f'.zkI[data-k={k}]');pg.wait_for_timeout(200)
                         C=pg.locator('.zkH.oui .pnw')
                         if C.count():C.nth(rnd.randrange(C.count())).click();pg.wait_for_timeout(330)
