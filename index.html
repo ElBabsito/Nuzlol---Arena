@@ -25,7 +25,9 @@ if(PH){document.documentElement.classList.add('ph');if(window===top){document.do
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;text-wrap:balance}
+/* mise en page des textes (01/01) : lignes équilibrées partout (text-wrap ci-dessus), une phrase ne se coupe que si elle ne tient pas sur une ligne */
+.phr{display:inline-block;max-width:100%}
 h1,h2{font-family:Cinzel,serif;margin:0}
 button{-webkit-tap-highlight-color:transparent;font:inherit;cursor:pointer;min-height:44px;border-radius:12px}
 button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
@@ -129,18 +131,18 @@ img.skt{opacity:0;transition:opacity .2s ease-out}img.skt.skl{opacity:1}
 <style>
 .start{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,400px);z-index:5;background:rgba(20,27,42,.94);border:1px solid var(--gold);border-radius:18px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:12px}
 .big{background:var(--gold);color:#1A1406;border:0;font-family:Cinzel,serif;font-weight:700;font-size:18px;padding:0 28px;min-height:54px}
-.rules{margin:0;padding:0 0 0 18px;color:var(--mute);font-size:14px;text-align:left}
+.rules{margin:0;padding:0;list-style:none;color:var(--mute);font-size:14px;line-height:1.42;text-align:center}.rules li+li{margin-top:7px}
 </style>
 <section class="start" id="home" hidden>
   <h2 style="font-size:21px">Prêt pour l'ascension ?</h2>
   <ul class="rules">
     <li>Choisis 2 starters, chacun parmi 3 champions tirés au hasard.</li>
     <li>Chaque game est une étape du sentier, jusqu'au sommet (50 games).</li>
-    <li>Top 1 à 3 = victoire. Top 4 à 6 = défaite : le champion part au cimetière.</li>
-    <li>1ère place : une couronne sur le sentier et une relance pour la prochaine capture.</li>
-    <li>Toutes les 3 games, un round de capture : gagne-le pour choisir une recrue parmi 3 champions. Perdu, pas de recrue.</li>
-    <li>En route : pactes (un bonus contre un prix), défis à relever ou non, et surprises.</li>
-    <li>5 champions maximum dans la cordée : les autres recrues attendent au camp de base, toutes les 10 games.</li>
+    <li>Top 1 à 3&nbsp;=&nbsp;victoire. Top 4 à 6&nbsp;=&nbsp;défaite&nbsp;: le champion part au cimetière.</li>
+    <li>1ère place&nbsp;: une couronne sur le sentier et une relance pour la prochaine capture.</li>
+    <li>Toutes les 3 games, un round de capture&nbsp;: gagne-le pour choisir une recrue parmi 3 champions. Perdu, pas de recrue.</li>
+    <li>En route&nbsp;: pactes (un bonus contre un prix), défis à relever ou non, et surprises.</li>
+    <li>5 champions maximum dans la cordée&nbsp;: les autres recrues attendent au camp de base, toutes les 10 games.</li>
   </ul>
   <button class="big" id="start">Lancer une partie</button>
   <button class="ghost panb" id="panHome" hidden></button>
@@ -349,13 +351,13 @@ button.frow:active{background:#26304A}
 .sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{left:24px;background:#1A1406}
 .svsec{padding:12px 0;border-bottom:1px solid #222A3A}.svsec>span{display:block;margin-bottom:8px}
 .svl{background:none;border:0;min-height:40px;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
-.svbox{max-width:400px;text-align:left;align-items:stretch}.svbox h2,.svbox .lbl{text-align:center;align-self:center}.svbox p{margin:0;font-size:14.5px}
+.svbox{max-width:400px;text-align:center;align-items:stretch}.svbox h2,.svbox .lbl{text-align:center;align-self:center}.svbox p{margin:0;font-size:14.5px}
 .svcol{display:flex;flex-direction:column;gap:8px}.svor{text-align:center;color:var(--mute);font-size:13px!important}
 .svta{width:100%;min-height:84px;font:13px/1.35 ui-monospace,Menlo,monospace;background:#0E1420;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical;word-break:break-all}
 .svmsg{color:#9FD3A8}.svmsg.err{color:#FF8A7A}.svsum{background:#0E1420;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.5}.svsum b{color:var(--gold2)}
 .svtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:20;background:#141B2A;border:1px solid var(--gold);color:var(--gold2);font:700 14px Cinzel,serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:svt .3s ease-out}@keyframes svt{from{opacity:0;margin-top:-12px}}
-.legal{font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
-.insp{margin-top:16px;padding:12px 14px;border:1px solid #C8A85A55;border-radius:12px;background:#C8A85A10}.insp h4{font-family:Cinzel,serif;font-weight:700;color:#E6CB86;font-size:14px;margin:0 0 4px}.insp p{font-size:12.5px;color:#C9C2B2;line-height:1.45;margin:0}.insp b{color:#E6CB86}
+.legal{text-align:center;font-size:11px;color:#8A8474;line-height:1.45;margin:14px 0 0}
+.insp{text-align:center;margin-top:16px;padding:12px 14px;border:1px solid #C8A85A55;border-radius:12px;background:#C8A85A10}.insp h4{font-family:Cinzel,serif;font-weight:700;color:#E6CB86;font-size:14px;margin:0 0 4px}.insp p{font-size:12.5px;color:#C9C2B2;line-height:1.45;margin:0}.insp b{color:#E6CB86}
 .opt.ovl{border:0;padding-bottom:0}.vol{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid #222A3A}.vol output{width:52px;text-align:right;font-size:13px;color:var(--mute)}.ico{flex:none;width:44px;min-height:44px;border:1px solid var(--line);background:var(--card2);padding:0;color:var(--gold2);display:grid;place-items:center}.ico[aria-pressed=false]{color:#6b6658}.vol input{flex:1;accent-color:var(--gold);height:32px;margin:0}
 /* les 2 flammes : éteintes = contour, allumées = orange, surmené = rouge ; la taille suit le texte */
 .flm{display:inline-flex;gap:.06em;line-height:0;vertical-align:middle}.flm svg{position:static;width:1.25em!important;height:1.25em!important;overflow:visible}.flm .fo{fill:rgba(10,14,24,.55);stroke:#8C8877;stroke-width:1.7}.flm .fi{fill:none}
@@ -393,7 +395,7 @@ button.frow:active{background:#26304A}
 .fdl b{font:700 12px Cinzel,serif;color:#FF7A6B;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .fb{position:relative}.fbad{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;border-radius:10px;background:#B3261E;color:#fff;font:800 11px Inter,sans-serif;display:flex;align-items:center;justify-content:center;border:2px solid #0B111C;padding:0 5px}
 .box.gone .med{filter:grayscale(1) brightness(.6);border-color:#B3261E!important}.box.gone .lbl{color:#FF7A6B;font-family:Cinzel,serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.letter{background:#E9DDBF;color:#3B2E1A;border-radius:6px;padding:14px 16px;font:italic 15px/1.45 Georgia,serif;text-align:left;box-shadow:inset 0 0 30px rgba(120,90,40,.35);width:100%;margin:0}
+.letter{background:#E9DDBF;color:#3B2E1A;border-radius:6px;padding:14px 16px;font:italic 15px/1.45 Georgia,serif;text-align:center;box-shadow:inset 0 0 30px rgba(120,90,40,.35);width:100%;margin:0}
 .letter small{display:block;text-align:right;margin-top:6px;font:700 13px Cinzel,serif;color:#7A2A1E}
 .gsec{font:700 13px Cinzel,serif;color:var(--red2);letter-spacing:.06em;margin:16px 0 8px}
 .tomb.gone .med{filter:grayscale(1) brightness(.7)}.tomb.gone span{text-decoration:none}.tomb.gone small{font-size:10.5px;color:#FF9A8C}
@@ -1049,7 +1051,9 @@ const BYE=['« Toutes ces games sans me jouer… Je redescends la montagne. »',
 let ADIEU=null;const adieux=()=>ADIEU?Promise.resolve(ADIEU):fetch('lettres.json').then(r=>r.json()).then(j=>ADIEU=j).catch(()=>({}));
 const DPST=[[280,107],[762,138],[694,74],[970,62],[1006,90],[1088,68],[1262,74],[892,140],[1129,52],[430,42],[531,56],[611,16],[878,33],[1165,148],[1066,115],[154,151],[95,48]];
 /* texte d'une lettre : une phrase ne se coupe que si elle ne tient pas sur une ligne ; puis la plus grande taille qui remplit la feuille sans toucher le sceau */
-const dpTxt=(mot,nom)=>mot.split('\n').map(l=>`<p>${l.split(/(?<=[.!?…»)]) (?=[A-ZÀÂÇÉÈÊÎÔ«(])/).reduce((a,z)=>{const p=a[a.length-1];if(a.length&&(p.length<10||z.length<10)&&p.length+z.length<60)a[a.length-1]=p+' '+z;else a.push(z);return a},[]).map(z=>`<span>${esc(z)}</span>`).join(' ')}</p>`).join('')+`<small>${esc(nom)}</small>`;
+const nbs=t=>String(t).replace(/ (?=[:;?!»])/g,'\u00a0').replace(/« /g,'«\u00a0');
+const phr=l=>nbs(l).split(/(?<=[.!?…»)]) (?=[A-ZÀÂÇÉÈÊÎÔ«(])/).reduce((a,z)=>{const p=a[a.length-1];if(a.length&&(p.length<10||z.length<10)&&p.length+z.length<60)a[a.length-1]=p+' '+z;else a.push(z);return a},[]).map(z=>`<span class="phr">${esc(z)}</span>`).join(' ');
+const dpTxt=(mot,nom)=>mot.split('\n').map(l=>`<p>${phr(l)}</p>`).join('')+`<small>${esc(nom)}</small>`;
 const dpFit=(e,mot)=>{const P=[...e.children].filter(n=>n.tagName==='P'),z=P[P.length-1],h=e.offsetHeight;for(let f=mot.length<12?.15:.074;f>=.046;f-=.001){e.style.setProperty('--f',f.toFixed(3));if(z.offsetTop+z.offsetHeight-P[0].offsetTop<=h*.615)break}};
 const DPS={DOS:1.3,VA:2.15,BORD:3.75,FIN:5.35,LET:5.2};
 async function depart(c,done){
@@ -1082,7 +1086,7 @@ async function depart(c,done){
   /* la lettre : elle tombe de sa main quand il se retourne, puis attend sur le chemin */
   const lettre=t=>{const q=sm(DOS+.4,DOS+1.5,t);if(q<=0||t>LET)return;const X=770+8*q+Math.sin(q*7)*30*(1-q),Y=540+150*q,a=Math.min(1,q*6);const w=104,h=LT?w*LT.height/LT.width:0;x.save();x.translate(X,Y);x.scale(1,.66+.3*(1-q)*Math.abs(Math.cos(q*8)));x.rotate(.1+Math.sin(q*8)*.4*(1-q));if(LT){x.globalAlpha=.5*a*q;x.filter='brightness(0) blur(3px)';x.drawImage(LT,-w/2+4,-h/2+7,w,h);x.filter='brightness(.84)';x.globalAlpha=a;x.drawImage(LT,-w/2,-h/2,w,h);x.filter='none'}x.restore()};
   let on=true,t0=0,t=0,txt=0,sk=0;
-  const fin=()=>{if(txt||!cv.isConnected)return;txt=1;const d=q('.dpt1'),L=dpTxt(mot,dn(c)),X=`<b><span class="dpx">${L}</span></b><u></u>`;d.innerHTML=`<div class="dph"><h2 class="tn"><span>${esc(dn(c))}</span></h2><p>a quitté la cordée</p></div><div class="dpl"><img class="dpe" src="img/renc/depart-lettre.webp" alt=""><div class="dpf" aria-hidden="true">${['G','D'].map(k=>`<div class="dp${k}"><i class="h">${X}</i><i class="l">${X}</i></div>`).join('')}</div>${L}</div><div class="arR"><button class="top1" id="dpOk">Continuer</button></div>`;dpFit(q('.dpl'),mot);
+  const fin=()=>{if(txt||!cv.isConnected)return;txt=1;const d=q('.dpt1'),L=dpTxt(mot,dn(c)),X=`<b><span class="dpx">${L}</span></b><u></u>`;d.innerHTML=`<div class="dph"><h2 class="tn"><span>${esc(dn(c))}</span></h2><p>a quitté la cordée</p></div><div class="dpl"><img class="dpe" src="img/renc/depart-lettre.webp" alt=""><div class="dpf" aria-hidden="true">${['G','D'].map(k=>`<div class="dp${k}"><i class="h">${X}</i><i class="l">${X}</i></div>`).join('')}</div>${L}</div><div class="arR"><button class="top1" id="dpOk">Continuer</button></div>`;dpFit(q('.dpl'),mot);{/* surnom long : titre et signature réduits pour tenir */const u=q('.dph h2'),v=u.firstElementChild;for(let z=parseFloat(getComputedStyle(u).fontSize),i=0;v.scrollWidth>v.clientWidth+1&&i<24;i++)u.style.fontSize=(z*=.95)+'px';const e=q('.dpl'),g=document.createElement('span'),z=e.querySelector(':scope>small');g.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:'+getComputedStyle(z).font;g.textContent=dn(c);e.append(g);const M=e.offsetWidth*.52,k=Math.min(1,M/g.offsetWidth);g.remove();if(k<1)e.style.setProperty('--s',k.toFixed(3))}
     d.classList.add('on');snd('lettre');
     const b=$('dpOk');b.onclick=()=>{if(!on)return;SFX.tap();const f=()=>{on=false;fx.off&&fx.off();close();done()};suitAp(r,r.gone.slice(1))||r.gone.length>1?passe(f,1):retour(f)};b.focus({preventScroll:true})};
   const paint=dt=>{const p=pose(t),z=1+.05*sm(0,FIN+2,t);q('.dpz').style.transform=`scale(${z.toFixed(4)})`;x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);const ep=sm(BORD-.6,FIN,t);
@@ -1210,7 +1214,7 @@ function openPact(){
    <div class="rcA"><button class="big seal" id="pOk">Sceller</button><button class="ghost" id="pNo">Refuser</button></div></div>`;
   const show=()=>{const x=e.o[sel],P=PRIX[x.p];
     B.querySelector('.rcL').innerHTML=`<div class="rcX"><em>Tu gagnes</em><b>${BON[x.k][0]}</b><p>${BON[x.k][1]}</p></div><div class="rcI">${BON[x.k][2]}</div>`;
-    B.querySelector('.rcR').innerHTML=`<div class="rcX"><em>Tu paies</em><b>${P[0]}</b><p>${esc(P[4](x))}</p></div><div class="rcI">${P[1]}</div>`;
+    B.querySelector('.rcR').innerHTML=`<div class="rcX"><em>Tu paies</em><b>${P[0]}</b><p>${esc(nbs(P[4](x)))}</p></div><div class="rcI">${P[1]}</div>`;
     B.querySelectorAll('.rco').forEach((b,i)=>{b.classList.toggle('on',i===sel);b.setAttribute('aria-pressed',i===sel)})};
   const pic=h=>{const i=new Image;i.src=(h.match(/href="([^"]+)/)||[])[1]||'';return i},IM=e.o.map(x=>[pic(BON[x.k][2]),pic(PRIX[x.p][1])]);
   B.querySelectorAll('.rco').forEach(b=>b.onclick=()=>{if(fin)return;sel=+b.dataset.i;SFX.card();show();fx.boost([1,1])});show();ov.hidden=false;
@@ -1476,7 +1480,7 @@ function voyPC(){
   const cardH=(c,k,sh,s)=>`<span class="voA" style="background-image:${voyArt(c,s)}"></span><span class="voN"><b><u>${esc(dn(c))}</u></b><small>${rkL(k,sh)}</small></span>`;
   const fit=w=>{const b=w.querySelector('.voN b'),u=b&&b.firstChild;if(!u)return;b.classList.remove('nf');b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize),n=0;if(u.scrollWidth>b.clientWidth*.66)b.classList.add('nf');while(u.scrollWidth>b.clientWidth*.94&&n++<14){f*=.94;b.style.fontSize=f+'px'}};
   const put=(i,h)=>{W[i].innerHTML=h;fit(W[i])};
-  const speak=(k,f)=>{const t=vsay(k);say.classList.remove('in');void say.offsetWidth;say.textContent=t;say.classList.add('in');sc.face(f)};
+  const speak=(k,f)=>{const t=vsay(k);say.classList.remove('in');void say.offsetWidth;say.innerHTML=phr(t);say.classList.add('in');sc.face(f)};
   const gap=()=>out?voyGap(r,e.vr[inn],out,bon):e.vr[inn].sh?3:Math.min(3,e.vr[inn].k+1);
   const react=ch=>{const g=gap(),m=!out?'vide':g===null?'shiny':g>0?'leger':g<0?'trop':'juste';sc.tilt(g===null?3:g);$('vGo').disabled=!out||g===null||g>0;
     if(ch||m!==mood){speak(m,{vide:'neutre',shiny:'doute',leger:'doute',juste:'content',trop:'surpris'}[m]);if(m!=='vide')sc.nod({shiny:-3,leger:-3,juste:4,trop:5}[m])}mood=m};
@@ -1615,7 +1619,7 @@ function openMent(){
    <div class="rcT"><h2>Le mentor</h2></div><div class="rcB"><div class="voG1" style="--n:${r.team.length}">${r.team.map(c=>{const f=evMenace(c),w=cwins(c),L=w>=P3;return `<button class="voK${shyOf(c)?' sh':''}" data-t="${esc(c)}" aria-pressed="false"${L?' disabled':''} data-w="${L?(fem(c)?'Elle':'Il')+' n’a plus rien à apprendre':f?'Faute : '+EVR[f][0].toLowerCase():w+' victoire'+(w>1?'s':'')}">${fat(c)||ko(c)?`<span class="fl">${flm(fat(c),ko(c))}</span>`:''}<span class="med">${voyFace(c,skr(r,c))}</span><b>${esc(dn(c))}</b><small>${RKN[rkOf(c)]}${f?'<i> · faute</i>':''}</small></button>`}).join('')}</div><div class="rcA"><button class="big" id="mGo" disabled>Suivre la leçon</button></div></div>`;
   ov.hidden=false;const q=x=>B.querySelector(x),qa=x=>[...B.querySelectorAll(x)],say=q('.mnB'),card=q('.mnC');
   const fx=rcFx(q('.rcC'),{fires:[[213,486,.95]],eyes:[],glows:[],snow:dc==='neige',stars:MSTAR[dc]},[1,1]),sc=mentScene(B,dc),mx=mentFx(q('.mnX'),q('.mnS'));
-  const speak=(s,f)=>{say.classList.remove('in');void say.offsetWidth;say.textContent=msay(s);say.classList.add('in');sc.face(f)},re=(x,c)=>{x.classList.remove(c);void x.offsetWidth;x.classList.add(c)};
+  const speak=(s,f)=>{say.classList.remove('in');void say.offsetWidth;say.innerHTML=phr(msay(s));say.classList.add('in');sc.face(f)},re=(x,c)=>{x.classList.remove(c);void x.offsetWidth;x.classList.add(c)};
   const carte=ok=>{if(!el){card.innerHTML='<span class="voE">Ton élève<br>prendra place ici</span>';return}const w=cwins(el)-(ok&&le===0?1:0),f=ok?ok.f:evMenace(el),n=le===0?w+1:w;card.classList.toggle('sh',!!shyOf(el));
     card.innerHTML=`${f?`<div class="mnF"><u class="${le===1?ok?'ok':'w':''}">${le===1&&ok?'Faute effacée':'Faute : '+EVR[f][0].toLowerCase()}</u></div>`:''}<span class="voA" style="background-image:${voyArt(el,skr(r,el))}"></span><span class="voN"><b><u>${esc(dn(el))}</u></b><small>${shyOf(el)?'<i class="vsh">✦ Shiny</i>':''}${le===0?`<em>${RKN[RKV.reduce((a,v,i)=>n>=v?i:a,0)]}</em>`:RKN[rkOf(el)]}</small><span class="mnR">${Array.from({length:P3},(_,i)=>`<i class="${i<w?'y':i<n?'n':''}"></i>`).join('')}</span></span>`;
     const b=card.querySelector('.voN b'),u=b.firstChild;let z=parseFloat(getComputedStyle(b).fontSize),i=0;if(u.scrollWidth>b.clientWidth*.66)b.classList.add('nf');while(u.scrollWidth>b.clientWidth*.94&&i++<14){z*=.94;b.style.fontSize=z+'px'}};
@@ -1801,7 +1805,7 @@ function plaque(o){
   const bt=`<div class="row2${o.b.length>2&&P?' t3':''}">${o.b.map((b,i)=>[b,i]).sort((x,y)=>(x[0].t==='Annuler')-(y[0].t==='Annuler')||!!y[0].full-!!x[0].full).map(([b,i])=>`<button class="${b.cls}"${b.id?` id="${b.id}"`:''} data-i="${i}"${P?'':` style="${one||b.full?'grid-column:1/-1':''}"`}>${esc(b.t)}</button>`).join('')}</div>`;
   const h=`<h2 class="${o.p?'tn':P&&o.t.length<20?'tn':''}"><span>${esc(o.t)}</span></h2>${o.p?`<p class="tp">${supN(o.p)}</p>`:''}`;
   const g=(o.g||[]).map((q,i)=>`<div class="g${q.n<0?' ko':''}${q.s==='fog'?' fog':''}" style="--i:${i}"><span class="dres">${BON[q.k][2]}</span><span class="dgain"><span class="rk">${q.n>0?'+':'−'}${Math.abs(q.n)}</span> ${esc(BON[q.k][0])}${Math.abs(q.n)>1?'s':''}</span></div>`).join(''),
-    gn=g?`<div class="gn">${g}</div>`:o.ic&&P?`<div class="gn"><div class="g" style="--i:0">${bico(o.ic,24)}</div></div>`:'',lt=o.lt?`<div class="${P?'lt':'letter'}">${esc(o.lt)}</div>`:'',nt=o.n?`<p class="nt">${esc(o.n)}</p>`:'';
+    gn=g?`<div class="gn">${g}</div>`:o.ic&&P?`<div class="gn"><div class="g" style="--i:0">${bico(o.ic,24)}</div></div>`:'',lt=o.lt?`<div class="${P?'lt':'letter'}">${phr(o.lt)}</div>`:'',nt=o.n?`<p class="nt">${phr(o.n)}</p>`:'';
   if(P){
     B.className='plq'+(o.sad?' sad':'')+(o.c?'':' mt');
     B.innerHTML=`<div class="bg"></div><div class="pcd"><div class="ci" style="background-image:${o.c?vtBg(o.c,o.sk==null?skinOf(o.c):o.sk).replace(/"/g,'&quot;'):"url('img/sommet-v1.webp')"}"></div>${pnFrame(360,560,.999,o.sad||!o.c?'or':shyOf(o.c)?'shy':legend(o.c)?'leg':'or')}</div><div class="tx"><span class="lbl">${esc(o.k)}</span><div class="hd">${o.cr?CROWN.replace('<svg','<svg class="cr"'):''}${h}</div>${gn}${lt}${nt}${bt}</div>`;
@@ -3225,7 +3229,7 @@ function openOpts(){
   <div style="margin-top:16px"><button class="ghost" id="quit" style="width:100%">Abandonner le run</button></div>
   <div class="insp"><h4>Inspiration</h4><p>Projet de fan non officiel, fortement inspiré du concept du streamer <b>Splinter</b>. Fait pour y jouer sans attendre la sortie de son projet et le partager avec des proches. Gratuit, sans but commercial.</p></div>
   <p class="legal">Nuzlocke Arena n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de quiconque officiellement impliqué dans la production ou la gestion des propriétés de Riot Games. Riot Games et toutes les propriétés associées sont des marques commerciales ou déposées de Riot Games, Inc.</p>
-  <p class="legal">Sons et ambiance libres de droits (CC0) : Kenney, Joth, PagDev et OpenGameArt.</p>`,
+  <p class="legal">Sons et ambiance libres de droits&nbsp;: Kenney, Joth, PagDev et OpenGameArt (CC0)&nbsp;; foule de Gregor Quendel et fer de Hansjörg Malthaner (CC BY 4.0, modifiés).</p>`,
   el=>{const out=k=>{const b=el.querySelector(`[data-m=${k}]`),r=el.querySelector(`input[data-k=${k}]`);b.setAttribute('aria-pressed',O[k]);b.innerHTML=O[k]?SPK:MUT;b.setAttribute('aria-label',(k==='sfx'?'Effets sonores':'Ambiance')+' : '+(O[k]?'couper':'remettre'));r.nextElementSibling.textContent=O[k]?O[r.dataset.v]+' %':'coupé'};
     el.querySelector('.sw').onclick=e=>{const b=e.currentTarget;O.vib=!O.vib;b.setAttribute('aria-checked',O.vib);saveO();SFX.tap();buzz(30)};
     el.querySelectorAll('.ico').forEach(b=>b.onclick=()=>{const k=b.dataset.m;O[k]=!O[k];if(O[k]&&!O[k==='sfx'?'vs':'va'])O[k==='sfx'?'vs':'va']=50;el.querySelector(`input[data-k=${k}]`).value=O[k==='sfx'?'vs':'va'];saveO();sndVol();ambSync();out(k);SFX.tap()});
@@ -3582,7 +3586,7 @@ html.ph .plq{--p:min(100vw/1500,100vh/680)}.plq.nc{left:0}
 .dpz{position:absolute;inset:0;transform-origin:48% 72%}.dpt1{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(14*var(--b))}.dpt1::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 52%,rgba(5,8,16,.62),rgba(5,8,16,.3) 70%)}.dpt1.on{opacity:1;pointer-events:auto}.dpt1.on::before{animation:dpv .6s both}
 .dpt .rcV{background:linear-gradient(rgba(5,8,16,.35),transparent 22%,transparent 80%,rgba(5,8,16,.45))}.dph{text-align:center;width:calc(900*var(--b))}.dph h2{margin:0;font:700 calc(64*var(--b))/1.1 Cinzel,serif;color:#F6E3AE;text-shadow:0 2px 10px #000}.dph p{margin:calc(4*var(--b)) 0 0;font:600 calc(32*var(--b))/1.15 Cinzel,serif;color:#E9DDC0;text-shadow:0 2px 8px #000}
 .dpt1{--h:min(calc(520*var(--b)),calc(100vh - 236*var(--b)))}.dpl{position:relative;box-sizing:border-box;height:var(--h);width:calc(var(--h)*1.46);padding:calc(var(--h)*.085) calc(var(--h)*.15) calc(var(--h)*.235);display:flex;flex-direction:column;justify-content:center;color:#33240F;perspective:calc(var(--h)*2.6);filter:drop-shadow(0 calc(14*var(--b)) calc(22*var(--b)) rgba(0,0,0,.8))}
-.dpl p{margin:0 0 .5em;font:italic 500 calc(var(--h)*var(--f,.056))/1.34 Georgia,"Times New Roman",serif;text-align:center;text-wrap:balance}.dpl p:last-of-type{margin:0}.dpl p span{display:inline-block;max-width:100%;text-wrap:balance}.dpl small{position:absolute;left:0;right:0;bottom:9.5%;text-align:center;font:700 calc(var(--h)*.064) Cinzel,serif;color:#7A231B}
+.dpl p{margin:0 0 .5em;font:italic 500 calc(var(--h)*var(--f,.056))/1.34 Georgia,"Times New Roman",serif;text-align:center;text-wrap:balance}.dpl p:last-of-type{margin:0}.dpl small{position:absolute;left:0;right:0;bottom:9.5%;text-align:center;font:700 calc(var(--h)*.064*var(--s,1)) Cinzel,serif;color:#7A231B;white-space:nowrap}
 .dpl::before{content:"";position:absolute;inset:0;z-index:1;background:url(img/renc/depart-feuille.webp) center/100% 100% no-repeat}.dpl>p,.dpl>small{z-index:2}.dpl>p{position:relative}
 /* l'ouverture : l'enveloppe monte du chemin, le sceau cède, on déplie vers la droite puis vers le bas */
 .dpe{position:absolute;left:50%;top:50%;width:76%;margin:-30% 0 0 -38%;width:calc(var(--h)*.78);margin:calc(var(--h)*-.31) 0 0 calc(var(--h)*-.39);opacity:0}

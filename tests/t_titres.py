@@ -19,6 +19,7 @@ with sync_playwright() as p:
             if os.environ.get('ONLY') and not any(t.startswith(o) for o in os.environ['ONLY'].split()): continue
             c=b.new_context(viewport={'width':w,'height':h},service_workers='block');srv.routes(c,ev=False,ph=bool(ph))
             if ph:c.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('ph'))")
+            if t.startswith('depart'):c.add_init_script('window.__nzArFast=1')# le petit message (mouvements réduits) ; la scène : t_depart
             c.route('**/index.html',lambda q:q.fulfill(status=200,content_type='text/html',body=HTML));pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',t,e))
             pg.goto('http://127.0.0.1:8765/index.html');r=run(g);f(r)
             pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(700);pg.evaluate("s=>window.__E(s)",js);pg.wait_for_timeout(900)

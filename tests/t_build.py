@@ -126,6 +126,7 @@ with sync_playwright() as p:
     chk(pg.locator('.cname + .bp').inner_text().upper()=='LÉTALITÉ','solo : pastille')
     # 8) camp : pastilles cordée + réserve, échange garde les builds
     put(pg,mk(['Ahri','Garen','Jinx','Leona','Zed'],wins=10,caps=3,reserve=['Nunu','MissFortune'],build={'Ahri':'AP','Nunu':'Tank'}))
+    pg.wait_for_timeout(1200)  # le camp s'ouvre tout seul : lui laisser le temps
     if pg.locator('.camp').count()==0 and pg.is_hidden('#ov'):pg.click('#cur')
     pg.wait_for_selector('.camp');r=st(pg)
     chk(len(r['build'])==7,f'camp : builds tirés {r["build"]}')

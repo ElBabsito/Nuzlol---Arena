@@ -1,4 +1,4 @@
-import srv
+import time,srv
 import os
 import random,sys,json
 from playwright.sync_api import sync_playwright
@@ -25,11 +25,15 @@ def run_one(pg,seed,vp):
                 pg.wait_for_timeout(700);continue
             if pg.locator('.escr').count():  # évolution (22/12) : arbre des lignées ou animation
                 pg.wait_for_selector('.li,.ecv[role=img]',timeout=20000)
-                if pg.locator('.li').count():
+                for tour in range(3):  # un 2e arbre peut suivre : deux skins au même palier
+                    if not pg.locator('.li').count():break
                     k=pg.locator('.li').nth(rnd.randrange(pg.locator('.li').count()));k.click()
                     pg.wait_for_timeout(120)
-                    if pg.locator('.ear:not(.pris)').count():k.click()
-                    stats['arbres']=stats.get('arbres',0)+1;pg.wait_for_selector('.ecv[role=img]',timeout=20000)
+                    if pg.locator('.ear:not(.pris)').count() and k.count():k.click()
+                    stats['arbres']=stats.get('arbres',0)+1
+                    if tour:stats['2e choix']=stats.get('2e choix',0)+1
+                    try:pg.wait_for_selector('.ear:not(.pris) .li,.ecv[role=img]',timeout=20000)
+                    except Exception:pg.screenshot(path=os.environ.get('NZSHOTS','.')+'/runs-arbre.png');raise
                 pg.wait_for_selector('#evGo',timeout=60000);stats['evo '+pg.evaluate("document.querySelector('.efin').className.split(' ')[1]")]=stats.get('evo '+pg.evaluate("document.querySelector('.efin').className.split(' ')[1]"),0)+1
                 pg.click('#evGo');pg.wait_for_timeout(450);continue
             if pg.locator('#shOk').count():stats['shiny']=stats.get('shiny',0)+1;pg.locator('.brw').nth(rnd.randrange(pg.locator('.brw').count())).click();pg.click('#shOk');pg.wait_for_timeout(300);continue
@@ -303,7 +307,7 @@ with sync_playwright() as p:
         pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.set_default_timeout(3000);pg.goto(URL)
         for s in range(3 if vp[0]==360 else 5):
-            run_one(pg,s*7+vp[0],vp);stats['runs']+=1
+            _t=time.time();run_one(pg,s*7+vp[0],vp);stats['runs']+=1;print('run',stats['runs'],vp,'%d s'%(time.time()-_t),len(fails),'échec(s)',flush=True)
         if SND:
             L=pg.evaluate("window.__nzSnd.map(x=>x[0])");
             for k in set(L):stats['son '+k]=stats.get('son '+k,0)+L.count(k)

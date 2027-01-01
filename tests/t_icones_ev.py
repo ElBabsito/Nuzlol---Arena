@@ -49,6 +49,7 @@ with sync_playwright() as p:
         put(mk(7, rerolls=1, bon=full)); sq = lambda n: n * min(W / 1920, H / 964); pg.click('#sac'); pg.wait_for_timeout(500)
         for k in BK:
             pg.click(f'.sacp .si[data-k={k}]'); pg.wait_for_timeout(260); chk(pg.locator('.sacp .det h3').count() == 1 and pg.locator('.sacp .si.on').get_attribute('data-k') == k, f'{T} fiche {k}')
+        pg.evaluate("async()=>{for(let i=0;i<60;i++){const a=document.querySelector('.sacp').getAnimations({subtree:true}).filter(x=>x instanceof CSSTransition&&x.playState==='running');if(!a.length)return;await new Promise(r=>setTimeout(r,100))}}")  # fin du grossissement
         good(pg, '.sacp .si:not(.on)', BK[:-1], sq(116), f'{T} sacoche', W, H); q = pg.eval_on_selector_all('.sacp .si', 'e=>e.map(x=>{const r=x.getBoundingClientRect();return [r.left,r.right]})')
         chk(all(a[1] <= b[0] + .5 for a, b in zip(q[:-1], q[1:-1])), f'{T} sacoche : icônes sans chevauchement'); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} sacoche entière')
         put(mk(7, rerolls=-1, bon={'bouclier': -1})); chk('neg' in pg.get_attribute('#sac', 'class') and pg.inner_text('#sac b') == '−2', f'{T} dette sur la sacoche')
