@@ -25,9 +25,9 @@ for x in P['d']:
             W = [vign(c, i) for i in V]; chk(all(abs(a - b).mean() > 6 for a, b in zip(W, W[1:])), q + ' : images vraiment différentes')
     if not o['own']: U = [i for l in o['l'] for i in l['s'] if i > 0]; chk(len(U) == len(set(U)), f'{c} : aucun skin dans deux lignées')
 # ajout au fil de l'eau : priorité, -1, case vide, nom et éléments choisis à la main
-N = copy.deepcopy(C); N['Warwick'] = {'l': [{'e': 'glace', 's': [45, 46, -1], 'n': 'Le loup blanc', 'es': [None, 'feu', None]}, {'e': 'feu', 's': [6, 0, 0]}], 'ok': False}; N['Zed'] = {'l': [{'e': 'feu', 's': [0, 0, 0]}]}; N['Jinx'] = {'l': []}
+N = copy.deepcopy(C); N['Warwick'] = {'l': [{'e': 'glace', 's': [45, 46, -1], 'n': 'Le loup blanc', 'es': [None, 'feu', None]}, {'e': 'feu', 's': [6, 0, 0]}], 'ok': False}; N['Zed'] = {'l': [{'e': 'feu', 's': [0, 0, 0]}]}; N['Zyra'] = {'l': []}
 O, A = T.construit(P, N)
 chk(O['Warwick'] == {'own': 1, 'l': [{'s': [45, 46, -1], 'e': ['glace', 'feu', None], 'n': 'Le loup blanc'}]}, 'ajout : nom, éléments, lignée pas finie mise de côté')
-chk(O['Zed'] == G['Zed'] and O['Jinx'] == G['Jinx'], 'ajout : rien de fini, proposition gardée'); chk(all(O[c] == G[c] for c in G if c not in N or c in C), 'ajout : les autres champions ne bougent pas'); chk(len(A) == 4, f'avertissements {A}')
+chk(O['Zed'] == G['Zed'] and O['Zyra'] == G['Zyra'], 'ajout : rien de fini, proposition gardée'); chk(all(O[c] == G[c] for c in G if c not in N or c in C), 'ajout : les autres champions ne bougent pas'); chk(len(A) == 4, f'avertissements {A}')
 N = copy.deepcopy(C); N['Blitzcrank'] = {'l': [{'e': 'ombre', 's': [1, 20, -1], 'b': {'j': 1, 's': 21, 'e': 'lumiere'}}, {'e': 'acier', 's': [4, 11, -1], 'b': {'j': 1, 's': 0, 'e': None}}]}; O, A = T.construit(P, N); chk(O['Blitzcrank']['l'][0]['b'] == [1, 21, 'lumiere'] and 'b' not in O['Blitzcrank']['l'][1], '2e choix transmis au jeu, case vide ignorée')
 print(f'{ok} OK, {fail} échec(s)'); sys.exit(bool(fail))

@@ -60,10 +60,10 @@ def routes(ctx,ev=False,inv=False,evo=False,ph=False,tr=False):
 # Réserve de bonus : colonne #bres .bk sur un petit écran, sacoche (#sac) à partir de 1024 px (27/12)
 def sac(pg,k):
     """ouvre l'explication de l'objet k"""
-    if pg.locator('#sac').count(): pg.click('#sac');pg.wait_for_timeout(150);pg.click(f'.sacp .si[data-k={k}]')
+    if pg.locator('#sac').count(): pg.click('#sac');pg.wait_for_selector('.zk .zkI');pg.wait_for_timeout(700);pg.click(f'.zk .zkI[data-k={k}]')
     else: pg.click(f'#bres .bk[data-k={k}]')
 def sacL(pg):
     """{objet : chiffre affiché ('' si 1)}, puis referme"""
     J="s=>Object.fromEntries([...document.querySelectorAll(s)].map(b=>[b.dataset.k,b.querySelector('i')?b.querySelector('i').textContent:'']))"
     if not pg.locator('#sac').count(): return pg.evaluate(J,'#bres .bk')
-    pg.click('#sac');pg.wait_for_timeout(60);r=pg.evaluate(J,'.sacp .si');pg.click('#bkOk');return r
+    pg.click('#sac');pg.wait_for_selector('.zk');pg.wait_for_timeout(60);r=pg.evaluate("()=>Object.fromEntries([...document.querySelectorAll('.zk .zkI')].map(b=>[b.dataset.k,b.querySelector('b').hidden?'':b.querySelector('b').textContent]))");pg.click('#zkQ');pg.wait_for_function("document.getElementById('ov').hidden");return r
