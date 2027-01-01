@@ -1096,24 +1096,24 @@ async function depart(c,done){
     lettre(t);for(const n of A){n.x-=n.v*dt;if(n.x<-n.z)n.x=W+n.z;x.globalAlpha=(.05+.26*ep)*(n.y<560?1:.6);x.drawImage(sp[n.s],n.x-n.z,n.y-n.z*.35,n.z*2,n.z*.7)}x.globalAlpha=1;if(t>LET)fin()};
   const loop=n=>{if(!on)return;if(!cv.isConnected||ov.hidden){on=false;return}n/=1000;const dt=Math.max(0,Math.min(.05,t0?n-t0:0));t0=n;t+=dt;paint(dt);requestAnimationFrame(loop)};requestAnimationFrame(loop);
   B.onclick=e=>{if(!cv.isConnected){B.onclick=null;return}if(t>.3&&!txt&&!e.target.closest('button'))t=Math.max(t,LET)}}
-/* ===== LA CHUTE (MAQUETTE 01/01/2027, cordée verticale) : trois cordes pendent le long de la paroi, à des hauteurs différentes ; celles des côtés passent derrière les falaises de devant (chute-*-devant) ; elles lâchent l'une après l'autre, le dernier tombé reste seul au centre ; brume, puis bilan. Les cartes ne s'éteignent pas (sa demande). Un clic passe la scène. Repère : 1344 x 756 */
-const CHU={T0:1.1,USE:1.7,PAUSE:.25,SEUL:1.1,DUSE:2.1,TXT:1.5};
+/* ===== LA CHUTE (01/01/2027, cordée verticale) : trois cordes pendent le long de la paroi, à des hauteurs différentes ; celles des côtés passent derrière les falaises de devant (chute-*-devant) ; elles lâchent l'une après l'autre, le dernier tombé reste seul au centre ; brume, puis bilan. Les cartes ne s'éteignent pas (sa demande). Un clic passe la scène. Repère : 1344 x 756 */
+const CHU={T0:1.2,USE:.6,PAUSE:.45,SEUL:1.1,DUSE:.75,TXT:1.5};
 async function laChute(){
-  const ov=$('ov'),B=$('ovBody'),r=S.run,g=games(r),W=1344,H=756,K=1.5,C=r.dead.map(d=>d.c).reverse().slice(-7),n=C.length,sm=(a,b,q)=>{q=Math.max(0,Math.min(1,(q-a)/(b-a)));return q*q*(3-2*q)};
+  const ov=$('ov'),B=$('ovBody'),r=S.run,g=games(r),dc=g>=SNOW?'neige':'terre',W=1344,H=756,K=1.5,C=r.dead.map(d=>d.c).reverse().slice(-7),n=C.length,sm=(a,b,q)=>{q=Math.max(0,Math.min(1,(q-a)/(b-a)));return q*q*(3-2*q)};
   ov.className='ov renc';ov.dataset.dismiss='';B.className='rc dpt cht';
   B.innerHTML='<div class="dpz"><div class="rcS"><canvas class="rcC" aria-hidden="true"></canvas></div></div><div class="rcV"></div><div class="dpt1" role="status"></div>';ov.hidden=false;
   const cv=B.querySelector('canvas'),x=cv.getContext('2d'),q=s=>B.querySelector(s);cv.width=W*K;cv.height=H*K;
   const cvs=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e},ld=u=>new Promise(k=>{const i=new Image;i.onload=()=>k(i);i.onerror=()=>k(null);i.src=u}),lim=p=>Promise.race([p,new Promise(k=>setTimeout(k,3500,null))]).catch(()=>null);
-  const [mt,dv,iC,iB,iN,iM,dos,...TX]=await Promise.all([ld('img/renc/chute-terre.webp'),ld('img/renc/chute-terre-devant.webp'),...['corde','bout','noeud','mousqueton'].map(k=>ld(`img/renc/chute-${k}.webp`)),ld('img/dos-inconnu.webp'),...C.map(c=>lim(adTex(c,false)))]);if(!cv.isConnected||ov.hidden)return;
+  const [mt,dv,iC,iB,iN,iM,dos,...TX]=await Promise.all([ld(`img/renc/chute-${dc}.webp`),ld(`img/renc/chute-${dc}-devant.webp`),...['corde','bout','noeud','mousqueton'].map(k=>ld(`img/renc/chute-${k}.webp`)),ld('img/dos-inconnu.webp'),...C.map(c=>lim(adTex(c,false)))]);if(!cv.isConnected||ov.hidden)return;
   /* qui pend où : les premiers tombés à gauche, puis à droite, les derniers au centre (n = 1 à 7) */
   const [nl,nr,nc]=[[0,0,1],[1,0,1],[1,1,1],[2,1,1],[2,2,1],[2,2,2],[2,2,3]][n-1],mx=Math.max(nl,nr,nc);
   const w=230*K,h=356*K,VH=Math.min(H,W*innerHeight/innerWidth),VT=(H-VH)/2,AY=VT-40,f=VH/H,Z=[0,.7,.56,.43][mx]*f/* écran très large (téléphone) : on ne voit que VH de haut, tout s'y range */,T=TX.map(t=>{if(t)return t.c;const a=cvs(w,h);if(dos)a.getContext('2d').drawImage(dos,0,0,w,h);return a}),SHY=C.map(c=>shyOf(c));
-  const sp=voySp(),lu=(a,b,c)=>{const e=cvs(64,64),y=e.getContext('2d'),z=y.createRadialGradient(32,32,0,32,32,32);z.addColorStop(0,`rgba(${a},${b},${c},1)`);z.addColorStop(.35,`rgba(${a},${b},${c},.4)`);z.addColorStop(1,`rgba(${a},${b},${c},0)`);y.fillStyle=z;y.fillRect(0,0,64,64);return e},LO=lu(255,190,104),LS=lu(255,130,40),dot=(s,X,Y,a,b,o)=>{if(o>0){x.globalAlpha=Math.min(1,o);x.drawImage(s,X-a,Y-b,a*2,b*2)}};
+  const sp=voySp(),lu=(a,b,c)=>{const e=cvs(64,64),y=e.getContext('2d'),z=y.createRadialGradient(32,32,0,32,32,32);z.addColorStop(0,`rgba(${a},${b},${c},1)`);z.addColorStop(.35,`rgba(${a},${b},${c},.4)`);z.addColorStop(1,`rgba(${a},${b},${c},0)`);y.fillStyle=z;y.fillRect(0,0,64,64);return e},LO=lu(255,190,104),LS=lu(255,130,40),LW=lu(236,243,255),dot=(s,X,Y,a,b,o)=>{if(o>0){x.globalAlpha=Math.min(1,o);x.drawImage(s,X-a,Y-b,a*2,b*2)}};
   const CH=356*Z,PI=48*f+CH,ST=14,[yl,yr,yc]=[0,[170,310,240],[162,206,nc>1?184:250],[175,235,135]][mx];
   const CO=[[402,yl,0,nl],[948,yr,nl,nr],[672,yc,nl+nr,nc]].filter(z=>z[3]).map(([X,y0,i0,k],j)=>{const ids=[...Array(k)].map((_,i)=>i0+i),Y0=VT+y0*VH/H,nb=Math.round((Y0-AY+PI*k+70)/ST),P=[...Array(nb)].map((_,i)=>({x:X,y:AY+i*ST,a:X,b:AY+i*ST,m:i?1:0})),at=ids.map((_,i)=>Math.round((Y0-AY+PI*i)/ST)),e=Math.round((24*f+CH)/ST);at.forEach(z=>P[z+Math.round(e*.55)].m=.12);return{X,ids,P,at,e,br:Math.round(((Y0-VT-56*f)*.53+40)/ST),j,ok:1,fr:0}});
   /* instants : chaque corde s'use (FR) puis lâche (S) ; la dernière après un temps seul */
   {let z=CHU.T0;CO.forEach((c,i)=>{const d=i===CO.length-1;if(d&&i)z+=CHU.SEUL-CHU.PAUSE;c.FR=z;c.S=z+(d?CHU.DUSE:CHU.USE);z=c.S+CHU.PAUSE})}
-  const S1=CO[0].S,S2=CO[CO.length-1].S,TL=CO[CO.length-1].FR-.6,TXT=S2+CHU.TXT;
+  const S1=CO[0].S,S2=CO[CO.length-1].S,TL=CO[CO.length-1].FR-.6,SN=dc==='neige'?[...Array(110)].map(()=>({x:Math.random()*W,y:Math.random()*H,z:.35+Math.random()**2,p:Math.random()*9})):[],TXT=S2+CHU.TXT;
   const lie=(a,b,d)=>{const X=b.x-a.x,Y=b.y-a.y,D=Math.hypot(X,Y)||1,s=(D-d)/D/(a.m+b.m||1);a.x+=X*s*a.m;a.y+=Y*s*a.m;b.x-=X*s*b.m;b.y-=Y*s*b.m};
   const sim=(dt,t)=>CO.forEach(c=>{const P=c.P,am=c.ok?.9955:.9992,v=(Math.sin(t*.8+c.j*2.1)+.6*Math.sin(t*1.9+c.j))*(c.ok?20:8);P.forEach((p,i)=>{if(!p.m)return;const X=p.x,Y=p.y,f=i<c.br&&!c.ok?.985:am;p.x+=(p.x-p.a)*f+v*dt*dt;p.y+=(p.y-p.b)*f+1500*dt*dt;p.a=X;p.b=Y});
     for(let k=50;k--;)for(let i=0;i<P.length-1;i++)if(c.ok||i!==c.br)lie(P[i],P[i+1],ST)});
@@ -1121,8 +1121,8 @@ async function laChute(){
   const FU=[],FI=[],BR=[...Array(12)].map((_,i)=>({x:(i*.377%1)*W*1.3-W*.15,y:600+(i*.61%1)*130,z:190+(i*.83%1)*170,v:(6+(i*.47%1)*13)*(i%2?1:-1),s:i%3})),ET=dt=>{for(const L of[FU,FI])for(let j=L.length;j--;){const p=L[j];p.l+=dt/p.d;if(p.l>=1){L.splice(j,1);continue}p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}},R=Math.random;
   const fib=(X,Y,k,f)=>{for(;k--;)FI.push({x:X,y:Y,vx:(R()-.5)*f,vy:(R()-.7)*f*.7,g:520,l:0,d:.6+R()*.7,a:R()*6,z:4+R()*9})};
   /* corde peinte (Gemini) : chaque maillon prend sa tranche de la bande, qui se répète ; ec = échelle (corde de 13 px) */
-  const ec=13*f/33,CL=iC?iC.height:1,maille=(a,b,d,k)=>{const X=b.x-a.x,Y=b.y-a.y,D=Math.hypot(X,Y);x.save();x.translate(a.x,a.y);x.rotate(Math.atan2(Y,X)-Math.PI/2);const w=50*ec*k,sh=D/ec;let o=(d/ec)%CL;const h1=Math.min(sh,CL-o);x.drawImage(iC,0,o,50,h1,-w/2,-.4,w,h1*ec+.8);if(h1<sh)x.drawImage(iC,0,0,50,sh-h1,-w/2,h1*ec-.4,w,(sh-h1)*ec+.8);x.restore()},
-   corde=(P,i0,i1)=>{x.globalAlpha=1;if(iC)for(let i=i0;i<i1;i++)maille(P[i],P[i+1],i*ST,1)},
+  const ec=13*f/33,CL=iC?iC.height:1,maille=(a,b,d,k)=>{const X=b.x-a.x,Y=b.y-a.y,D=Math.hypot(X,Y);if(!iC){x.strokeStyle='#8E6C40';x.lineWidth=8*f*k;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();return}x.save();x.translate(a.x,a.y);x.rotate(Math.atan2(Y,X)-Math.PI/2);const w=50*ec*k,sh=D/ec;let o=(d/ec)%CL;const h1=Math.min(sh,CL-o);x.drawImage(iC,0,o,50,h1,-w/2,-.4,w,h1*ec+.8);if(h1<sh)x.drawImage(iC,0,0,50,sh-h1,-w/2,h1*ec-.4,w,(sh-h1)*ec+.8);x.restore()},
+   corde=(P,i0,i1)=>{x.globalAlpha=1;for(let i=i0;i<i1;i++)maille(P[i],P[i+1],i*ST,1)},
    /* bout rompu : a = le bout, b = le point d'avant ; v = taille des brins (0 à 1) */
    bout=(a,b,v,g)=>{if(!iB||v<=0)return;x.save();x.translate(a.x,a.y);x.rotate(Math.atan2(a.y-b.y,a.x-b.x)-Math.PI/2);x.scale(ec*(.5+.75*v)*(g||1),ec*(.3+.9*v));x.globalAlpha=Math.min(1,v*3);x.drawImage(iB,0,112,100,142,-50,-14,100,142);x.restore()};
   /* la corde s'étiole : elle s'amincit à un endroit, ses brins se défont en haut et en bas, il ne reste qu'un fil */
@@ -1137,15 +1137,16 @@ async function laChute(){
     q('.dpt1').classList.add('on');const go=f=>()=>{if(!on)return;on=false;SFX.tap();passe(()=>{close();ov.dataset.dismiss='1';S.run=null;save();render();f&&f()},1)};$('chN').onclick=go();$('chP').onclick=go(()=>openRun(num));$('chN').focus({preventScroll:true})};
   const casse=c=>{const a=c.P[c.br],b=c.P[c.br+1],s=c.X<672?1:c.X>672?-1:.7;c.ok=0;a.b=a.y+1.2;a.a=a.x-.6*s;c.P.forEach((p,i)=>{if(i>c.br)p.a=p.x-s*(.95-1.5*(i-c.br)/(c.P.length-c.br))});fib((a.x+b.x)/2,(a.y+b.y)/2,12,200);sec=.18;for(let k=10;k--;)FU.push({x:c.X+(R()-.5)*170,y:c.at[0]*ST+R()*300,vx:(R()-.5)*40,vy:30+R()*60,l:0,d:1+R(),z:34+R()*40,s:k%3})};
   const paint=dt=>{const ep=sm(S2-.2,S2+1.3,t),z=1+.05*sm(0,TL,t)+.03*sm(TL+.2,S2,t)-.03*sm(S2,S2+.3,t);sec*=Math.exp(-dt*7);
-    q('.dpz').style.transform=`scale(${z.toFixed(4)}) translate(${(sec*7*Math.sin(t*71)).toFixed(1)}px,${(sec*6*Math.cos(t*57)).toFixed(1)}px)`;x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';if(mt)x.drawImage(mt,0,0,W,H);
+    q('.dpz').style.transform=`scale(${z.toFixed(4)}) translate(${(sec*7*Math.sin(t*71)).toFixed(1)}px,${(sec*6*Math.cos(t*57)).toFixed(1)}px)`;x.setTransform(K,0,0,K,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';if(mt)x.drawImage(mt,0,0,W,H);else{x.fillStyle='#101829';x.fillRect(0,0,W,H)}
     for(let i=0;i<6;i++){const b=BR[i];b.x+=b.v*dt;if(b.x>W+b.z)b.x=-b.z;if(b.x<-b.z)b.x=W+b.z;x.globalAlpha=.14+.2*ep;x.drawImage(sp[b.s],b.x-b.z,b.y-b.z*.4,b.z*2,b.z*.8)}
     for(const c of CO){const z=c.at[0]-Math.round(50*f/ST),P=c.P;if(c.ok&&t<=c.FR)corde(P,0,z);else if(c.ok){const u=Math.min(1,(t-c.FR)/(c.S-c.FR)),hl=25*f,A=P[c.br],B=P[c.br+1],D=Math.hypot(B.x-A.x,B.y-A.y)||1,mi=s=>({x:(A.x+B.x)/2+(B.x-A.x)/D*s,y:(A.y+B.y)/2+(B.y-A.y)/D*s});corde(P,0,c.br-1);maille(P[c.br-1],mi(-hl+1),(c.br-1)*ST,1);use(c,u);maille(mi(hl-1),P[c.br+2],c.br*ST+2*hl,1);corde(P,c.br+2,z)}
      else{corde(P,0,c.br);bout(P[c.br],P[c.br-1],1);if(!sk&&P[c.br+1].y<H+60){corde(P,c.br+1,z);bout(P[c.br+1],P[c.br+2],1,-1)}}
      if(!sk){for(let k=c.ids.length;k--;)noeud(c,k);c.ids.forEach((_,k)=>carte(c,k,t))}}
     for(const p of FU){x.globalAlpha=.34*Math.sin(Math.PI*Math.pow(p.l,.6));const z=p.z*(.5+1.5*p.l);x.drawImage(sp[p.s],p.x-z,p.y-z,z*2,z*2)}
     for(const p of FI){x.save();x.globalAlpha=1-p.l;x.translate(p.x,p.y);x.rotate(p.a+p.l*7);x.fillStyle='#B08A56';x.fillRect(-p.z/2,-1,p.z,2);x.restore()}
+    SN.forEach((o,i)=>{o.y+=(38+52*o.z)*dt;o.x+=(Math.sin(t*.7+o.p)*16-12*o.z)*dt;if(o.y>H+6){o.y=-6;o.x=R()*W}if(o.x<-6)o.x=W+5;if(i%2)dot(LW,o.x,o.y,2.6*o.z+1.6,2.6*o.z+1.6,.75)});
     x.globalAlpha=1;if(dv)x.drawImage(dv,0,0,W,H);
-    for(let i=6;i<12;i++){const b=BR[i];b.x+=b.v*dt*1.5;if(b.x>W+b.z)b.x=-b.z;if(b.x<-b.z)b.x=W+b.z;x.globalAlpha=.14+.5*ep;const y=b.y+70-ep*150;x.drawImage(sp[b.s],b.x-b.z*1.2,y-b.z*.55,b.z*2.4,b.z*1.1)}x.globalAlpha=1};
+    for(let i=6;i<12;i++){const b=BR[i];b.x+=b.v*dt*1.5;if(b.x>W+b.z)b.x=-b.z;if(b.x<-b.z)b.x=W+b.z;x.globalAlpha=.14+.5*ep;const y=b.y+70-ep*150;x.drawImage(sp[b.s],b.x-b.z*1.2,y-b.z*.55,b.z*2.4,b.z*1.1)}SN.forEach((o,i)=>{if(!(i%2))dot(LW,o.x,o.y,3*o.z+1.8,3*o.z+1.8,.85)});x.globalAlpha=1};
   const tic=dt=>{t+=dt;
     for(const c of CO){while(c.ok&&!sk&&c.fr<5&&t>=c.FR+(c.S-c.FR)*[0,.2,.5,.74,.9][c.fr]){c.fr++;const p=c.P[c.br];fib(p.x,p.y+7,3,70)}if(c.ok&&t>=c.S){casse(c);buzz(60)}}
     ac+=dt;for(;ac>=1/120;ac-=1/120)sim(1/120,t);ET(dt);if(t>=TXT)bilan()};
@@ -3517,6 +3518,7 @@ render();
 if(S.run&&S.run.rez){delete S.run.rez;save()}
 if(S.run&&EVA()&&S.run.evq&&S.run.evq.length&&!S.run.archived)setTimeout(()=>evoRun(afterGame),500);
 else if(S.run&&S.run.gone&&S.run.gone.length)setTimeout(goneMsg,300);
+else if(S.run&&S.run.archived&&!S.run.team.length&&S.run.dead.length)setTimeout(()=>{if($('ov').hidden)postCapture()},500);/* page rechargée pendant la chute : on la retrouve (avant, plus aucun moyen de repartir) */
 else if(S.run&&capLeft(S.run)>0)setTimeout(capture,300);
 else if(S.run&&campDue(S.run))setTimeout(postCapture,300);
 addEventListener('resize',()=>render());
@@ -3638,7 +3640,7 @@ html.ph .plq{--p:min(100vw/1500,100vh/680)}.plq.nc{left:0}
 .sac{position:relative;z-index:1;width:max(50px,8.4vh);height:max(50px,8.4vh);min-height:0;padding:0;border:0;background:none;filter:drop-shadow(0 4px 8px #000);transition:filter .2s}.sac svg{display:block;width:100%;height:100%;overflow:visible}.sac:hover,.sac.hot{filter:drop-shadow(0 0 14px rgba(255,205,110,.75))}
 .sac b{position:absolute;right:-6%;bottom:-6%;min-width:1.55em;height:1.55em;padding:0 .2em;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font:700 max(14px,1.9vh)/1 Inter,sans-serif;color:#F6E3AE;background:#111A2E;border:1.5px solid #C8A85A}.sac.neg b{background:#5E1510;border-color:#E0675E;color:#FFD9D2}html.ph .sac{width:66px;height:66px}html.ph .sac b{font-size:18px}
 .sac .s1,.sac.op .s0{visibility:hidden}.sac.op .s1{visibility:visible}body:has(.ov.renc:not([hidden])) .bres{visibility:hidden}/* sous une grande scène : pas redessinée */
-/* la chute (maquette 01/01/2027) */
+/* la chute (01/01/2027) */
 .cht .dpt1{gap:calc(26*var(--b))}.chb{display:flex;flex-direction:column;align-items:center;gap:calc(20*var(--b));padding:calc(24*var(--b)) calc(44*var(--b));background:linear-gradient(rgba(14,21,40,.9),rgba(8,12,24,.92));border:max(1px,calc(1.5*var(--b))) solid rgba(200,168,90,.6);border-radius:calc(12*var(--b));box-shadow:0 calc(12*var(--b)) calc(34*var(--b)) rgba(0,0,0,.6)}
 .chs{display:flex}.chs>div{min-width:calc(168*var(--b));text-align:center;padding:0 calc(10*var(--b))}.chs>div+div{border-left:max(1px,calc(1*var(--b))) solid rgba(200,168,90,.28)}.chs b{display:block;font:700 calc(54*var(--b))/1.1 Cinzel,serif;color:#F6E3AE}.chs span{font:600 calc(20*var(--b))/1.3 Inter,sans-serif;color:#CFC6B0;white-space:nowrap}
 .chp{display:flex;align-items:center;gap:calc(18*var(--b));padding-top:calc(18*var(--b));border-top:max(1px,calc(1*var(--b))) solid rgba(200,168,90,.28);align-self:stretch;justify-content:center}.chp .med{width:calc(84*var(--b));height:calc(84*var(--b));flex:none}.chp b{display:block;font:700 calc(32*var(--b))/1.15 Cinzel,serif;color:#F6E3AE}.chp small{display:block;font:600 calc(18*var(--b))/1.35 Inter,sans-serif;color:#CFC6B0}

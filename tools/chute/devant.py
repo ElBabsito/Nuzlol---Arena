@@ -10,11 +10,13 @@ L=cv2.cvtColor(I,cv2.COLOR_BGR2GRAY).astype(float);B=cv2.medianBlur(I,31);B=cv2.
 hard=(M>.5).astype(np.uint8);band=cv2.dilate(hard,np.ones((9,9)))  # trait d'encre juste au bord
 Z=np.zeros_like(M)
 for x0,y0,x1,y1 in((180,136,264,232),(1078,238,1204,300),(1078,298,1150,412),(1002,464,1092,548),(312,508,358,556)):Z[y0:y1,x0:x1]=1
+if N=='neige':Z[408:548,1028:1150]=1  # la neige a un deuxième arbre à droite
 enc=np.clip((B-L-9)/14,0,1);A=np.maximum(M,np.maximum(enc*Z,enc*band*.95))
 # arbre mort de droite (bois plus clair que son trait) : écart de couleur avec le fond, le long des branches
 Q=np.zeros_like(hard);AR=[([(750,650),(740,570),(690,485)],34),([(690,485),(610,468),(545,430),(500,430)],20),([(520,400),(590,437)],14),([(610,475),(500,485),(450,515)],16),([(565,490),(515,530)],12),([(695,500),(685,430),(650,385)],16),([(690,430),(685,385)],12),([(715,525),(735,460),(760,415)],16),([(735,460),(733,400)],12),([(705,545),(630,550),(600,530)],16),([(630,550),(600,575),(550,570)],14),([(600,575),(585,597)],12)]
 for P,t in AR:cv2.polylines(Q,[np.array(f(P,900,90),np.int32)//S],False,1,max(3,int(t/2.5)+3))
 C=cv2.cvtColor(I,cv2.COLOR_BGR2LAB).astype(float);CB=cv2.cvtColor(cv2.medianBlur(I,41),cv2.COLOR_BGR2LAB).astype(float);A=np.maximum(A,np.clip((np.linalg.norm(C-CB,axis=2)-9)/9,0,1)*Q);QD=cv2.dilate(Q,np.ones((3,3)));A=np.where(QD>0,cv2.morphologyEx(A,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))),A)
+if N=='neige':z=np.zeros_like(M);z[408:548,1028:1150]=1;c=cv2.morphologyEx(A,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)));A=np.where(z>0,c,A)
 # garder seulement ce qui touche la falaise
 n,l=cv2.connectedComponents((A>.3).astype(np.uint8),connectivity=8);ok=np.unique(l[hard>0]);A=np.where(np.isin(l,ok[ok>0]),A,np.where(A>.3,0,A*(band>0)))
 o=R+'/../../img/renc/chute-'+N;cv2.imwrite(o+'.webp',I,[cv2.IMWRITE_WEBP_QUALITY,90]);J=np.dstack([I,(A*255).astype(np.uint8)]);J[A<.01]=0;cv2.imwrite(o+'-devant.webp',J,[cv2.IMWRITE_WEBP_QUALITY,90])
