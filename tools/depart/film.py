@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1500);pg.evaluate("window.__E('ivReduced()')");pg.mouse.click(5,5)
     pg.evaluate("document.fonts.load('700 28px Cinzel')");pg.evaluate("Promise.all(['img/renc/depart-terre.webp','img/renc/depart-neige.webp'].map(u=>new Promise(k=>{const i=new Image;i.onload=k;i.src=u})))");pg.wait_for_timeout(300)
     pg.evaluate("window.__E('goneMsg()')");pg.wait_for_selector('.dpt canvas',timeout=8000);pg.evaluate("window.__vt0(performance.now());window.__on=1");cd=c.new_cdp_session(pg);V0=pg.evaluate('__vtn()');pg.evaluate("window.__log.length=0;window.__log.push(['depart',__vtn()])")
-    pg.wait_for_timeout(120);N=int((5.2+(6 if MODE=='film' else 4))*30);K=set(range(N)) if MODE=='film' else {int(z*30) for z in(.4,1.55,1.62,1.75,2.6,3.4,4.1,5.3,5.6,5.95,6.1,6.25,6.5,6.7,6.85,7,7.3,9)};d=f'{O}/depart{"" if QUI=="Brand" else "-"+QUI}{"-neige" if NE else ""}{"-tel" if TEL else ""}';subprocess.run(['rm','-rf',d]);os.makedirs(d)
+    pg.wait_for_timeout(120);N=int((6.1+(6 if MODE=='film' else 4))*30);K=set(range(N)) if MODE=='film' else {int(z*30) for z in(.4,1.55,1.62,1.75,2.6,3.4,4.1,5.3,5.6,5.95,6.1,6.25,6.5,6.7,6.85,7,7.3,9)};d=f'{O}/depart{"" if QUI=="Brand" else "-"+QUI}{"-neige" if NE else ""}{"-tel" if TEL else ""}';subprocess.run(['rm','-rf',d]);os.makedirs(d)
     for i in range(N):
         pg.evaluate("__step(1000/30)")
         if i in K:open(f'{d}/{i:04}.jpg','wb').write(base64.b64decode(cd.send('Page.captureScreenshot',{'format':'jpeg','quality':93})['data']))

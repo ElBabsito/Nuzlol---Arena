@@ -1055,7 +1055,8 @@ const nbs=t=>String(t).replace(/ (?=[:;?!»])/g,'\u00a0').replace(/« /g,'«\u00
 const phr=l=>nbs(l).split(/(?<=[.!?…»)]) (?=[A-ZÀÂÇÉÈÊÎÔ«(])/).reduce((a,z)=>{const p=a[a.length-1];if(a.length&&(p.length<10||z.length<10)&&p.length+z.length<60)a[a.length-1]=p+' '+z;else a.push(z);return a},[]).map(z=>`<span class="phr">${esc(z)}</span>`).join(' ');
 const dpTxt=(mot,nom)=>mot.split('\n').map(l=>`<p>${phr(l)}</p>`).join('')+`<small>${esc(nom)}</small>`;
 const dpFit=(e,mot)=>{const P=[...e.children].filter(n=>n.tagName==='P'),z=P[P.length-1],h=e.offsetHeight;for(let f=mot.length<12?.15:.074;f>=.046;f-=.001){e.style.setProperty('--f',f.toFixed(3));if(z.offsetTop+z.offsetHeight-P[0].offsetTop<=h*.615)break}};
-const DPS={DOS:1.3,VA:2.15,BORD:3.75,FIN:5.35,LET:5.2};
+/* essai du 01/01 : il part lentement puis accélère (avant : BORD 3.75, FIN 5.35, LET 5.2, marche régulière) */
+const DPS={DOS:1.3,VA:2.15,BORD:4.85,FIN:6.25,LET:6.1};
 async function depart(c,done){
   const ov=$('ov'),B=$('ovBody'),r=S.run,dc=games(r)>=SNOW?'neige':'terre',W=1344,H=756,K=1.5,CW=226,CH=350,{DOS,VA,BORD,FIN,LET}=DPS;/* l'écran s'ouvre tout de suite (décor seul), il apparaît quand ses images sont là */
   ov.className='ov renc';ov.dataset.dismiss='';B.className='rc dpt';
@@ -1069,7 +1070,7 @@ async function depart(c,done){
   /* brume : nappes lentes dans la vallée et devant lui, plus épaisses à la fin */
   const N=[...Array(16)].map((_,i)=>({x:(i*.377%1)*W*1.3-W*.15,y:470+(i*.61%1)*80,z:130+(i*.83%1)*140,v:5+(i*.47%1)*11,s:i%3})),A=[...Array(9)].map((_,i)=>({x:(i*.283%1)*W*1.2-W*.1,z:210+(i*.71%1)*170,y:520+(i*.53%1)*70,v:9+(i*.37%1)*14,s:(i+1)%3}));
   /* place des pieds : tout droit jusqu'au bord (BORD), puis il descend la pente derrière, de plus en plus bas */
-  const pose=t=>{const l=Math.max(0,Math.min(1,(t-VA)/(BORD-VA))),u=l<.3?l*l/.6/.85:(l-.15)/.85,e=Math.max(0,t-BORD),m=t>VA?Math.min(1,(t-VA)*3):0,w=(t-VA)*4,z=1/(1+.72*u+.42*e);return{x:614+26*u+Math.sin(w)*6*z*m,y:728-166*Math.pow(u,.86)+44*e+62*e*e+Math.abs(Math.sin(w))*-6*z*m,z,r:Math.sin(w)*.018*m,u,e}};
+  const pose=t=>{const l=Math.max(0,Math.min(1,(t-VA)/(BORD-VA))),u=Math.pow(l,2.1),e=Math.max(0,t-BORD)*1.15,m=t>VA?Math.min(1,(t-VA)*3):0,q=Math.max(0,t-VA),w=2.5*q+.62*q*q,z=1/(1+.72*u+.42*e);return{x:614+26*u+Math.sin(w)*6*z*m,y:728-166*Math.pow(u,.86)+44*e+62*e*e+Math.abs(Math.sin(w))*-6*z*m,z,r:Math.sin(w)*.018*m,u,e}};
   /* le plateau repeint par-dessus lui quand il est passé derrière le bord */
   const BORDP=[[440,549],[462,533],[477,526],[495,537],[505,545],[515,541],[542,541],[549,531],[556,534],[570,543],[577,550],[585,557],[614,558],[654,565],[670,561],[690,558],[700,551],[712,546],[727,542],[742,552],[787,528],[830,525],[850,545],[850,756],[440,756]],plateau=()=>{if(!sol)return;x.save();x.beginPath();BORDP.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));x.closePath();x.clip();x.globalAlpha=1;x.drawImage(sol,0,0,W,H);x.restore()};
   /* potence de fer (Gemini) rivetée sur la tranche de la carte ; k = largeur apparente (1 de face à droite, -1 de dos à gauche) ; X,Y = le creux du crochet, où pend l'anneau. moitie : seulement le bout du crochet, repeint devant l'anneau pour qu'il passe dedans */
