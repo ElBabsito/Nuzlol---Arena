@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__vt0(performance.now());window.__on=1");cd=c.new_cdp_session(pg);V0=pg.evaluate('__vtn()');pg.evaluate("window.__log.length=0")
     FIN=float(os.environ.get('NZT','40'));N=int(FIN*30);K=set(range(N)) if MODE=='film' else {int(float(z)*30) for z in os.environ.get('NZV','3,4.5,6,7.5,8.2,9,10.5,12').split(',')};d=f'{O}/sac{"-"+_A[2] if len(_A)>2 and _A[2]!="tel" else ""}{"-tel" if TEL else ""}';subprocess.run(["rm","-rf",d]);os.makedirs(d)
     # actions : 'temps=~cible' survol, 'temps=cible' clic ; la souris (dessinée) glisse vers chaque cible. cibles : o:objet, h:champion ou sélecteur
-    DEMO='2=~o:choc3;3.1=~o:ent1;4.2=~o:bouclier;5.6=o:choc1;7=h:Brand;8.6=#zkU;12=h:Brand;13=h:Garen;14.4=~o:piment;15.5=o:ent3;17.2=#zkU;21=#evGo;24=~o:cad1;25.6=#zkQ'
+    DEMO='2=~o:choc3;3=~o:bouclier;4.4=o:choc1;5.8=h:Brand;7=#zkU;10=#zkU;13=h:Leona;14.4=o:cad1;15.8=#zkU;18.6=o:ent1;19.8=h:Brand;21=#zkU;24=#zkQ'
     X=[(float(a),v[0]=='~',v.lstrip('~')) for a,v in (z.split('=',1) for z in (os.environ.get('NZC') or DEMO).split(';'))];sel=lambda v:f'.zkI[data-k="{v[2:]}"]' if v[:2]=='o:' else f'.zkH[data-h="{v[2:]}"] .pnw' if v[:2]=='h:' else v
     if not TEL and MODE=='film':pg.evaluate("""()=>{const c=document.createElement('div');c.style.cssText='position:fixed;left:0;top:0;z-index:999;pointer-events:none;width:30px;height:30px;filter:drop-shadow(0 2px 3px #000)';c.innerHTML='<svg viewBox="0 0 24 24" width="30"><path d="M3 2l7 18 2.6-7.4L20 10z" fill="#fff" stroke="#111" stroke-width="1.6"/></svg>';document.body.append(c);addEventListener('pointermove',e=>c.style.transform=`translate(${e.clientX-4}px,${e.clientY-3}px)`,true)}""")
     M0=[W*.62,H*.55];pg.mouse.move(*M0);A=M0;cib=None
