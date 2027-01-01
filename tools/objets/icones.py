@@ -20,6 +20,7 @@ if N=='sac':   # python3 icones.py sac : les deux états, même cadre et même �
     g=w//2;B=[A[:,:g],A[:,g:]];bb=[Image.fromarray(q).getchannel('A').point(lambda v:255*(v>12)).getbbox() for q in B];T=[q[2]-q[0] for q in bb];hh=max(q[3] for q in bb)-min(q[1] for q in bb);y0=min(q[1] for q in bb);L=max(T);z=250/max(L,hh)
     for q,c,n in zip(B,bb,NOMS):
         cx=c[0];im=Image.fromarray(q[y0:y0+hh,cx:min(cx+L,q.shape[1])]).convert('RGBa');im=im.resize((round(im.width*z),round(im.height*z)),Image.LANCZOS).convert('RGBA');o=Image.new('RGBA',(256,256));o.paste(im,((256-round(L*z))//2,(256-im.height)//2));o.save(f'{R}/img/ic/sac-voyage-{n}.webp',quality=90,method=6);print(n,c,im.size)
+        Z=548/max(L,hh);G=Image.fromarray(q[y0:y0+hh,cx:min(cx+L,q.shape[1])]).convert('RGBa');G=G.resize((round(G.width*Z),round(G.height*Z)),Image.LANCZOS).convert('RGBA');o=Image.new('RGBA',(560,560));o.paste(G,((560-round(L*Z))//2,(560-G.height)//2));o.save(f'{R}/img/ic/sac-voyage-{n}-g.webp',quality=88,method=6)  # en grand, pour l'écran du sac
     sys.exit()
 # chaque morceau va dans la case qui contient son centre (rien n'est coupé)
 L,n=nd.label(a>.05,np.ones((3,3)));ctr=nd.center_of_mass(a>.05,L,range(1,n+1));S=nd.sum(a>.05,L,range(1,n+1));case=np.full(n+1,-1)
