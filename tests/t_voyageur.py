@@ -18,7 +18,7 @@ def mk(g=7, team=T, ev=None, **k):
         log.append({'c': T[i % 5], 'r': 'V', 't': 'x', 'h': i, 'sk': 0})
         if i % 3 == 0: log.append({'c': T[(i // 3) % 5], 'r': 'C', 't': 'x', 'h': i})
     log.reverse(); want = {'Garen': 3, 'Yasuo': 5, 'Leona': 0, 'Jinx': 2, 'Brand': 0}
-    r = {'f2': 1, 'ev2': 1, 'n': 3, 'start': 'x', 'team': team, 'dead': [], 'active': team[0], 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [1, 2, 3, 4], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in T}, 'rerolls': 2, 'top1': 0, 'bon': {'bouclier': 1}, 'skin': {'Garen': 22, 'Yasuo': 57},
+    r = {'f2': 1, 'ev2': 1, 'n': 3, 'start': 'x', 'team': team, 'dead': [], 'active': team[0], 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [10, 20, 30, 40], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in T}, 'rerolls': 2, 'top1': 0, 'bon': {'bouclier': 1}, 'skin': {'Garen': 22, 'Yasuo': 57},
          'pb': {c: want[c] - sum(1 for l in log if l['c'] == c and l['r'] == 'V') for c in T}, 'ev': ev or {'g': g, 'k': 'surp', 'st': 0, 's': 'voyageur', 'vo': ['Thresh', 'Lux', 'Ahri'], 'vr': VR, 'vb': {'Thresh': 'Tank', 'Lux': 'AP', 'Ahri': 'AP'}}}
     r.update(k); return r
 GEO = """()=>{const o=[],R=e=>e.getBoundingClientRect(),A=s=>[...document.querySelectorAll(s)];A('.voK,.voX,.rcA button,.voL,.voP').forEach(e=>{const r=R(e);if(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<-1)o.push('hors '+e.className)});

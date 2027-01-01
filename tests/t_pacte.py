@@ -18,7 +18,7 @@ def mk(g):
     for i in range(1, g):
         log.append({'c': T4[i % 4], 'r': 'V', 't': 'x', 'h': i, 'sk': 0})
         if i % 3 == 0: log.append({'c': T4[(i // 3) % 4], 'r': 'C', 't': 'x', 'h': i})
-    log.reverse(); return {'f2': 1, 'n': 3, 'start': 'x', 'team': T4, 'dead': [], 'active': T4[0], 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [1, 2, 3, 4], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in T4}, 'rerolls': 0, 'top1': 0, 'ev': {'g': g, 'k': 'pact', 'st': 0, 'o': O}}
+    log.reverse(); return {'f2': 1, 'n': 3, 'start': 'x', 'team': T4, 'dead': [], 'active': T4[0], 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [10, 20, 30, 40], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in T4}, 'rerolls': 0, 'top1': 0, 'ev': {'g': g, 'k': 'pact', 'st': 0, 'o': O}}
 SUM = "([x,y,w,h])=>{const d=document.querySelector('.rcC').getContext('2d').getImageData(x,y,w,h).data;let s=0,q=0;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])*d[i+3]/255;s+=v;q=(q*31+d[i]+d[i+3]*7)>>>0}return [s/(w*h),q]}"
 FL, FR, EY = (240, 260, 110, 150), (1000, 260, 110, 150), (610, 205, 125, 60)
 NOGL = "(()=>{const o=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl'?null:o.call(this,k,...a)}})()"

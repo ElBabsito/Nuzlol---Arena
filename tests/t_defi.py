@@ -17,7 +17,7 @@ def mk(g, team=T4, **kw):
     for i in range(1, g + 1):
         log.append({'c': team[i % len(team)], 'r': 'V', 't': 'x', 'h': i, 'sk': 0})
         if i % 3 == 0: log.append({'c': team[(i // 3) % len(team)], 'r': 'C', 't': 'x', 'h': i})
-    log.reverse(); r = {'f2': 1, 'n': 3, 'start': 'x', 'team': list(team), 'dead': [], 'active': team[0], 'wins': g, 'losses': 0, 'caps': g // 3, 'camps': [1, 2, 3, 4], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in team}, 'rerolls': 0, 'top1': 0}; r.update(kw); return r
+    log.reverse(); r = {'f2': 1, 'n': 3, 'start': 'x', 'team': list(team), 'dead': [], 'active': team[0], 'wins': g, 'losses': 0, 'caps': g // 3, 'camps': [10, 20, 30, 40], 'camp': 9, 'log': log, 'build': {c: 'AP' for c in team}, 'rerolls': 0, 'top1': 0}; r.update(kw); return r
 T5 = ['Mordekaiser', 'AurelionSol', 'Renata', 'MissFortune', 'TwistedFate']
 A = [{'id': 'moins', 'c': 'Jinx'}, {'id': 'build'}]; B = [{'id': 'zero', 'cs': ['Ahri', 'Garen']}, {'id': 'fatigue', 'c': 'Garen'}]
 C5 = [{'id': 'zero', 'cs': T5}, {'id': 'fatigue', 'c': 'AurelionSol'}]; D5 = [{'id': 'moins', 'c': 'MissFortune'}, {'id': 'fatigue', 'c': 'TwistedFate'}]; S = [{'id': 'build'}]

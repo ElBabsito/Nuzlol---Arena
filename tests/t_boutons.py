@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 import srv
 srv.serve(); F = 0; T = ['Garen', 'Ahri', 'Jinx']
-def mk(g, ev): return {'f2': 1, 'ev2': 1, 'n': 1, 'start': 'x', 'team': T, 'dead': [], 'active': 'Garen', 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [1, 2, 3, 4], 'camp': 9, 'log': [{'c': T[i % 3], 'r': 'V', 't': 'x', 'h': i, 'sk': 0} for i in range(g - 1, 0, -1)], 'build': {c: 'AP' for c in T}, 'rerolls': 0, 'top1': 0, 'ev': {'g': g, 'st': 0, **ev}}
+def mk(g, ev): return {'f2': 1, 'ev2': 1, 'n': 1, 'start': 'x', 'team': T, 'dead': [], 'active': 'Garen', 'wins': g - 1, 'losses': 0, 'caps': (g - 1) // 3, 'camps': [10, 20, 30, 40], 'camp': 9, 'log': [{'c': T[i % 3], 'r': 'V', 't': 'x', 'h': i, 'sk': 0} for i in range(g - 1, 0, -1)], 'build': {c: 'AP' for c in T}, 'rerolls': 0, 'top1': 0, 'ev': {'g': g, 'st': 0, **ev}}
 E = {'pacte': (8, {'k': 'pact', 'o': [{'k': 'bouclier', 'p': 'epuis', 'c': 'Ahri'}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}]}, 'pOk', 'pNo'), 'défi': (11, {'k': 'defi', 'o': [{'id': 'zero', 'cs': T}, {'id': 'build'}]}, 'dOk', 'dNo'), 'voyageur': (7, {'k': 'surp', 's': 'voyageur'}, 'vGo', 'vNo')}
 with sync_playwright() as p:
     b = p.chromium.launch()

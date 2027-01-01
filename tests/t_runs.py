@@ -9,7 +9,7 @@ fails=[];stats={'runs':0,'games':0,'camps':0,'fiches':0,'nicks':0,'journal':0,'s
 def st(pg):return pg.evaluate("JSON.parse(localStorage.getItem('nuzlocke-arena-v2')||'{}').run")
 def bon(pg,k):
     r=st(pg) or {}
-    return (r.get('rerolls') or 0) if k=='relance' else ((r.get('bon') or {}).get(k) or 0)
+    return (r.get('rerolls') or 0) if k=='relance' else ((r.get('obj') or {}).get(k) or (r.get('bon') or {}).get(k) or 0)
 def run_one(pg,seed,vp):
     rnd=random.Random(seed);steps=0
     if fails: print(fails); raise SystemExit(1)
@@ -69,7 +69,6 @@ def run_one(pg,seed,vp):
                 if (kk,pp) in (('relance','dette'),('choix','maigre')):fails.append(f'pacte incohérent {kk} {pp}')
                 pg.locator('.pof,.rco').nth(k).click();pg.click('#pOk');pg.wait_for_selector('.rcP',state='detached',timeout=9000);pg.wait_for_timeout(450);stats['pactes']=stats.get('pactes',0)+1;stats['prix '+pp]=stats.get('prix '+pp,0)+1
                 if bon(pg,kk)!=b0+1:fails.append(f'pacte {kk} non ajouté')
-                if len([x for x in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,x)])>4:fails.append('réserve trop pleine')
                 continue
             if pg.locator('.dfo,.dfp').count():
                 if rnd.random()<.25:pg.click('#dNo');stats['defis_refuses']=stats.get('defis_refuses',0)+1
@@ -124,10 +123,36 @@ def run_one(pg,seed,vp):
                 pg.locator('.brw,.asW').nth(rnd.randrange(9)).click();pg.click('#stOk');pg.wait_for_timeout(400);stats['strateges']=stats.get('strateges',0)+1
                 if not (st(pg).get('gb') or {}).get('b'):fails.append('stratège sans build')
                 continue
-            if pg.locator('#bkOk').count():
-                if pg.locator('.vteam .pk').count():pg.locator('.vteam .pk').first.click();stats['reconciliations']=stats.get('reconciliations',0)+1;pg.wait_for_timeout(300)
-                else:pg.click('#bkOk')
-                continue
+            if pg.locator('.zk').count():  # sac (01/01/2027) : un ou deux objets au clic ou en glissant, puis croix
+                if rnd.random()<.75:
+                    L=pg.eval_on_selector_all('.zkF:first-child .zkI','e=>e.map(x=>x.dataset.k)')
+                    if L:
+                        k=rnd.choice(L);r0=st(pg);n0=bon(pg,k);pg.keyboard.press('a');pg.click(f'.zkI[data-k={k}]');pg.wait_for_timeout(200)
+                        if pg.locator('.zkI.on').count()==0:pg.click(f'.zkI[data-k={k}]');pg.wait_for_timeout(200)
+                        C=pg.locator('.zkH.oui .pnw')
+                        if C.count():C.nth(rnd.randrange(C.count())).click();pg.wait_for_timeout(330)
+                        b=pg.locator('#zkU:not([disabled])')
+                        if b.count():
+                            b.click();r1=st(pg);stats['objet '+k]=stats.get('objet '+k,0)+1
+                            if ((r1.get('obj') or {}).get(k) or 0)!=n0-1:fails.append(f'objet {k} pas retiré')
+                            if k=='tente':pg.wait_for_selector('.cscr',timeout=9000);pg.wait_for_timeout(400);continue
+                            if k=='boussole':pg.wait_for_function("document.getElementById('ov').hidden",timeout=9000);continue
+                            pg.wait_for_timeout(2600)
+                            if pg.locator('.escr').count():stats['evo par objet']=stats.get('evo par objet',0)+1;continue
+                            if rnd.random()<.5:continue
+                pg.click('#zkQ');pg.wait_for_timeout(450);continue
+            if pg.locator('.mk').count():  # marchand
+                stats['marchands']=stats.get('marchands',0)+1
+                for _ in range(rnd.randrange(3)):
+                    O=pg.locator('.mkO:not([disabled])')
+                    if not O.count():break
+                    O.nth(rnd.randrange(O.count())).click();pg.wait_for_timeout(150)
+                    if pg.is_enabled('#mkA'):
+                        r0=st(pg);pg.click('#mkA');r1=st(pg);stats['achats']=stats.get('achats',0)+1
+                        if not 0<=r1['or']<r0['or'] or sum(r1['obj'].values())!=sum(r0['obj'].values())+1:fails.append('achat')
+                        pg.wait_for_timeout(2400)
+                if rnd.random()<.15:pg.reload();stats['reload']+=1;pg.wait_for_timeout(700);continue
+                pg.click('#mkP');pg.wait_for_selector('.mk',state='hidden',timeout=15000);pg.wait_for_timeout(400);continue
             t=pg.inner_text('#ovBody')
             if 'a quitté la cordée' in t:
                 stats['departs']=stats.get('departs',0)+1;rr=st(pg)
@@ -253,9 +278,9 @@ def run_one(pg,seed,vp):
             if ng!=len(r['dead'])+len(r.get('left') or []):fails.append('cimetière')
             pg.click('.sheet .close');continue
         if x<.24:pg.reload();stats['reload']+=1;pg.wait_for_timeout(500);continue
-        if x<.28 and srv.sacL(pg):srv.sac(pg,rnd.choice(list(srv.sacL(pg))));stats['pastilles']=stats.get('pastilles',0)+1;pg.wait_for_timeout(200);continue
+        if x<.4 and srv.sacL(pg):srv.sac(pg,rnd.choice(list(srv.sacL(pg))));stats['pastilles']=stats.get('pastilles',0)+1;pg.wait_for_timeout(200);continue
         # réserve affichée = réserve sauvegardée
-        nk=len([k for k in ['relance','bouclier','grace','choix','stratege','etendard','recon'] if bon(pg,k)])
+        nk=len([k for k in ['relance','bouclier','grace','choix','stratege','etendard'] if bon(pg,k)])+(len(st(pg).get('obj') or {}) if pg.locator('#sac').count() else 0)
         nb_=len(srv.sacL(pg))
         if nb_!=nk:fails.append(f"pastilles {nb_} vs {nk}")
         if pg.locator('#cur').count()==0:
@@ -279,12 +304,14 @@ def run_one(pg,seed,vp):
                 stats['contraintes']=stats.get('contraintes',0)+1
             ch=pg.locator('.pk[aria-pressed=true]').get_attribute('data-c');rb=st(pg)
             if (rb.get('ko') or {}).get(ch) and not pg.locator('.allko,.arb:has-text("Cordée surmenée")').count():fails.append(f'joue un épuisé {ch}')
-        g0=len([l for l in st(pg)['log'] if l['r'] in 'VD'])
+        rb_=st(pg);g0=len([l for l in rb_['log'] if l['r'] in 'VD'])
         y=rnd.random();pg.click('#gT' if y<.2 else '#gW' if y<.83 else '#gL');pg.wait_for_timeout(450)
         r2=st(pg);lv=[l for l in r2['log'] if l['r'] in 'VD'][:1]
         # une défaite attend d'abord la confirmation : on ne vérifie le skin noté que si une game vient vraiment d'être ajoutée
         if lv and r2['log'][0] is not None and len([l for l in r2['log'] if l['r'] in 'VD'])>g0:
-            e0=lv[0];want=(r2.get('skin') or {}).get(e0['c'],0)
+            e0=lv[0];g_=(3 if e0.get('top') else {2:2}.get(e0.get('pl'),None)) if e0['r']=='V' else 0
+            if r2['or']-rb_.get('or',0)!=(g_ if g_ is not None else e0.get('or')) :fails.append(f"or {rb_.get('or')} -> {r2['or']} {e0}")
+            stats['or']=stats.get('or',0)+r2['or']-rb_.get('or',0);want=(r2.get('skin') or {}).get(e0['c'],0)
             if e0.get('evo'):want=e0['sk'] if e0['evo'][2]==want else -1  # évolution à cette game : elle a été jouée avec l'ancien skin
             if e0.get('sk')!=want:fails.append(f"skin non noté {e0} / {want}")
             else:stats['sk_notes']=stats.get('sk_notes',0)+1

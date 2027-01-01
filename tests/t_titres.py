@@ -8,7 +8,6 @@ n0=lambda **k:lambda r:(noev(r),r.update(nick=NK,**k))
 ar=lambda c:n0(bon={},active=c,ar={'g':8,'c':c})
 Z=[('arene-long',8,ar('Jinx'),'gameMenu()'),('arene-court',8,ar('Garen'),'gameMenu()'),('arene-pire',8,ar('Brand'),'gameMenu()'),
 ('depart',12,n0(gone=['Jinx']),'goneMsg()'),('depart-pire',12,n0(gone=['Brand']),'goneMsg()'),
-('recon',12,n0(bon={'recon':1},idle={'Leona':8,'Jinx':9}),"openSac('recon');setTimeout(()=>document.querySelector('#ovBody .pk').click(),300)"),
 ('capture',9,n0(team=T[:4],caps=2,offer=['AurelionSol','Lux','Zed'],shiny={}),"modal('Capture réussie','AurelionSol',[nm('AurelionSol'),'rejoint ta cordée'],'',[{t:'Continuer',cls:'big'}])"),('capture-pleine',9,n0(offer=['AurelionSol','Lux','Zed'],caps=2),"modal('Capture réussie','AurelionSol',[nm('AurelionSol'),'t\\'attend au camp de base'],'Ta cordée est complète.',[{t:'Continuer',cls:'big'}])"),
 ('fiche-game',9,n0(),'gameInfo(8)'),('shiny-build',9,n0(),"shinyBuild('AurelionSol',()=>{})"),('shiny-skin',9,n0(),"shinySkin('AurelionSol',()=>{})"),
 ('bandeau',9,n0(),"shyNote('AurelionSol',false)"),('bandeau-camp',9,n0(),"shyNote('AurelionSol',true)")]

@@ -144,12 +144,12 @@ with sync_playwright() as p:
         # 3. réserve pleine : pactes parmi les bonus déjà tenus ; double et négatif
         put(pg, mk(7, bon={'grace': 1, 'choix': 2, 'etendard': 1}))
         cur(pg); o = set(pg.eval_on_selector_all('.pof', 'e=>e.map(x=>x.dataset.k)'))
-        chk(o <= {'grace', 'choix', 'etendard'} and len(o) >= 2, f'{P} réserve pleine : {o}'); ovclose(pg)
+        chk(len(o) == 3, f'{P} sac sans limite : trois pactes {o}'); ovclose(pg)
         chk(srv.sacL(pg)['choix'] == '2', f'{P} chiffre du double')
         put(pg, mk(7, rerolls=-1, bon={'bouclier': -1}))
         chk(srv.sacL(pg) == {'relance': '−1', 'bouclier': '−1'}, f'{P} pastilles négatives')
         srv.sac(pg, 'relance'); pg.wait_for_timeout(200)
-        chk('rembourser' in pg.inner_text('#ovBody'), f'{P} fiche du bonus négatif'); pg.click('#bkOk'); pg.wait_for_timeout(150)
+        chk('rembourser' in pg.inner_text('#ovBody') or 'Tu en dois 1' in pg.inner_text('.zkD'), f'{P} fiche du bonus négatif'); pg.click('#bkOk,#zkQ'); pg.wait_for_timeout(300); pg.wait_for_timeout(150)
         bcen = pg.evaluate("""()=>[...document.querySelectorAll('#bres .bk svg')].map(s=>{const a=s.getBoundingClientRect(),b=s.parentElement.getBoundingClientRect();return Math.max(Math.abs(a.x+a.width/2-b.x-b.width/2),Math.abs(a.y+a.height/2-b.y-b.height/2))})""")
         chk(pg.locator('#sac').count() or bcen and max(bcen) < 0.6, f'{P} icônes des pastilles centrées')
 
@@ -265,13 +265,9 @@ with sync_playwright() as p:
         t = pg.inner_text('#ovBody'); chk('Étendard' in t and 'Tank' in t, f'{P} fiche de la game : étendard + build'); ovclose(pg)
         pg.click('.fb[data-p=team]'); pg.wait_for_timeout(200); pg.locator(f'.tlist .cw[data-c={a}]').click() if pg.locator(f'.tlist .cw[data-c={a}]').count() else pg.locator('.tlist .cw').first.click(); pg.wait_for_timeout(200)
         ovclose(pg)
-        put(pg, mk(6, bon={'recon': 1}, idle={'Jinx': 8}, ev={'g': 7, 'k': 'surp', 'st': 1, 's': None}))
-        chk(pg.locator('.fbad').inner_text() == '1', f'{P} un délaissé')
-        srv.sac(pg, 'recon'); pg.wait_for_timeout(200); chk(pg.locator('#ovBody .vteam .pk[data-c=Jinx]').count() == 1, f'{P} choix du délaissé')
-        pg.click('#ovBody .vteam .pk[data-c=Jinx]'); pg.wait_for_timeout(300)
-        chk((st(pg).get('idle') or {}).get('Jinx', 0) == 0 and pg.locator('.fbad').count() == 0 and bon(pg, 'recon') == 0, f'{P} réconcilié'); ovclose(pg)
-        put(pg, mk(6, bon={'recon': 1}))
-        srv.sac(pg, 'recon'); pg.wait_for_timeout(200); chk('Aucun champion délaissé' in pg.inner_text('#ovBody'), f'{P} réconciliation gardée'); pg.click('#bkOk')
+        # 01/01/2027 : la Réconciliation devient un Grand cadeau dans le sac (utilisation : t_objets)
+        put(pg, mk(6, bon={'recon': 2, 'choix': 1}, idle={'Jinx': 8}, ev={'g': 7, 'k': 'surp', 'st': 1, 's': None})); r = st(pg)
+        chk(r['obj'] == {'cad2': 2} and 'recon' not in r['bon'] and r['bon']['choix'] == 1 and r['or'] == 5, f'{P} ancienne réconciliation convertie {r["obj"]} {r["bon"]}')
 
         # 7. surprises
         none = vo = 0

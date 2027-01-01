@@ -2707,11 +2707,11 @@ function arPose(F){const B=$('ovBody'),ov=$('ov'),pc=B.querySelector('.pcd'),L=F
   SFX.flip3()}
 /* rubans sous le titre : [couleur, icône, titre, texte, fin, bouton] */
 function areneBands(r,gb){
-  const e=evCur(r),L=[],pm=k=>`<i class="arm"><u class="w">+1</u>/<u class="l">−1</u>${BON[k][2]}</i>`;
+  const e=evCur(r),L=[],pm=(k,ob)=>`<i class="arm">${ob?`<u class="w">+1</u>${gT(ob)[2]} / <u class="l">−1</u>`:'<u class="w">+1</u>/<u class="l">−1</u>'}${BON[k][2]}</i>`;
   if(e&&e.k==='surp'&&e.s==='brouillard')L.push(['#BFD6F2',SURP.brouillard[2],'Le brouillard','Ton champion est tiré au hasard',`<i class="arm"><u class="w">+1</u>${BON.relance[2]}</i>`]);
   if(e&&e.k==='surp'&&e.s==='mentor'&&!e.m)L.push(['#BFD6F2',SURP.mentor[2],SURP.mentor[0],SURP.mentor[1],'']);
-  if(e&&e.k==='pact'&&e.x)L.push(['#CDB9F4',DIAB,'Pacte scellé',BON[e.x.k][0]+' contre '+PRIX[e.x.p][5](e.x),'']);
-  if(e&&e.k==='defi'&&e.d){const D=DEFI[e.d.id];L.push(['#F0A39C',EVI.defi,lvN(D.lv),e.d.id==='build'?'Build tiré au sort : '+e.d.b:D.txt(e.d),pm(D.stk)])}
+  if(e&&e.k==='pact'&&e.x)L.push(['#CDB9F4',DIAB,'Pacte scellé',gT(e.x.k)[0]+' contre '+PRIX[e.x.p][5](e.x),'']);
+  if(e&&e.k==='defi'&&e.d){const D=DEFI[e.d.id];L.push(['#F0A39C',EVI.defi,lvN(D.lv),e.d.id==='build'?'Build tiré au sort : '+e.d.b:D.txt(e.d),pm(D.stk,e.d.ob)])}
   if(gb&&!gb.d)L.push(['#E6CB86',BON.stratege[2],'Stratège','Build de cette game : '+gb.b,'']);
   else if(!gb&&bonN(r,'stratege')>0)L.push(['#E6CB86',BON.stratege[2],'Stratège','Choisir le build de cette game','<svg class="arf" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',1]);
   if(allKo(r))L.push(['#FF9A85',flm(2,1),'Cordée surmenée','La fatigue est ignorée pour cette game','']);

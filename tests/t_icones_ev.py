@@ -9,7 +9,8 @@ def chk(c, m):
     if c: ok += 1
     else: fail += 1; print('ÉCHEC :', m)
 srv.serve(); URL = 'http://127.0.0.1:8765/index.html'
-BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard', 'recon']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'fat0', 'fat1', 'fat2', 'fat3', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2 + ['de']
+q = lambda k: k if k in BK else 'obj-' + k
+BK = ['relance', 'bouclier', 'grace', 'choix', 'stratege', 'etendard']; P2 = ['surprise', 'voyageur', 'mentor', 'brouillard', 'fat0', 'fat1', 'fat2', 'fat3', 'fatigue', 'maigre', 'dette', 'impose']; ALL = ['pacte', 'defi'] + BK + P2 + ['de']
 SW = open(os.path.join(srv.ROOT, 'sw.js'), encoding='utf-8').read()
 for f in ALL:
     a = Image.open(os.path.join(srv.ROOT, 'img/ev', f + '.webp')).convert('RGBA'); al = a.getchannel('A')
@@ -46,22 +47,22 @@ with sync_playwright() as p:
         for g, k, f in ((7, 'pact', 'pacte'), (4, 'defi', 'defi'), (3, 'surp', 'surprise')):
             put(mk(g, rerolls=1, bon=full)); pg.add_style_tag(content='.evstep .eimg{animation:none!important}'); good(pg, f'#mtnIn .evm.evstep.{k}', [f], 66, f'{T} montagne', W, H)
             if g > 3: put(mk(g - 2)); good(pg, f'#mtnIn .evm.evmid.{k}', [f], 26, f'{T} montagne, plus loin', W, H, False)
-        put(mk(7, rerolls=1, bon=full)); sq = lambda n: n * min(W / 1920, H / 964); pg.click('#sac'); pg.wait_for_timeout(500)
+        put(mk(7, rerolls=1, bon=full)); pg.click('#sac'); pg.wait_for_selector('.zk'); pg.wait_for_timeout(900); F2 = '.zkF.q .zkI'
         for k in BK:
-            pg.click(f'.sacp .si[data-k={k}]'); pg.wait_for_timeout(260); chk(pg.locator('.sacp .det h3').count() == 1 and pg.locator('.sacp .si.on').get_attribute('data-k') == k, f'{T} fiche {k}')
-        pg.evaluate("async()=>{for(let i=0;i<60;i++){const a=document.querySelector('.sacp').getAnimations({subtree:true}).filter(x=>x instanceof CSSTransition&&x.playState==='running');if(!a.length)return;await new Promise(r=>setTimeout(r,100))}}")  # fin du grossissement
-        good(pg, '.sacp .si:not(.on)', BK[:-1], sq(116), f'{T} sacoche', W, H); q = pg.eval_on_selector_all('.sacp .si', 'e=>e.map(x=>{const r=x.getBoundingClientRect();return [r.left,r.right]})')
-        chk(all(a[1] <= b[0] + .5 for a, b in zip(q[:-1], q[1:-1])), f'{T} sacoche : icônes sans chevauchement'); b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= -1 and b['y'] + b['height'] <= H + 1, f'{T} sacoche entière')
+            pg.click(f'{F2}[data-k={k}]'); pg.wait_for_timeout(300); chk(pg.locator('.zkD h3').count() == 1 and pg.locator('.zkI.on').get_attribute('data-k') == k, f'{T} fiche {k}'); pg.click(f'{F2}[data-k={k}]')
+        pg.mouse.move(5, H - 5); pg.wait_for_timeout(600); w0 = pg.locator(F2 + ' svg').first.bounding_box()['width']; good(pg, F2, BK, w0, f'{T} sac', W, H)
+        q_ = pg.eval_on_selector_all(F2, "e=>e.map(x=>{const r=x.getBoundingClientRect(),f=x.closest('.zkF').getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,f.left,f.right,f.top,f.bottom]})")
+        chk(all(a[1] <= b[0] + 1 or a[3] <= b[2] + 1 for a, b in zip(q_, q_[1:])), f'{T} sac : icônes sans chevauchement'); chk(all(a[0] >= a[4] and a[1] <= a[5] and a[2] >= a[6] and a[3] <= a[7] for a in q_), f'{T} sac : icônes dans l’encadré {q_}')
         put(mk(7, rerolls=-1, bon={'bouclier': -1})); chk('neg' in pg.get_attribute('#sac', 'class') and pg.inner_text('#sac b') == '−2', f'{T} dette sur la sacoche')
         seen = set()
         for _ in range(12):
-            put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', ks, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
-            if len(seen) == 7: break
-        good(pg, '.rcL .rcI', ks[:1], 150 * max(W, H * 1.7778) / 1440, f'{T} main', W, H)
+            put(mk(1)); cur(); ks = pg.eval_on_selector_all('.rco', 'e=>e.map(x=>x.dataset.k)'); good(pg, '.rco .g', [q(k) for k in ks], 48 * min(W / 1440, H * 2.05 / 1440), f'{T} pacte', W, H); seen |= set(ks)
+            if len(seen) >= 12: break
+        good(pg, '.rcL .rcI', [q(ks[0])], 150 * max(W, H * 1.7778) / 1440, f'{T} main', W, H)
         pg.evaluate("document.getElementById('pOk').click()"); pg.wait_for_selector('#gW', timeout=9000); pg.wait_for_timeout(450); band(pg, ['pacte'], f'{T} bandeau du pacte', W)
         # planche 2 : prix du pacte, surprises
         A = 'Ahri'
-        for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'recon', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):
+        for o, w in (([{'k': 'bouclier', 'p': 'epuis', 'c': A}, {'k': 'relance', 'p': 'fatigue'}, {'k': 'grace', 'p': 'maigre'}], ['fat2', 'fatigue', 'maigre']), ([{'k': 'etendard', 'p': 'dette'}, {'k': 'grace', 'p': 'impose', 'c': A}, {'k': 'choix', 'p': 'epuis', 'c': A}], ['dette', 'impose', 'fat2'])):
             put(mk(1, ev={'g': 2, 'k': 'pact', 'st': 0, 'o': o})); cur(); good(pg, '.rco .p', w, 48 * min(W / 1440, H * 2.05 / 1440), f'{T} prix', W, H)
             b = pg.locator('#ovBody').bounding_box(); chk(b['y'] >= 0 and b['y'] + b['height'] <= H, f'{T} pacte entier')
         for s in ('mentor', 'brouillard'):
