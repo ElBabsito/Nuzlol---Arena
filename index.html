@@ -1962,7 +1962,7 @@ function sndInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAu
   sndLoad()}
 /* mise à jour de l'appli pendant que le jeu est ouvert : les sons sont relus tout de suite (avant, le premier lancement gardait les anciens) */
 function sndLoad(neuf){SNDF.forEach(n=>fetch('snd/'+n+'.mp3',neuf?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(d=>{ABUF[n]=d;if(n==='amb'||n==='vent'||n==='feu')ambSync()}).catch(()=>{}))}
-if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(AC)sndLoad(true)});
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(()=>{if(AC)sndLoad(true)},1500)/* l'ancien cache finit de se vider */);
 function srcOf(n,dest,loop){const s=AC.createBufferSource();s.buffer=ABUF[n];s.loop=!!loop;const g=AC.createGain();s.connect(g).connect(dest);return{s,g}}
 function playOne(n,jing){if(!AC||!ABUF[n]||!O.sfx||!unlocked)return;const now=AC.currentTime,d=ABUF[n].duration;let t=now;
   if(jing){t=Math.max(now,jEnd+.12);jEnd=t+d;const g=AG.duck.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(.35,t+.02);g.setValueAtTime(.35,jEnd);g.linearRampToValueAtTime(1,jEnd+1.2)}
