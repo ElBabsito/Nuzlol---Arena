@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__E('laChute()')");pg.wait_for_function("(()=>{const c=document.querySelector('.cht canvas');return c&&c.width>1000})()");pg.wait_for_timeout(50)
     pg.wait_for_function("window.__E('document.querySelector(`.cht`)!==null')");pg.evaluate("new Promise(k=>setTimeout(k,2500))") if 0 else None
     pg.evaluate("window.__vt0(performance.now());window.__on=1");cd=c.new_cdp_session(pg);V0=pg.evaluate('__vtn()');pg.evaluate("window.__log.length=0")
-    pg.wait_for_timeout(2500);FIN=float(os.environ.get('NZT','13.5'));N=int(FIN*30);K=set(range(N)) if MODE=='film' else {int(float(z)*30) for z in os.environ.get('NZV','1.2,2.6,4.4,5.3,6.4,6.95,7.3,7.7,8.1,11').split(',')};d=f'{O}/chute{n}{"-neige" if NE else ""}{"-tel" if TEL else ""}';subprocess.run(['rm','-rf',d]);os.makedirs(d)
+    pg.wait_for_timeout(2500);FIN=float(os.environ.get('NZT','13'));N=int(FIN*30);K=set(range(N)) if MODE=='film' else {int(float(z)*30) for z in os.environ.get('NZV','1.2,2.5,2.95,3.3,4.2,4.8,5.5,7.5,8.0,10.5').split(',')};d=f'{O}/chute{n}{"-neige" if NE else ""}{"-tel" if TEL else ""}';subprocess.run(['rm','-rf',d]);os.makedirs(d)
     for i in range(N):
         pg.evaluate("__step(1000/30)")
         if i in K:open(f'{d}/{i:04}.jpg','wb').write(base64.b64decode(cd.send('Page.captureScreenshot',{'format':'jpeg','quality':93})['data']))
