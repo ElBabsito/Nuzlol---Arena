@@ -13,6 +13,7 @@ with sync_playwright() as p:
     if 'camp' not in _A:r['team']=r['team'][:4]
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1500);pg.evaluate("window.__E(`$('ov').hidden=true;$('ovBody').className='';$('ovBody').innerHTML='';VOY.on=0;render(true)`)");pg.mouse.click(5,5);pg.evaluate("document.fonts.load('700 28px Cinzel')")
     if os.environ.get('NZPRIS'):pg.evaluate("n=>window.__E(`{const o=pick;ntPrend=(k,L)=>{const r=S.run,c=k==='filet1'?'${n}':L[0],camp=r.team.length>=MAXT;delete r.obj[k];(r.build=r.build||{})[c]=drawBuild(c);(camp?resv(r):r.team).push(c);save();return{c,camp}}}`)",os.environ['NZPRIS'])
+    if os.environ.get('NZFIN'):pg.evaluate('f=>window.__ntFin=f',os.environ['NZFIN'])  # net, cran ou recul
     pg.evaluate("window.__vt0(performance.now());window.__on=1");cd=c.new_cdp_session(pg);V0=pg.evaluate('__vtn()');pg.evaluate("window.__log.length=0")
     N=int(float(os.environ.get('NZT','24'))*30);KF=set(range(N)) if MODE=='film' else {int(float(z)*30) for z in os.environ.get('NZV','1.5,8').split(',')};d=f'{O}/{K}{"-"+os.environ["NZNOM"] if os.environ.get("NZNOM") else ""}{"-tel" if TEL else ""}';subprocess.run(["rm","-rf",d]);os.makedirs(d)
     X=[(float(a),v) for a,v in (z.split('=',1) for z in (os.environ.get('NZC') or (D1 if K=='filet1' else D2)).split(';') if z)]

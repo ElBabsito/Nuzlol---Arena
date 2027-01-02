@@ -32,8 +32,14 @@ with sync_playwright() as p:
         y=pg.evaluate("document.querySelector('.ntG').scrollTop");a=A('Anivia');drag(a,(a[0],a[1]-120));pg.wait_for_timeout(400);ck('glisser vers le haut fait defiler',[pg.evaluate("document.querySelector('.ntG').scrollTop")>y,S()],[True,['','','Annie']]);pg.evaluate("document.querySelector('.ntG').scrollTop=0")
     (pg.tap if TEL else pg.click)('.ntc[data-c=Akali]');pg.wait_for_timeout(300);ck('clic',S(),['Akali','','Annie'])
     (pg.tap if TEL else pg.hover)('.ntV');pg.wait_for_timeout(350);z=pg.evaluate("(()=>{const e=document.querySelector('.ntB2'),a=e.getBoundingClientRect();return[getComputedStyle(e).visibility,a.left>=0&&a.right<=innerWidth&&a.bottom<innerHeight]})()");ck('bulle',z,['visible',True]);pg.screenshot(path=f'/tmp/filet/bulle{W}.png')
-    (pg.tap if TEL else pg.click)('.ntc[data-c=Amumu]');pg.wait_for_timeout(200);pg.locator('#ntU').click();pg.wait_for_selector('.ntR.in',timeout=12000)
+    (pg.tap if TEL else pg.click)('.ntc[data-c=Amumu]');pg.wait_for_timeout(200);pg.locator('#ntU').click();pg.wait_for_selector('.ntR.in',timeout=25000)
     s=json.loads(pg.evaluate("localStorage.getItem('nuzlocke-arena-v2')"))['run'];ck('recrue',[len(s['team']),s['team'][-1] in('Akali','Annie','Amumu'),s['obj'],s['log'][0]['c']==s['team'][-1]],[5,True,{'filet2':1},True])
     ck('affichee',pg.evaluate("document.querySelector('.ntR .tn').textContent"),pg.evaluate("n=>__E('nm(\"'+n+'\")')",s['team'][-1]));pg.click('#ntK');pg.wait_for_timeout(2500);ck('retour',pg.evaluate("document.getElementById('ov').hidden"),True)
+    for fi in('net','cran','recul'):
+      for n in(0,1,2):
+        pg.evaluate("a=>{window.__ntFin=a[0];__E(`if(!window.__np)window.__np=ntPrend;ntPrend=(k,L)=>({c:L[${a[1]}],camp:false});close();openNet('filet1',()=>{close();render()})`)}",[fi,n]);pg.wait_for_timeout(300)
+        pg.evaluate("['Zed','Ziggs','Zyra'].forEach(c=>document.querySelector('.ntc[data-c='+c+']').click())");pg.wait_for_timeout(400);pg.evaluate("document.getElementById('ntU').click()");pg.wait_for_selector('.ntR.in',timeout=25000)
+        z=pg.evaluate("(()=>{const p=document.querySelector('.pris'),a=p.getBoundingClientRect();return[p.dataset.c,Math.abs(a.left+a.width/2-innerWidth/2)<3,a.top>=0,a.bottom<document.querySelector('.ntR').getBoundingClientRect().top+8]})()");ck(f'roulette {fi} {n}',z,[['Zed','Ziggs','Zyra'][n],True,True,True])
+    pg.evaluate("__E(`ntPrend=window.__np;close()`)")
     for pl,w in((6,False),(5,True),(1,True)):ck(f'place {pl}',pg.evaluate(f"__E(`S.run.log.find(l=>l.r!=='C').pl={pl};ntOk(S.run,'filet2')`)"),w)
     c.close()
