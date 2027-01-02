@@ -123,6 +123,18 @@ def run_one(pg,seed,vp):
                 pg.locator('.brw,.asW').nth(rnd.randrange(9)).click();pg.click('#stOk');pg.wait_for_timeout(400);stats['strateges']=stats.get('strateges',0)+1
                 if not (st(pg).get('gb') or {}).get('b'):fails.append('stratège sans build')
                 continue
+            if pg.locator('.filx').count():  # filets (02/01/2027) : choisir les vaincus, lancer, ou refermer sans rien perdre
+                r0=st(pg);kf='filet2' if pg.locator('.filx.or').count() else 'filet1';n0=(r0.get('obj') or {}).get(kf,0)
+                if rnd.random()<.15:
+                    pg.click('#zkQ');pg.wait_for_function("!document.querySelector('.filx')",timeout=9000)
+                    if (st(pg).get('obj') or {}).get(kf,0)!=n0:fails.append('filet perdu en fermant')
+                    continue
+                N=1 if kf=='filet2' else 3
+                for _ in range(N):
+                    c=rnd.choice(pg.eval_on_selector_all('.ntc:not(:disabled)[aria-pressed=false]','e=>e.map(x=>x.dataset.c)'));pg.evaluate("c=>document.querySelector('.ntc[data-c='+JSON.stringify(c)+']').click()",c);pg.wait_for_timeout(120)
+                pg.click('#ntU');r1=st(pg);stats[kf]=stats.get(kf,0)+1;c=r1['log'][0]
+                if (r1.get('obj') or {}).get(kf,0)!=n0-1 or c['r']!='C' or len(r1['team'])!=min(5,len(r0['team'])+1) or r1['caps']!=r0['caps']:fails.append('filet mal enregistré')
+                pg.wait_for_selector('.ntR.in',timeout=25000);pg.wait_for_timeout(200);pg.click('#ntK');pg.wait_for_function("!document.querySelector('.filx')",timeout=9000);pg.wait_for_timeout(300);continue
             if pg.locator('.zk').count():  # sac (01/01/2027) : un ou deux objets au clic ou en glissant, puis croix
                 if rnd.random()<.75:
                     L=pg.eval_on_selector_all('.zkF:first-child .zkI','e=>e.map(x=>x.dataset.k)')
@@ -133,6 +145,7 @@ def run_one(pg,seed,vp):
                         if C.count():C.nth(rnd.randrange(C.count())).click();pg.wait_for_timeout(330)
                         b=pg.locator('#zkU:not([disabled])')
                         if b.count():
+                            if k in('filet1','filet2'):b.click();pg.wait_for_selector('.filx',timeout=9000);pg.wait_for_timeout(500);continue
                             b.click();r1=st(pg);stats['objet '+k]=stats.get('objet '+k,0)+1
                             if ((r1.get('obj') or {}).get(k) or 0)!=n0-1:fails.append(f'objet {k} pas retiré')
                             if k=='tente':pg.wait_for_selector('.cscr',timeout=9000);pg.wait_for_timeout(400);continue
