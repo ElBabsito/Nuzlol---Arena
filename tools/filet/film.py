@@ -39,7 +39,7 @@ with sync_playwright() as p:
                 if t>=T and v[0]=='~':X.pop(0);cib=None
                 elif t>=T and v[:2] in('g:','G:'):
                     if drag is None:pg.mouse.down();z=pg.locator('.ntP').nth(int(v.split('>')[1])).bounding_box();drag=[i,M0[:],(z['x']+z['width']/2,z['y']+z['height']/2)]
-                    u=min(1,(i-drag[0])/20);u=u*u*(3-2*u);M0=[drag[1][k]+(drag[2][k]-drag[1][k])*u for k in(0,1)];cib=M0[:];pg.mouse.move(*M0)
+                    u=min(1,(i-drag[0])/20);u=u*u*(3-2*u);M0=[drag[1][k]+(drag[2][k]-drag[1][k])*u for k in(0,1)];cib=M0[:];pg.mouse.move(*M0);MODE=='film' and pg.evaluate("z=>window.__cur(z[0],z[1],1)",M0)
                     if i-drag[0]>=24:pg.mouse.up();drag=None;X.pop(0);cib=None
                 elif t>=T:
                     (pg.evaluate("s=>document.querySelector(s).click()",sel) if TEL and v[:2]!='t:' else pg.mouse.click(*cib));X.pop(0);cib=None
