@@ -54,7 +54,7 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('#mtnIn .nd[data-g=\"3\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(150)
         pg.click('#mtnIn .nd[data-g="3"]'); pg.wait_for_timeout(300)
         t = pg.inner_text('#ovBody')
-        chk('Game 3' in t and 'Jouée le 07/12 21:03.' in t and 'Capture : Nami.' in t, f'{W} fiche de game : date et capture ({t!r})')
+        chk('Game 3' in t and 'Jouée le 07/12 21:03.' in t and 'Capture : Nami.' in t.replace('\xa0', ' '), f'{W} fiche de game : date et capture ({t!r})')
         chk('API' not in t and 'arrivera' not in t and 'historique détaillé' not in t.lower(), f'{W} fiche de game : plus de phrase sur l\'API')
         chk(t.rstrip().endswith('Fermer') or 'Fermer' in t, f'{W} fiche de game : bouton Fermer')
         pg.locator('#ovBody button', has_text='Fermer').first.click(); pg.wait_for_timeout(200)

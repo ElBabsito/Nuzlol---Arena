@@ -51,7 +51,7 @@ with sync_playwright() as p:
         except Exception:pass
         ok(f'{nom} : dans la brume, sans montagne nue',vu[0][0] and not any(not v and h for v,h,_ in vu) and vu[-1][2]==cl and net(pg));pg.screenshot(path=f'{O}{nom}.png');c.close()
     r=mkrun();k=sum(l['c']=='Jinx' and l['r']=='V' for l in r['log']);r['pb']['Jinx']=2-k
-    suite('capture',mkrun(g=9),2,'sel');suite('evolution',r,2,'escr',True);suite('sommet',mkrun(g=50),2,'plq');suite('chute',mkrun(team=['Jinx']),6,'plq');suite('camp',mkrun(g=10,caps=3,reserve=['Ahri','Lux'],camps=[]),2,'cscr')
+    suite('capture',mkrun(g=9),2,'sel');suite('evolution',r,2,'escr',True);suite('sommet',mkrun(g=50),2,'plq');suite('chute',mkrun(team=['Jinx']),6,'rc');suite('camp',mkrun(g=10,caps=3,reserve=['Ahri','Lux'],camps=[]),2,'cscr')
     # capture en attente au clic : direct ; rechargement en plein voyage ; mouvements réduits
     c=mk();r=mkrun(g=10,caps=2);r.pop('ar');pg=boot(c,r);ok('capture en attente : ouverte sans voyage',not pg.evaluate(ferme) and not pg.evaluate("!!document.getElementById('voy')"));c.close()
     c=mk();r=mkrun();r.pop('ar');pg=boot(c,r);L=len(get(pg)['log']);pg.click('#cur');pg.wait_for_timeout(300);pg.reload();pg.wait_for_timeout(1200);ok('rechargement en plein voyage',net(pg) and len(get(pg)['log'])==L);c.close()
