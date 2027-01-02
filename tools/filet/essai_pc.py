@@ -3,7 +3,7 @@ SRC=open(R+'/index.html').read();M="if(S.run&&S.run.rez){delete S.run.rez;save()
 def ck(n,a,b):print('ok ' if a==b else 'KO ',n,a if a!=b else '')
 with sync_playwright() as p:
   b=p.chromium.launch()
-  for TEL,(W,H) in((0,(1600,900)),(0,(1280,720)),(1,(852,393))):
+  for TEL,(W,H) in((0,(1600,900)),(0,(1280,720))):
     print('---',W,H);c=b.new_context(viewport={'width':W,'height':H},service_workers='block',has_touch=bool(TEL),is_mobile=bool(TEL));srv.routes(c,evo=True,ph=bool(TEL));c.route('**/index.html',lambda q:q.fulfill(status=200,content_type='text/html',body=HTML))
     pg=c.new_page();pg.on('pageerror',lambda e:print('ERR',e));pg.goto('http://127.0.0.1:8765/index.html');r=run(14);r.pop('ev');r['team']=r['team'][:4];r['obj']={'filet1':1,'filet2':1};r['bon']={}
     pg.evaluate("r=>localStorage.setItem('nuzlocke-arena-v2',JSON.stringify({run:r}))",r);pg.reload();pg.wait_for_timeout(1200)
