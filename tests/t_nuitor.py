@@ -3,7 +3,7 @@ import os,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.environ['NZROOT']=R
 import socketserver;socketserver.BaseServer.handle_error=lambda *a:None
 F_=__file__;__file__=R+'/tools/captures/inventaire.py';sys.argv=['x'];src=open(__file__).read();exec(src[:src.index("if __name__")])
-S=[x for x in S if x[0][:2] in '01 06 07 08 09 10 11 12 13 14 15 16 20 22 23 24 25 26 27 28 29 30 33 40 41 42 43'.split()]
+S=[x for x in S if x[0][:2] in '01 06 07 08 09 10 11 12 13 14 16 20 22 23 24 25 27 28 29 30 33 40 41 42 43'.split()]
 S+=[('61-valider',9,lambda r:(noev(r),r.update(bon={},active='Jinx',ar={'g':9,'c':'Jinx'})),"gameMenu();setTimeout(()=>document.querySelector('.st[data-p=\"2\"]').click(),300)"),
 ('62-surnom',9,noev,"openTeam();setTimeout(()=>document.querySelector('#fName').click(),300)"),('63-build',9,noev,"modal('Changement unique',null,'Changer ?','x',[{t:'Annuler',cls:'ghost'},{t:'Confirmer',cls:'big'}])")]
 JS="""()=>{const vis=e=>e.offsetParent&&e.getBoundingClientRect().width>0,sel='button:is(.big,.top1,.win,.ghost,.ghost2,.lose,.defeat)',L=[...document.querySelectorAll('#ov '+sel+',.start '+sel)].filter(vis).filter(e=>document.getElementById('ov').hidden||!e.closest('.start'));
