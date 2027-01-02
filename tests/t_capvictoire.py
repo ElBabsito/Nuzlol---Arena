@@ -42,12 +42,12 @@ with sync_playwright() as p:
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.set_default_timeout(5000)
         pg.goto(URL); pg.wait_for_timeout(400)
         pg.evaluate(f"localStorage.removeItem('{SK}')"); pg.reload(); pg.wait_for_timeout(400)
-        home = pg.inner_text('#home')
+        home = pg.inner_text('#home').replace('\xa0', ' ')
         chk('round de capture : gagne-le pour choisir une recrue parmi 3 champions. Perdu, pas de recrue.' in home and 'gagnées ou perdues' not in home, f'{W} règle de l\'accueil')
         # 1) défaite au round de capture (game 3) : pas de recrue
         r = mk(2, team=('Ahri', 'Garen', 'Lux'), caps=0); r['log'] = [x for x in r['log'] if x['r'] != 'C']; put(pg, r)
         t = play(pg, 'D', 'Ahri')
-        chk('Round de capture perdu : pas de recrue.' in t, f'{W} confirmation de défaite au round de capture : {t!r}')
+        chk('Round de capture perdu : pas de recrue.' in t.replace('\xa0', ' '), f'{W} confirmation de défaite au round de capture : {t!r}')
         r = st(pg)
         chk(not capOpen(pg) and r['caps'] == 0 and r.get('capMiss') == 1 and not r.get('offer'), f'{W} game 3 perdue : pas de capture (caps={r["caps"]}, capMiss={r.get("capMiss")}, ov={pg.is_visible("#ov")})')
         chk(not [x for x in r['log'] if x['r'] == 'C'], f'{W} game 3 perdue : rien dans le journal')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         chk(not capOpen(pg) and st(pg)['caps'] == 0, f'{W} rechargement : la capture ne revient pas')
         pg.evaluate("document.querySelector('#mtnIn .nd[data-g=\"3\"]').scrollIntoView({block:'center'})"); pg.wait_for_timeout(150)
         pg.click('#mtnIn .nd[data-g="3"]'); pg.wait_for_timeout(300); t = pg.inner_text('#ovBody')
-        chk('Round de capture perdu : pas de recrue.' in t, f'{W} fiche de la game 3 : {t!r}')
+        chk('Round de capture perdu : pas de recrue.' in t.replace('\xa0', ' '), f'{W} fiche de la game 3 : {t!r}')
         if W == 360: pg.screenshot(path=os.path.join(srv.SHOTS, 'capvictoire_fiche.png'))
         pg.locator('#ovBody button', has_text='Fermer').first.click(); pg.wait_for_timeout(200)
         # défaite hors round de capture : pas de mention, capMiss inchangé
@@ -104,3 +104,4 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 print(f'capture à la victoire : {ok} OK, {fail} échec(s)')
+raise SystemExit(fail > 0)
